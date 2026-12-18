@@ -1,4 +1,4 @@
-package fr.laurent.slackrayban
+package dev.lrr.slackrayban
 
 import android.content.Context
 import android.media.AudioAttributes
@@ -6,6 +6,8 @@ import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.util.Log
@@ -15,7 +17,10 @@ import java.util.concurrent.atomic.AtomicInteger
 object Speaker {
     private var tts: TextToSpeech? = null
     @Volatile private var ready = false
-    private val queue = ArrayDeque<String>()
+    private class Item(val text: String, val onDone: (() -> Unit)?)
+    private val queue = ArrayDeque<Item>()
+    private val callbacks = java.util.concurrent.ConcurrentHashMap<String, () -> Unit>()
+    private val main = Handler(Looper.getMainLooper())
     private val speaking = AtomicInteger(0)
     private var audioManager: AudioManager? = null
 
@@ -47,13 +52,14 @@ object Speaker {
     fun test(ctx: Context) =
         speak(ctx, "Test Slack Ray-Ban. Si tu entends ceci dans tes lunettes, tout fonctionne.", force = true)
 
-    fun speak(ctx: Context, text: String, force: Boolean = false) {
+    /** [onDone] est appelé sur le thread principal une fois la phrase entièrement lue. */
+    fun speak(ctx: Context, text: String, force: Boolean = false, onDone: (() -> Unit)? = null) {
         if (!force && !glassesConnected(ctx)) {
             Prefs(ctx).log("Silence (lunettes non connectées)")
             Log.i("SlackRayBan", "Lunettes absentes, silence: $text")
             return
         }
-        synchronized(queue) { queue.addLast(text) }
+        synchronized(queue) { queue.addLast(Item(text, onDone)) }
         ensure(ctx)
     }
 
@@ -71,9 +77,9 @@ object Speaker {
         tts?.setAudioAttributes(attrs)
         tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {}
-            override fun onDone(utteranceId: String?) = finished()
+            override fun onDone(utteranceId: String?) = finished(utteranceId)
             @Deprecated("Deprecated in Java")
-            override fun onError(utteranceId: String?) = finished()
+            override fun onError(utteranceId: String?) = finished(utteranceId)
         })
         flush()
     }
@@ -83,16 +89,19 @@ object Speaker {
         val items = synchronized(queue) { queue.toList().also { queue.clear() } }
         if (items.isEmpty()) return
         audioManager?.requestAudioFocus(focusRequest)
-        for (text in items) {
+        for (item in items) {
             speaking.incrementAndGet()
-            tts?.speak(text, TextToSpeech.QUEUE_ADD, Bundle(), System.nanoTime().toString())
+            val id = System.nanoTime().toString()
+            item.onDone?.let { callbacks[id] = it }
+            tts?.speak(item.text, TextToSpeech.QUEUE_ADD, Bundle(), id)
         }
     }
 
-    private fun finished() {
+    private fun finished(utteranceId: String?) {
         if (speaking.decrementAndGet() <= 0) {
             speaking.set(0)
             audioManager?.abandonAudioFocusRequest(focusRequest)
         }
+        utteranceId?.let { callbacks.remove(it) }?.let { cb -> main.post(cb) }
     }
 }

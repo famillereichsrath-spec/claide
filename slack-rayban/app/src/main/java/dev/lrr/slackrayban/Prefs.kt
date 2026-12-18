@@ -1,4 +1,4 @@
-package fr.laurent.slackrayban
+package dev.lrr.slackrayban
 
 import android.content.Context
 import java.text.SimpleDateFormat
@@ -17,6 +17,11 @@ class Prefs(ctx: Context) {
     var readAll: Boolean
         get() = sp.getBoolean("read_all", false)
         set(v) = sp.edit().putBoolean("read_all", v).apply()
+
+    /** Écoute « réponds… » après la lecture d'un DM ou d'une mention. */
+    var replyEnabled: Boolean
+        get() = sp.getBoolean("reply_enabled", true)
+        set(v) = sp.edit().putBoolean("reply_enabled", v).apply()
 
     /** Noms qui comptent comme une mention, séparés par des virgules. */
     var mentionNames: String

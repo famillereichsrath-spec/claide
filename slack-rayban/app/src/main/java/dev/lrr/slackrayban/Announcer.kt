@@ -1,4 +1,4 @@
-package fr.laurent.slackrayban
+package dev.lrr.slackrayban
 
 import android.content.Context
 import android.os.Handler
@@ -33,10 +33,17 @@ object Announcer {
         val groups = pending.values.toList()
         pending.clear()
 
-        val phrases = groups.take(MAX_CONVERSATIONS).map { describe(it) }.toMutableList()
+        val spoken = groups.take(MAX_CONVERSATIONS)
+        val phrases = spoken.map { describe(it) }.toMutableList()
         val others = groups.size - MAX_CONVERSATIONS
         if (others > 0) phrases += "Et $others autre${if (others > 1) "s" else ""} conversation${if (others > 1) "s" else ""}."
-        Speaker.speak(ctx, phrases.joinToString(" "))
+
+        // Réponse possible à la dernière conversation lue, si c'est un DM ou une mention
+        val last = spoken.last().last()
+        val target = if (Prefs(ctx).replyEnabled && (last.isDm || last.mention))
+            ReplyTargets.get(last.conversation) else null
+        Speaker.speak(ctx, phrases.joinToString(" "),
+            onDone = target?.let { t -> { ReplyService.start(ctx, t.conversation) } })
     }
 
     private fun describe(msgs: List<SlackMessage>): String {

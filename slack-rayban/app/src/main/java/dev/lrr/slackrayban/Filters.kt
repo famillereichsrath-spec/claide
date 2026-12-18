@@ -1,4 +1,4 @@
-package fr.laurent.slackrayban
+package dev.lrr.slackrayban
 
 import java.util.Calendar
 
@@ -14,11 +14,15 @@ object Filters {
         val channel = m.channel?.removePrefix("#")?.lowercase()
         if (channel != null && p.list(p.priorityChannels).any { it.lowercase() == channel }) return null
 
-        val text = m.text.lowercase()
-        if (broadcast.any { it in text }) return null
-        if (p.list(p.mentionNames).any { text.contains(it.lowercase()) }) return null
+        if (isMention(p, m)) return null
 
         return "canal sans mention"
+    }
+
+    /** Message qui te vise : @toi, @channel, @here… */
+    fun isMention(p: Prefs, m: SlackMessage): Boolean {
+        val text = m.text.lowercase()
+        return broadcast.any { it in text } || p.list(p.mentionNames).any { text.contains(it.lowercase()) }
     }
 
     /** "22-7" = de 22 h à 7 h. Gère le passage de minuit. */

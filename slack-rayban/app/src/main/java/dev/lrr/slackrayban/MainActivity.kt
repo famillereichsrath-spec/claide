@@ -1,4 +1,4 @@
-package fr.laurent.slackrayban
+package dev.lrr.slackrayban
 
 import android.Manifest
 import android.app.Activity
@@ -28,8 +28,10 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
-        if (checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED)
-            requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), 1)
+        val needed = arrayOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.RECORD_AUDIO,
+                             Manifest.permission.POST_NOTIFICATIONS)
+            .filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+        if (needed.isNotEmpty()) requestPermissions(needed.toTypedArray(), 1)
 
         root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(48, 64, 48, 64) }
 
@@ -47,7 +49,8 @@ class MainActivity : Activity() {
         section("Réglages")
         val enabled = check("Lecture active", prefs.enabled)
         val readAll = check("Tout lire (sinon : DM, mentions et canaux prioritaires)", prefs.readAll)
-        val names = field("Ton prénom / pseudo Slack (pour les mentions)", prefs.mentionNames, "ex. Laurent, @laurent")
+        val reply = check("Réponse vocale après un DM ou une mention (« réponds : … »)", prefs.replyEnabled)
+        val names = field("Ton prénom / pseudo Slack (pour les mentions)", prefs.mentionNames, "ex. Prénom, @pseudo")
         val channels = field("Canaux prioritaires", prefs.priorityChannels, "ex. delivery, urgent")
         val quiet = field("Plage de silence (heures)", prefs.quietHours, "ex. 22-7")
         val glasses = field("Nom Bluetooth des lunettes", prefs.glassesNames, "Ray-Ban,Meta,Wayfarer")
@@ -55,6 +58,7 @@ class MainActivity : Activity() {
         button("Enregistrer") {
             prefs.enabled = enabled.isChecked
             prefs.readAll = readAll.isChecked
+            prefs.replyEnabled = reply.isChecked
             prefs.mentionNames = names.text.toString()
             prefs.priorityChannels = channels.text.toString()
             prefs.quietHours = quiet.text.toString()
@@ -71,10 +75,26 @@ class MainActivity : Activity() {
             Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
         }
 
+        section("Mise à jour")
+        text("Version installée : $versionName")
+        button("Chercher une mise à jour (Obtainium)") { openUpdater() }
+
         section("Journal (derniers événements)")
         journal = text("").apply { typeface = Typeface.MONOSPACE; textSize = 12f }
 
         setContentView(ScrollView(this).apply { addView(root) })
+    }
+
+    private val versionName: String
+        get() = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "?" }
+                catch (e: PackageManager.NameNotFoundException) { "?" }
+
+    /** Ouvre Obtainium s'il est installé, sinon sa page pour l'installer. */
+    private fun openUpdater() {
+        val launch = packageManager.getLaunchIntentForPackage("dev.imranr.obtainium")
+        if (launch != null) { startActivity(launch); return }
+        Toast.makeText(this, "Installe d'abord Obtainium, puis ajoute le dépôt (voir README)", Toast.LENGTH_LONG).show()
+        startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/ImranR98/Obtainium/releases/latest")))
     }
 
     override fun onResume() {

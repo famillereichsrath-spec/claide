@@ -1,4 +1,4 @@
-package fr.laurent.slackrayban
+package dev.lrr.slackrayban
 
 import android.app.Notification
 import androidx.core.app.NotificationCompat
@@ -10,6 +10,7 @@ data class SlackMessage(
     val isDm: Boolean,
     val text: String,
     val fromMe: Boolean,      // ta propre réponse, reflétée dans la notif
+    val mention: Boolean = false, // renseigné par le listener
 ) {
     /** Clé de regroupement pour la file d'attente. */
     val conversation: String get() = channel ?: sender ?: "Slack"

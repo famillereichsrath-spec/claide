@@ -31,7 +31,41 @@ Lit tes notifications Slack dans tes lunettes, en synthèse vocale française.
 - Le journal indique « Ignoré (canal sans mention) » alors que tu étais mentionné : Slack écrit peut-être ton nom autrement dans la notif.
   Ajoute la variante dans le champ prénom, séparée par une virgule.
 
+## Réponse dictée (V1.1)
+Après la lecture d'un **DM ou d'une mention**, l'appli écoute 5 s avec le micro des lunettes :
+1. Dis « **réponds : j'arrive dans cinq minutes** » (ou « réponds » seul, puis le message).
+2. Elle relit : « Je réponds à Paul : J'arrive dans cinq minutes. J'envoie ? »
+3. « **oui** » / « envoie » / « vas-y » envoie le message. « non », le silence ou une réponse floue annulent.
+
+L'envoi passe par l'action « Répondre » de la notification Slack : pas de token, pas d'API.
+Pendant le dialogue, le son bascule en Bluetooth « casque », donc la musique coupe quelques secondes.
+À désactiver dans les réglages si besoin.
+
+Points à vérifier au premier test (tout est noté dans le journal) :
+- « Android a bloqué le micro » : Android a refusé de lancer le micro en arrière-plan.
+  Ça dépend de la version et du constructeur. Dis-moi ce qu'affiche le journal.
+- « Micro des lunettes introuvable » : l'appli utilise le micro du téléphone.
+- « action expirée » : Slack a remplacé la notification entre la lecture et ton « oui ».
+
+## Mises à jour (GitHub Actions + Obtainium)
+Chaque tag `slack-rayban-vX.Y` compile un APK signé et le publie dans les Releases du dépôt.
+
+**Une seule fois :**
+1. Crée une clé de signature sur ton PC et **garde-la précieusement** : sans elle, plus de mise à jour possible.
+   ```
+   keytool -genkeypair -v -keystore slack-rayban.jks -alias slackrayban -keyalg RSA -keysize 2048 -validity 10000
+   base64 -w0 slack-rayban.jks > keystore.txt     # macOS : base64 -i slack-rayban.jks > keystore.txt
+   ```
+2. GitHub › dépôt › Settings › Secrets and variables › Actions, puis ajoute 4 secrets :
+   `KEYSTORE_BASE64` (contenu de keystore.txt), `KEYSTORE_PASSWORD`, `KEY_ALIAS` (`slackrayban`), `KEY_PASSWORD`.
+3. Installe **Obtainium** sur le téléphone, puis Add App avec l'URL du dépôt.
+   Mets le filtre APK sur `slack-rayban`, car le dépôt contiendra d'autres projets.
+4. Désinstalle la version installée depuis Android Studio : elle n'a pas la même signature.
+   Installe ensuite celle d'Obtainium.
+
+**Pour publier une version :** `git tag slack-rayban-v0.2 && git push origin slack-rayban-v0.2`.
+Le bouton « Chercher une mise à jour » de l'appli ouvre Obtainium.
+
 ## Prochaines étapes
-- V1.1 : réponse dictée via l'action « Répondre » (RemoteInput), avec relecture avant envoi.
 - V2 : DAT Meta (`mwdat-core`) pour savoir si les lunettes sont portées et pour l'invocation vocale.
   Sessions courtes, car le DAT peut perturber l'A2DP.

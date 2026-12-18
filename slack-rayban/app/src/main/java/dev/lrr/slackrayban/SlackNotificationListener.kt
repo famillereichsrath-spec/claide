@@ -1,4 +1,4 @@
-package fr.laurent.slackrayban
+package dev.lrr.slackrayban
 
 import android.app.Notification
 import android.content.ComponentName
@@ -21,8 +21,14 @@ class SlackNotificationListener : NotificationListenerService() {
         // Les notifications « résumé » de groupe répètent le contenu des autres
         if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
 
-        val msg = SlackMessage.from(n) ?: return
-        if (msg.fromMe) return  // ta propre réponse affichée dans la notif
+        val parsed = SlackMessage.from(n) ?: return
+        if (parsed.fromMe) return  // ta propre réponse affichée dans la notif
+        val prefs = Prefs(this)
+        val msg = parsed.copy(mention = Filters.isMention(prefs, parsed))
+
+        // On garde toujours l'action « Répondre » la plus récente de la conversation :
+        // l'ancienne devient invalide dès que Slack met la notification à jour
+        ReplyTargets.update(msg, n)
 
         // Dédup : Slack reposte la même notif à chaque nouveau message du fil
         val key = "${msg.conversation}|${msg.sender}|${msg.text}"
@@ -31,7 +37,6 @@ class SlackNotificationListener : NotificationListenerService() {
         seen[key] = now
         while (seen.size > 200) seen.remove(seen.keys.first())
 
-        val prefs = Prefs(this)
         val label = "${msg.channel ?: "DM"} · ${msg.sender ?: "?"}"
         val reason = Filters.reject(prefs, msg)
         if (reason != null) {
@@ -41,7 +46,10 @@ class SlackNotificationListener : NotificationListenerService() {
         }
         prefs.log("À lire : $label")
         Announcer.enqueue(this, msg)
-        // V2 : chercher l'action « Répondre » (RemoteInput) dans n.actions
+    }
+
+    override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        if (sbn.packageName == SLACK_PACKAGE) ReplyTargets.removeFor(sbn.notification)
     }
 
     override fun onListenerDisconnected() {
