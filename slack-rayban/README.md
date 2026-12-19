@@ -48,7 +48,7 @@ Points à vérifier au premier test (tout est noté dans le journal) :
 - « action expirée » : Slack a remplacé la notification entre la lecture et ton « oui ».
 
 ## Mises à jour (GitHub Actions + Obtainium)
-Chaque tag `slack-rayban-vX.Y` compile un APK signé et le publie dans les Releases du dépôt.
+Chaque changement du fichier `slack-rayban/VERSION` sur `main` compile un APK signé et le publie dans les Releases du dépôt, avec le tag `slack-rayban-vX.Y`.
 
 **Une seule fois :**
 1. Crée une clé de signature sur ton PC et **garde-la précieusement** : sans elle, plus de mise à jour possible.
@@ -63,7 +63,7 @@ Chaque tag `slack-rayban-vX.Y` compile un APK signé et le publie dans les Relea
 4. Désinstalle la version installée depuis Android Studio : elle n'a pas la même signature.
    Installe ensuite celle d'Obtainium.
 
-**Pour publier une version :** `git tag slack-rayban-v0.2 && git push origin slack-rayban-v0.2`.
+**Pour publier une version :** change le numéro dans `slack-rayban/VERSION` (par exemple `0.3`), même depuis l'éditeur web de GitHub. Ou bien Actions › slack-rayban release › Run workflow pour recompiler la version actuelle.
 Le bouton « Chercher une mise à jour » de l'appli ouvre Obtainium.
 
 ## Prochaines étapes

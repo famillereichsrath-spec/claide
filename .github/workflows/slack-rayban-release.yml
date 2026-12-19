@@ -1,10 +1,12 @@
-# Compile et publie l'APK signé de slack-rayban à chaque tag « slack-rayban-vX.Y »
+# Compile et publie l'APK signé de slack-rayban dès que slack-rayban/VERSION change sur main
+# (ou via Actions › Run workflow). La release crée le tag slack-rayban-vX.Y.
 # Obtainium détecte la nouvelle release et propose la mise à jour sur le téléphone.
 name: slack-rayban release
 
 on:
   push:
-    tags: ["slack-rayban-v*"]
+    branches: [main]
+    paths: ["slack-rayban/VERSION"]
   workflow_dispatch:
 
 permissions:
@@ -30,8 +32,7 @@ jobs:
 
       - name: Version
         run: |
-          NAME="${GITHUB_REF_NAME#slack-rayban-v}"
-          [ "$NAME" = "$GITHUB_REF_NAME" ] && NAME="0.0.${GITHUB_RUN_NUMBER}"
+          NAME="$(tr -d '[:space:]' < VERSION)"
           echo "VERSION_NAME=$NAME" >> "$GITHUB_ENV"
           echo "VERSION_CODE=$((GITHUB_RUN_NUMBER + 10))" >> "$GITHUB_ENV"
 
@@ -55,7 +56,8 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk "slack-rayban-${VERSION_NAME}.apk"
 
       - uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/')
         with:
+          tag_name: slack-rayban-v${{ env.VERSION_NAME }}
+          target_commitish: ${{ github.sha }}
           name: slack-rayban ${{ env.VERSION_NAME }}
           files: slack-rayban/slack-rayban-${{ env.VERSION_NAME }}.apk
