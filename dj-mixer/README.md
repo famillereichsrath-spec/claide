@@ -14,6 +14,7 @@ https://famillereichsrath-spec.github.io/claide/dj-mixer/
 `netlify.toml` sert si le dossier est aussi relié à Netlify.
 
 ## Versions
+- **2.4.1** : formes d'onde des platines plus fines (plus de place pour les boutons), ● REC à droite des formes d'onde superposées, rangée beat jump / Slip sur toute la largeur.
 - **2.4** : fonctions des grandes applis DJ
   - Cue et hot cues gardés par morceau : ils reviennent chaque fois que le morceau est rechargé.
   - Beat jump (◀ / ▶, de 1 à 32 temps, la boucle suit) et mode **Slip** (scratch, boucle, reverse et frein ne font pas perdre sa place).
