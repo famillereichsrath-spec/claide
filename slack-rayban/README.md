@@ -56,7 +56,9 @@ Pendant le dialogue, le son bascule en Bluetooth « casque », donc la musique c
 
 Points à vérifier au premier test (tout est noté dans le journal) :
 - Le journal indique « Tape sur la branche… » mais jamais « Tap détecté » : une autre appli (musique)
-  capte le tap. Mets la musique en pause pour tester, puis dis-moi ce qui se passe.
+  capte encore le tap. Pendant les 8 s, l'appli joue un son inaudible pour devenir prioritaire,
+  mais ce n'est pas garanti sur tous les téléphones. Le mode mains libres évite ce cas.
+- Musique pendant la dictée : elle est mise en pause, puis relancée automatiquement à la fin.
 - « Android a bloqué le micro » : Android a refusé de lancer le micro en arrière-plan.
   Ça dépend de la version et du constructeur. Dis-moi ce qu'affiche le journal.
 - « Micro des lunettes introuvable » : l'appli utilise le micro du téléphone.

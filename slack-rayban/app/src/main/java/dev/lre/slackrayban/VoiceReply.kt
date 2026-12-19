@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
+import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.os.Bundle
 import android.os.Handler
@@ -46,6 +47,13 @@ class VoiceReply(
     private var done = false
     private val watchdog = Runnable { finish("délai dépassé") }
 
+    // Met la musique (YouTube Music, Spotify…) en pause pendant la dictée, puis la relance
+    private val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+        .setAudioAttributes(AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+        .build()
+
     fun begin() {
         onDevice = SpeechRecognizer.isOnDeviceRecognitionAvailable(ctx)
         if (!onDevice && !prefs.allowOnlineDictation) {
@@ -81,6 +89,7 @@ class VoiceReply(
     // ---------- audio ----------
 
     private fun routeToGlassesMic() {
+        am.requestAudioFocus(focus)
         val names = prefs.list(prefs.glassesNames)
         val sco = am.availableCommunicationDevices.filter { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO }
         val device = sco.firstOrNull { d -> names.any { d.productName?.toString()?.contains(it, true) == true } }
@@ -93,6 +102,8 @@ class VoiceReply(
     private fun restoreAudio() {
         am.clearCommunicationDevice()
         am.mode = AudioManager.MODE_NORMAL
+        // Laisse le Bluetooth repasser en A2DP avant de rendre la main à la musique
+        main.postDelayed({ am.abandonAudioFocusRequest(focus) }, 600)
     }
 
     private fun say(text: String, then: () -> Unit) {
