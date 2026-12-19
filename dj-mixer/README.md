@@ -14,6 +14,12 @@ https://famillereichsrath-spec.github.io/claide/dj-mixer/
 `netlify.toml` sert si le dossier est aussi relié à Netlify.
 
 ## Versions
+- **2.4** : fonctions des grandes applis DJ
+  - Cue et hot cues gardés par morceau : ils reviennent chaque fois que le morceau est rechargé.
+  - Beat jump (◀ / ▶, de 1 à 32 temps, la boucle suit) et mode **Slip** (scratch, boucle, reverse et frein ne font pas perdre sa place).
+  - Styles de transition pour ⇄ / ◀ / ▶ et l'Automix : Fade, Echo out, Bass swap, Stem hand-off (platines séparées en stems), Filter sweep.
+  - Import d'une playlist Spotify (CSV d'exportify.net ou lignes « Artiste – Titre ») : les morceaux sont cherchés dans la bibliothèque et sur le serveur de musique, puis ajoutés à la playlist.
+  - Formes d'onde des deux platines superposées sur la même échelle de temps (toucher pour zoomer : 4, 8 ou 16 temps).
 - **2.3.1** : les boutons flottants **?** (aide) et **Voice** se déplacent librement (glisser), un appui marche comme avant, la position est gardée ; « Reset layout » ou Setup les remet dans leur coin.
 - **2.3** : on ne quitte plus l'appli par erreur
   - Le geste « retour » d'Android est désactivé ; le bouton **⏻ Exit** (deux appuis) quitte l'appli.
