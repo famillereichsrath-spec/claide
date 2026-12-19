@@ -24,6 +24,7 @@ class MainActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var journal: TextView
     private lateinit var root: LinearLayout
+    private lateinit var channelBox: LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,19 +49,45 @@ class MainActivity : Activity() {
 
         section("Réglages")
         val enabled = check("Lecture active", prefs.enabled)
-        val readAll = check("Tout lire (sinon : DM, mentions et canaux prioritaires)", prefs.readAll)
-        val reply = check("Réponse vocale après un DM ou une mention (« réponds : … »)", prefs.replyEnabled)
+        val reply = check("Réponse vocale après un DM, une mention ou un fil (« réponds : … »)", prefs.replyEnabled)
+
+        section("Quoi lire")
+        val kindLabels = linkedMapOf(
+            Kind.DM to "Messages directs",
+            Kind.MENTION to "Mentions (@toi, @channel, @here)",
+            Kind.THREAD to "Réponses dans mes fils",
+            Kind.REACTION to "Réactions à mes messages",
+            Kind.REMINDER to "Rappels Slackbot",
+            Kind.CHANNEL to "Tous les messages des canaux (bruyant)",
+        )
+        for ((kind, label) in kindLabels) {
+            check(label, prefs.isKindEnabled(kind)).setOnCheckedChangeListener { _, on ->
+                prefs.setKindEnabled(kind, on)
+            }
+        }
+
+        section("Canaux toujours lus")
+        text("Cochés = lus même sans mention. La liste se remplit avec les canaux vus dans tes notifications.")
+            .textSize = 13f
+        channelBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; root.addView(this) }
+        val newChannel = EditText(this).apply {
+            hint = "Ajouter un canal (ex. delivery)"; inputType = InputType.TYPE_CLASS_TEXT; root.addView(this)
+        }
+        button("Ajouter ce canal") {
+            prefs.addChannel(newChannel.text.toString())
+            newChannel.setText("")
+            refresh()
+        }
+
+        section("Autres réglages")
         val names = field("Ton prénom / pseudo Slack (pour les mentions)", prefs.mentionNames, "ex. Prénom, @pseudo")
-        val channels = field("Canaux prioritaires", prefs.priorityChannels, "ex. delivery, urgent")
         val quiet = field("Plage de silence (heures)", prefs.quietHours, "ex. 22-7")
         val glasses = field("Nom Bluetooth des lunettes", prefs.glassesNames, "Ray-Ban,Meta,Wayfarer")
 
         button("Enregistrer") {
             prefs.enabled = enabled.isChecked
-            prefs.readAll = readAll.isChecked
             prefs.replyEnabled = reply.isChecked
             prefs.mentionNames = names.text.toString()
-            prefs.priorityChannels = channels.text.toString()
             prefs.quietHours = quiet.text.toString()
             prefs.glassesNames = glasses.text.toString()
             Toast.makeText(this, "Enregistré", Toast.LENGTH_SHORT).show()
@@ -111,7 +138,25 @@ class MainActivity : Activity() {
             append(if (slack) "✓ Slack installé\n" else "✗ Slack introuvable dans ce profil (profil pro ?)\n")
             append(if (Speaker.glassesConnected(this@MainActivity)) "✓ Lunettes connectées" else "✗ Lunettes non détectées")
         }
+        renderChannels()
         journal.text = prefs.journal().joinToString("\n").ifEmpty { "Rien pour l'instant." }
+    }
+
+    private fun renderChannels() {
+        channelBox.removeAllViews()
+        val selected = prefs.selectedChannels
+        val all = (prefs.knownChannels + selected).sorted()
+        if (all.isEmpty()) {
+            channelBox.addView(TextView(this).apply {
+                text = "Aucun canal vu pour l'instant."; textSize = 14f; setPadding(0, 8, 0, 8)
+            })
+        }
+        for (name in all) {
+            channelBox.addView(CheckBox(this).apply {
+                text = "#$name"; isChecked = name in selected
+                setOnCheckedChangeListener { _, on -> prefs.setChannelSelected(name, on) }
+            })
+        }
     }
 
     // --- petits helpers d'interface, sans XML ---

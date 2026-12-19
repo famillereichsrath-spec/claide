@@ -6,8 +6,12 @@ Lit tes notifications Slack dans tes lunettes, en synthèse vocale française.
 - Écoute les notifications de `com.Slack` (NotificationListenerService).
 - Lit auteur, canal et texte au format MessagingStyle de Slack (texte plus complet que le titre seul).
 - Ignore tes propres réponses, les notifications « résumé » de groupe et les doublons (60 s).
-- **Filtres** : DM, mentions (ton prénom, @channel, @here) et canaux prioritaires seulement.
-  Une case « Tout lire » existe, mais fais attention avec les canaux actifs. Plage de silence au format `22-7`.
+- **Quoi lire**, chaque catégorie se coche dans l'appli : messages directs, mentions (ton prénom, @channel, @here),
+  réponses dans tes fils, réactions, rappels Slackbot, et tous les messages des canaux (décoché par défaut).
+  Le journal indique la catégorie détectée pour chaque notification.
+- **Canaux toujours lus** : liste à cocher qui se remplit avec les canaux vus dans tes notifications,
+  plus un champ pour en ajouter à la main. Un canal coché est lu même sans mention.
+- Plage de silence au format `22-7`.
 - **File d'attente** : attend 2,5 s puis lit un résumé, par exemple « 3 messages dans le canal produit. Le dernier, de Paul : … ».
   Au plus 3 conversations, puis « Et 2 autres conversations ».
 - Nettoyage pour l'oral : les liens deviennent « un lien », les émojis sont retirés, les messages longs sont coupés.
@@ -46,6 +50,8 @@ Points à vérifier au premier test (tout est noté dans le journal) :
   Ça dépend de la version et du constructeur. Dis-moi ce qu'affiche le journal.
 - « Micro des lunettes introuvable » : l'appli utilise le micro du téléphone.
 - « action expirée » : Slack a remplacé la notification entre la lecture et ton « oui ».
+- « Pas de bouton Répondre » : cette notification Slack ne permet pas de répondre (c'est le cas des rappels Slackbot).
+  Fais le test avec un vrai message direct.
 
 ## Mises à jour (GitHub Actions + Obtainium)
 Chaque changement du fichier `slack-rayban/VERSION` sur `main` compile un APK signé et le publie dans les Releases du dépôt, avec le tag `slack-rayban-vX.Y`.

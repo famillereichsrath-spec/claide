@@ -24,7 +24,8 @@ class SlackNotificationListener : NotificationListenerService() {
         val parsed = SlackMessage.from(n) ?: return
         if (parsed.fromMe) return  // ta propre réponse affichée dans la notif
         val prefs = Prefs(this)
-        val msg = parsed.copy(mention = Filters.isMention(prefs, parsed))
+        val msg = parsed.copy(kind = Filters.classify(prefs, parsed))
+        msg.channel?.let { prefs.rememberChannel(it) }  // alimente la liste à cocher
 
         // On garde toujours l'action « Répondre » la plus récente de la conversation :
         // l'ancienne devient invalide dès que Slack met la notification à jour
@@ -37,7 +38,7 @@ class SlackNotificationListener : NotificationListenerService() {
         seen[key] = now
         while (seen.size > 200) seen.remove(seen.keys.first())
 
-        val label = "${msg.channel ?: "DM"} · ${msg.sender ?: "?"}"
+        val label = "${msg.kind.label} · ${msg.channel ?: msg.sender ?: "?"}"
         val reason = Filters.reject(prefs, msg)
         if (reason != null) {
             prefs.log("Ignoré ($reason) : $label")

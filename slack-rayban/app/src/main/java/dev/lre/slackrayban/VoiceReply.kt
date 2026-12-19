@@ -58,6 +58,7 @@ class VoiceReply(
             }
         }
         // Laisse au lien Bluetooth « casque » le temps de s'établir
+        prefs.log("Écoute 5 s pour « réponds… » (${target.label})")
         main.postDelayed({ listen() }, 900)
     }
 

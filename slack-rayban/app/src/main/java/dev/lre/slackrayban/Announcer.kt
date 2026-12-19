@@ -38,10 +38,13 @@ object Announcer {
         val others = groups.size - MAX_CONVERSATIONS
         if (others > 0) phrases += "Et $others autre${if (others > 1) "s" else ""} conversation${if (others > 1) "s" else ""}."
 
-        // Réponse possible à la dernière conversation lue, si c'est un DM ou une mention
+        // Réponse possible à la dernière conversation lue : DM, mention ou réponse dans un fil
         val last = spoken.last().last()
-        val target = if (Prefs(ctx).replyEnabled && (last.isDm || last.mention))
-            ReplyTargets.get(last.conversation) else null
+        val prefs = Prefs(ctx)
+        val replyable = prefs.replyEnabled && last.kind in setOf(Kind.DM, Kind.MENTION, Kind.THREAD)
+        val target = if (replyable) ReplyTargets.get(last.conversation) else null
+        if (replyable && target == null)
+            prefs.log("Pas de bouton « Répondre » dans cette notif : réponse vocale impossible")
         Speaker.speak(ctx, phrases.joinToString(" "),
             onDone = target?.let { t -> { ReplyService.start(ctx, t.conversation) } })
     }
@@ -51,6 +54,10 @@ object Announcer {
         val who = last.sender ?: "quelqu'un"
         val text = clean(last.text)
         return when {
+            last.kind == Kind.REMINDER -> "Rappel Slack : $text"
+            last.kind == Kind.REACTION ->
+                if (msgs.size == 1) "Réaction : $text" else "${msgs.size} réactions. La dernière : $text"
+            last.kind == Kind.THREAD && msgs.size == 1 -> "Réponse de $who dans un fil${last.channel?.let { " de ${spoken(it)}" } ?: ""} : $text"
             msgs.size == 1 && last.isDm -> "Message de $who : $text"
             msgs.size == 1 -> "$who dans ${spoken(last.channel)} : $text"
             last.isDm -> "${msgs.size} messages de $who. Le dernier : $text"
