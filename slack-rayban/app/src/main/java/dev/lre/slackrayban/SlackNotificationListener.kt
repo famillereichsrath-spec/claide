@@ -49,6 +49,10 @@ class SlackNotificationListener : NotificationListenerService() {
         Announcer.enqueue(this, msg)
     }
 
+    override fun onListenerConnected() {
+        Speaker.warmUp(this)  // synthèse vocale prête avant le premier message
+    }
+
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         if (sbn.packageName == SLACK_PACKAGE) ReplyTargets.removeFor(sbn.notification)
     }

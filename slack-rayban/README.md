@@ -12,7 +12,7 @@ Lit tes notifications Slack dans tes lunettes, en synthèse vocale française.
 - **Canaux toujours lus** : liste à cocher qui se remplit avec les canaux vus dans tes notifications,
   plus un champ pour en ajouter à la main. Un canal coché est lu même sans mention.
 - Plage de silence au format `22-7`.
-- **File d'attente** : attend 2,5 s puis lit un résumé, par exemple « 3 messages dans le canal produit. Le dernier, de Paul : … ».
+- **File d'attente** : lit un message isolé en ~0,5 s ; une rafale est regroupée (1,2 s max) en un résumé, par exemple « 3 messages dans le canal produit. Le dernier, de Paul : … ».
   Au plus 3 conversations, puis « Et 2 autres conversations ».
 - Nettoyage pour l'oral : les liens deviennent « un lien », les émojis sont retirés, les messages longs sont coupés.
 - Sortie en A2DP (usage média) avec baisse temporaire de la musique.

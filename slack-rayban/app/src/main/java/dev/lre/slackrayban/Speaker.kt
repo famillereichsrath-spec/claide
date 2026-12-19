@@ -49,6 +49,12 @@ object Speaker {
         return a2dpDevices(ctx).any { device -> names.any { device.contains(it, ignoreCase = true) } }
     }
 
+    /**
+     * Prépare la synthèse vocale à l'avance (appelé quand le service démarre) :
+     * évite 0,5 à 2 s d'initialisation au premier message. Coût batterie nul au repos.
+     */
+    fun warmUp(ctx: Context) = ensure(ctx)
+
     fun test(ctx: Context) =
         speak(ctx, "Test Slack Ray-Ban. Si tu entends ceci dans tes lunettes, tout fonctionne.", force = true)
 
@@ -63,7 +69,10 @@ object Speaker {
         ensure(ctx)
     }
 
+    private var appCtx: Context? = null
+
     private fun ensure(ctx: Context) {
+        appCtx = ctx.applicationContext
         audioManager = ctx.getSystemService(AudioManager::class.java)
         if (tts != null) { flush(); return }
         tts = TextToSpeech(ctx.applicationContext) { status ->
@@ -88,13 +97,30 @@ object Speaker {
         if (!ready) return
         val items = synchronized(queue) { queue.toList().also { queue.clear() } }
         if (items.isEmpty()) return
+        val idle = speaking.get() == 0
         audioManager?.requestAudioFocus(focusRequest)
-        for (item in items) {
+        // Le lien Bluetooth A2DP met un instant à se réveiller : un court blanc évite
+        // que le début de la phrase soit coupé dans les lunettes
+        if (idle) { speaking.incrementAndGet(); tts?.playSilentUtterance(250, TextToSpeech.QUEUE_ADD, "lead-in") }
+        for ((index, item) in items.withIndex()) {
             speaking.incrementAndGet()
             val id = System.nanoTime().toString()
             item.onDone?.let { callbacks[id] = it }
-            tts?.speak(item.text, TextToSpeech.QUEUE_ADD, Bundle(), id)
+            val result = tts?.speak(item.text, TextToSpeech.QUEUE_ADD, Bundle(), id)
+            if (result == TextToSpeech.ERROR) {
+                // Moteur arrêté par le système : on le recrée et on relance la file
+                speaking.decrementAndGet()
+                synchronized(queue) { items.drop(index).asReversed().forEach { queue.addFirst(it) } }
+                restart()
+                return
+            }
         }
+    }
+
+    private fun restart() {
+        val ctx = appCtx ?: return
+        tts?.shutdown(); tts = null; ready = false
+        ensure(ctx)
     }
 
     private fun finished(utteranceId: String?) {

@@ -5,11 +5,14 @@ import android.os.Handler
 import android.os.Looper
 
 /**
- * File d'attente : on attend 2,5 s après le dernier message reçu, puis on lit
- * un résumé par conversation plutôt que chaque message mot à mot.
+ * File d'attente : on attend un court instant (Slack poste souvent plusieurs notifs
+ * d'affilée pour un même message), puis on lit un résumé par conversation.
+ * Fenêtre glissante de 500 ms, plafonnée à 1,2 s après le premier message :
+ * un message isolé est lu quasi immédiatement, une rafale reste regroupée.
  */
 object Announcer {
-    private const val DEBOUNCE_MS = 2_500L
+    private const val QUIET_MS = 500L
+    private const val MAX_WAIT_MS = 1_200L
     private const val MAX_CHARS = 220
     private const val MAX_CONVERSATIONS = 3
 
@@ -17,13 +20,17 @@ object Announcer {
     private val pending = LinkedHashMap<String, MutableList<SlackMessage>>()
     private var appCtx: Context? = null
     private val flushTask = Runnable { flush() }
+    private var firstArrival = 0L
 
     fun enqueue(ctx: Context, m: SlackMessage) {
         handler.post {
             appCtx = ctx.applicationContext
+            val now = android.os.SystemClock.uptimeMillis()
+            if (pending.isEmpty()) firstArrival = now
             pending.getOrPut(m.conversation) { mutableListOf() }.add(m)
             handler.removeCallbacks(flushTask)
-            handler.postDelayed(flushTask, DEBOUNCE_MS)
+            val deadline = firstArrival + MAX_WAIT_MS
+            handler.postAtTime(flushTask, minOf(now + QUIET_MS, deadline))
         }
     }
 
