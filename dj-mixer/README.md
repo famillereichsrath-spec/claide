@@ -14,6 +14,7 @@ https://famillereichsrath-spec.github.io/claide/dj-mixer/
 `netlify.toml` sert si le dossier est aussi relié à Netlify.
 
 ## Versions
+- **2.3.1** : les boutons flottants **?** (aide) et **Voice** se déplacent librement (glisser), un appui marche comme avant, la position est gardée ; « Reset layout » ou Setup les remet dans leur coin.
 - **2.3** : on ne quitte plus l'appli par erreur
   - Le geste « retour » d'Android est désactivé ; le bouton **⏻ Exit** (deux appuis) quitte l'appli.
   - Les morceaux des platines A et B (fichiers audio, position, cue, hot cues, boucle, pitch, tonalité) sont gardés sur l'appareil et reviennent quand l'appli est rouverte, même si Android l'a fermée en arrière-plan.
