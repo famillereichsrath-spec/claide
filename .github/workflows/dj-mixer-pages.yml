@@ -1,0 +1,52 @@
+# Publie dj-mixer/ sur GitHub Pages à chaque modification sur main (ou via Actions › Run workflow).
+# Adresse : https://famillereichsrath-spec.github.io/claide/dj-mixer/
+# La version (date et heure de Paris) est écrite dans index.html et sw.js au moment de la publication :
+# le bouton ⟳ Update de l'appli installée, et le fichier téléchargé, s'en servent pour proposer la mise à jour.
+name: dj-mixer pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["dj-mixer/**", ".github/workflows/dj-mixer-pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}dj-mixer/
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Préparer le site
+        run: |
+          V=$(TZ=Europe/Paris date +%Y-%m-%d-%H%M)
+          mkdir -p _site/dj-mixer
+          cp dj-mixer/index.html dj-mixer/sw.js dj-mixer/manifest.webmanifest dj-mixer/*.png \
+             dj-mixer/lame.min.js dj-mixer/LICENSE-lamejs.txt _site/dj-mixer/
+          sed -i "s/__DJV__/$V/g" _site/dj-mixer/index.html _site/dj-mixer/sw.js
+          grep -q "content=\"$V\"" _site/dj-mixer/index.html
+          grep -q "'$V'" _site/dj-mixer/sw.js
+          # la racine du site renvoie vers l'appli
+          printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=dj-mixer/"><title>claide</title><a href="dj-mixer/">DJ mixer</a>\n' > _site/index.html
+          touch _site/.nojekyll
+          echo "Version publiée : $V"
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - uses: actions/deploy-pages@v4

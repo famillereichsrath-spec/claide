@@ -2,9 +2,19 @@
 
 Table de mixage DJ dans le navigateur, en un seul fichier (`index.html`) : deux platines avec vinyles « scratchables », pitch et key lock, EQ, filtre, effets, sampler, beatbox synchronisée, synthé Keys, micro, automix, séparation de stems, MIDI et streaming depuis un serveur de musique.
 
-En ligne : https://statuesque-haupia-3ab692.netlify.app (Netlify, déployé automatiquement à chaque modification de `dj-mixer/` sur `main`, grâce à `netlify.toml`).
+En ligne (GitHub Pages, publié automatiquement à chaque modification de `dj-mixer/` sur `main`) :
+https://famillereichsrath-spec.github.io/claide/dj-mixer/
+
+- **Appli installée** (Chrome › Installer l'appli) : le bouton ⟳ Update propose la nouvelle version dès qu'elle est publiée.
+- **Fichier téléchargé** : depuis l'appli en ligne, ou
+  https://github.com/famillereichsrath-spec/claide/raw/main/dj-mixer/index.html. Le fichier vérifie au démarrage s'il existe
+  une version plus récente et la télécharge en un clic (⟳ Update).
+- La version (date de publication) est écrite automatiquement dans `index.html` et `sw.js` par le workflow `dj-mixer-pages`.
+
+`netlify.toml` sert si le dossier est aussi relié à Netlify.
 
 ## Versions
+- **2.2.1** : appli installable (manifeste, icônes, `sw.js`), publication GitHub Pages, vérification des mises à jour dans le fichier téléchargé, encodeur MP3 `lame.min.js` (LGPL) fourni.
 - **2.2** : corrections des platines après revue de code
   - Stems : plus de réservation d'environ 160 Mo sur le fil audio au démarrage de la séparation (risque de coupure).
   - Une boucle posée dans les derniers temps d'un morceau boucle au lieu d'arrêter la lecture.
