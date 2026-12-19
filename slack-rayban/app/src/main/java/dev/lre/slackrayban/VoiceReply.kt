@@ -41,12 +41,18 @@ class VoiceReply(
     private var recognizer: SpeechRecognizer? = null
     private var tts: TextToSpeech? = null
     private var step = Step.COMMAND
+    private var onDevice = false
     private var draft = ""
     private var done = false
     private val watchdog = Runnable { finish("délai dépassé") }
 
     fun begin() {
-        if (!SpeechRecognizer.isRecognitionAvailable(ctx)) { finish("reconnaissance vocale indisponible"); return }
+        onDevice = SpeechRecognizer.isOnDeviceRecognitionAvailable(ctx)
+        if (!onDevice && !prefs.allowOnlineDictation) {
+            prefs.log("Dictée hors ligne indisponible sur ce téléphone (en ligne non autorisée)")
+            finish("dictée hors ligne indisponible"); return
+        }
+        if (!onDevice && !SpeechRecognizer.isRecognitionAvailable(ctx)) { finish("reconnaissance vocale indisponible"); return }
         main.postDelayed(watchdog, 45_000)
         routeToGlassesMic()
         tts = TextToSpeech(ctx) { status ->
@@ -107,7 +113,9 @@ class VoiceReply(
     private fun listen() {
         if (done) return
         recognizer?.destroy()
-        recognizer = SpeechRecognizer.createSpeechRecognizer(ctx).apply {
+        // Reconnaissance 100 % sur le téléphone : ta voix ne part sur aucun serveur
+        recognizer = (if (onDevice) SpeechRecognizer.createOnDeviceSpeechRecognizer(ctx)
+                      else SpeechRecognizer.createSpeechRecognizer(ctx)).apply {
             setRecognitionListener(object : RecognitionListener {
                 override fun onResults(results: Bundle?) {
                     val heard = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
@@ -119,6 +127,14 @@ class VoiceReply(
                         SpeechRecognizer.ERROR_SPEECH_TIMEOUT, SpeechRecognizer.ERROR_NO_MATCH ->
                             if (step == Step.COMMAND) finish("pas de « réponds »") else say("Rien compris, j'annule.") { finish("non compris") }
                         SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> finish("micro non autorisé")
+                        SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE -> {
+                            // Pack de langue française hors ligne absent : on demande son téléchargement
+                            if (onDevice && android.os.Build.VERSION.SDK_INT >= 33) {
+                                recognizer?.triggerModelDownload(recognizerIntent())
+                                prefs.log("Pack français hors ligne en téléchargement : réessaie dans quelques minutes")
+                            }
+                            say("La dictée hors ligne en français n'est pas encore prête.") { finish("pack de langue hors ligne manquant") }
+                        }
                         else -> finish("erreur micro $error")
                     }
                 }
@@ -130,13 +146,16 @@ class VoiceReply(
                 override fun onPartialResults(partialResults: Bundle?) {}
                 override fun onEvent(eventType: Int, params: Bundle?) {}
             })
-            startListening(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "fr-FR")
-                putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L)
-            })
+            startListening(recognizerIntent())
         }
+    }
+
+    private fun recognizerIntent() = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+        putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+        putExtra(RecognizerIntent.EXTRA_LANGUAGE, "fr-FR")
+        putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+        putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+        putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L)
     }
 
     private fun handle(heard: String) {

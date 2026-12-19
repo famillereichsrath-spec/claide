@@ -175,6 +175,12 @@ class MainActivity : Activity() {
         val confirm = check("Relire le message et attendre « oui » avant d'envoyer", prefs.confirmBeforeSend)
         confirm.setOnCheckedChangeListener { _, on -> prefs.confirmBeforeSend = on; refreshReply() }
 
+        val offline = android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(this)
+        text(if (offline) "🔒 Dictée sur le téléphone : ta voix ne quitte pas l'appareil"
+             else "⚠️ Dictée hors ligne indisponible sur ce téléphone").textSize = 13f
+        check("Si hors ligne impossible, autoriser la dictée en ligne (Google)", prefs.allowOnlineDictation)
+            .setOnCheckedChangeListener { _, on -> prefs.allowOnlineDictation = on }
+
         group.check(when (prefs.effectiveReplyMode()) {
             Prefs.ReplyMode.OFF -> off.id
             Prefs.ReplyMode.TAP -> tap.id

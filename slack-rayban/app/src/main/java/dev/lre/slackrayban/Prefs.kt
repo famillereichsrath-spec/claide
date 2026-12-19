@@ -40,6 +40,11 @@ class Prefs(ctx: Context) {
         return mode
     }
 
+    /** Si la dictée sur le téléphone est indisponible, autoriser la reconnaissance en ligne (Google). */
+    var allowOnlineDictation: Boolean
+        get() = sp.getBoolean("allow_online_dictation", false)
+        set(v) = sp.edit().putBoolean("allow_online_dictation", v).apply()
+
     /** Relire le message dicté et attendre « oui » avant d'envoyer. */
     var confirmBeforeSend: Boolean
         get() = sp.getBoolean("confirm_before_send", true)

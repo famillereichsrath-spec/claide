@@ -47,6 +47,10 @@ Trois modes, à choisir en haut de l'appli :
 **Relecture** (activée par défaut) : l'appli relit le message et attend « oui » / « envoie » / « vas-y ».
 « non », le silence ou une réponse floue annulent. Sans relecture, le message part tout de suite après la dictée.
 
+**Dictée hors ligne** : la reconnaissance vocale se fait sur le téléphone, donc ta voix n'est envoyée à aucun serveur.
+Si le téléphone ne le permet pas, la dictée est refusée, sauf si tu coches « autoriser la dictée en ligne (Google) ».
+La première fois, Android peut avoir à télécharger le pack de langue française hors ligne : réessaie quelques minutes plus tard.
+
 L'envoi passe par l'action « Répondre » de la notification Slack : pas de token, pas d'API.
 Pendant le dialogue, le son bascule en Bluetooth « casque », donc la musique coupe quelques secondes.
 
