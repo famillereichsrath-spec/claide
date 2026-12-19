@@ -1,0 +1,7 @@
+# Netlify : base directory = dj-mixer (réglé une fois dans Netlify)
+[build]
+  publish = "."
+  # pas de build : le site est le seul fichier index.html
+  command = "echo 'DJ mixer: pas de build'"
+  # ne redéploie que si quelque chose a changé dans dj-mixer/ (pas pour slack-rayban)
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."

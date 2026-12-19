@@ -2,7 +2,7 @@
 
 Table de mixage DJ dans le navigateur, en un seul fichier (`index.html`) : deux platines avec vinyles « scratchables », pitch et key lock, EQ, filtre, effets, sampler, beatbox synchronisée, synthé Keys, micro, automix, séparation de stems, MIDI et streaming depuis un serveur de musique.
 
-En ligne : https://statuesque-haupia-3ab692.netlify.app (déploiement manuel sur Netlify).
+En ligne : https://statuesque-haupia-3ab692.netlify.app (Netlify, déployé automatiquement à chaque modification de `dj-mixer/` sur `main`, grâce à `netlify.toml`).
 
 ## Versions
 - **2.2** : corrections des platines après revue de code
