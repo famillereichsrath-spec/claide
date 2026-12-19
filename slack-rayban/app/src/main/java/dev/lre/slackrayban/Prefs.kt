@@ -15,10 +15,35 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("enabled", true)
         set(v) = sp.edit().putBoolean("enabled", v).apply()
 
-    /** Écoute « réponds… » après la lecture d'un DM, d'une mention ou d'une réponse dans un fil. */
-    var replyEnabled: Boolean
-        get() = sp.getBoolean("reply_enabled", true)
-        set(v) = sp.edit().putBoolean("reply_enabled", v).apply()
+    // ---------- réponse ----------
+
+    /** OFF : jamais ; TAP : tap sur la branche après une lecture ; HANDS_FREE : « réponds… » sans toucher. */
+    enum class ReplyMode { OFF, TAP, HANDS_FREE }
+
+    var replyMode: ReplyMode
+        get() = runCatching { ReplyMode.valueOf(sp.getString("reply_mode", "TAP")!!) }.getOrDefault(ReplyMode.TAP)
+        set(v) = sp.edit().putString("reply_mode", v.name).apply()
+
+    /** Fin du mode mains libres (ms) ; Long.MAX_VALUE = tout le temps. */
+    var handsFreeUntil: Long
+        get() = sp.getLong("hands_free_until", 0L)
+        set(v) = sp.edit().putLong("hands_free_until", v).apply()
+
+    /** Mode réellement actif : le mains libres expiré redevient « tap ». */
+    fun effectiveReplyMode(now: Long = System.currentTimeMillis()): ReplyMode {
+        val mode = replyMode
+        if (mode == ReplyMode.HANDS_FREE && now >= handsFreeUntil) {
+            replyMode = ReplyMode.TAP
+            log("Mains libres terminé : retour au mode tap")
+            return ReplyMode.TAP
+        }
+        return mode
+    }
+
+    /** Relire le message dicté et attendre « oui » avant d'envoyer. */
+    var confirmBeforeSend: Boolean
+        get() = sp.getBoolean("confirm_before_send", true)
+        set(v) = sp.edit().putBoolean("confirm_before_send", v).apply()
 
     // ---------- catégories ----------
 

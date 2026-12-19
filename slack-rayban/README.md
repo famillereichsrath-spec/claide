@@ -35,17 +35,24 @@ Lit tes notifications Slack dans tes lunettes, en synthèse vocale française.
 - Le journal indique « Ignoré (canal sans mention) » alors que tu étais mentionné : Slack écrit peut-être ton nom autrement dans la notif.
   Ajoute la variante dans le champ prénom, séparée par une virgule.
 
-## Réponse dictée (V1.1)
-Après la lecture d'un **DM ou d'une mention**, l'appli écoute 5 s avec le micro des lunettes :
-1. Dis « **réponds : j'arrive dans cinq minutes** » (ou « réponds » seul, puis le message).
-2. Elle relit : « Je réponds à Paul : J'arrive dans cinq minutes. J'envoie ? »
-3. « **oui** » / « envoie » / « vas-y » envoie le message. « non », le silence ou une réponse floue annulent.
+## Réponse dictée
+Trois modes, à choisir en haut de l'appli :
+- **Désactivée** : l'appli lit seulement.
+- **Tap sur la branche** (par défaut) : après la lecture d'un DM, d'une mention ou d'une réponse dans un fil,
+  tu as 8 s pour taper sur la branche des lunettes. L'appli demande « Que veux-tu répondre ? » et tu dictes.
+  Passé ce délai, le tap redevient lecture/pause de la musique.
+- **Mains libres** : pendant la durée choisie (en minutes, vide = tout le temps), l'appli écoute 5 s après chaque lecture.
+  Dis « **réponds : j'arrive dans cinq minutes** ». À la fin de la durée, l'appli repasse en mode tap.
+
+**Relecture** (activée par défaut) : l'appli relit le message et attend « oui » / « envoie » / « vas-y ».
+« non », le silence ou une réponse floue annulent. Sans relecture, le message part tout de suite après la dictée.
 
 L'envoi passe par l'action « Répondre » de la notification Slack : pas de token, pas d'API.
 Pendant le dialogue, le son bascule en Bluetooth « casque », donc la musique coupe quelques secondes.
-À désactiver dans les réglages si besoin.
 
 Points à vérifier au premier test (tout est noté dans le journal) :
+- Le journal indique « Tape sur la branche… » mais jamais « Tap détecté » : une autre appli (musique)
+  capte le tap. Mets la musique en pause pour tester, puis dis-moi ce qui se passe.
 - « Android a bloqué le micro » : Android a refusé de lancer le micro en arrière-plan.
   Ça dépend de la version et du constructeur. Dis-moi ce qu'affiche le journal.
 - « Micro des lunettes introuvable » : l'appli utilise le micro du téléphone.

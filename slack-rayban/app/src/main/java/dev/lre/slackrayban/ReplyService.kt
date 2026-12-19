@@ -20,11 +20,16 @@ class ReplyService : Service() {
     companion object {
         private const val CHANNEL = "reply"
         private const val EXTRA_CONVERSATION = "conversation"
+        private const val EXTRA_MODE = "mode"
+        const val MODE_HANDS_FREE = "hands_free"  // attend « réponds : … »
+        const val MODE_TAP = "tap"                // dictée directe après un tap
         @Volatile private var running = false
 
-        fun start(ctx: Context, conversation: String) {
+        fun start(ctx: Context, conversation: String, mode: String) {
             if (running) return
-            val i = Intent(ctx, ReplyService::class.java).putExtra(EXTRA_CONVERSATION, conversation)
+            val i = Intent(ctx, ReplyService::class.java)
+                .putExtra(EXTRA_CONVERSATION, conversation)
+                .putExtra(EXTRA_MODE, mode)
             try {
                 ctx.startForegroundService(i)
             } catch (e: Exception) {
@@ -44,7 +49,8 @@ class ReplyService : Service() {
         if (target == null || running) { stopSelf(); return START_NOT_STICKY }
 
         running = true
-        session = VoiceReply(this, target) {
+        val tap = intent.getStringExtra(EXTRA_MODE) == MODE_TAP
+        session = VoiceReply(this, target, askDirectly = tap) {
             running = false
             session = null
             stopForeground(STOP_FOREGROUND_REMOVE)
@@ -68,7 +74,7 @@ class ReplyService : Service() {
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
             .setContentTitle("Slack Ray-Ban écoute")
-            .setContentText("Dis « réponds : … » pour répondre")
+            .setContentText("Réponse vocale en cours")
             .setOngoing(true)
             .build()
     }

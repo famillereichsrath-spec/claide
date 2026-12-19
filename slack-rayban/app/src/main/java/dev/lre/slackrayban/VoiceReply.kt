@@ -30,6 +30,7 @@ import java.util.Locale
 class VoiceReply(
     private val ctx: Context,
     private val target: ReplyTargets.Target,
+    private val askDirectly: Boolean,   // true après un tap : on demande le message tout de suite
     private val onFinished: () -> Unit,
 ) {
     private enum class Step { COMMAND, MESSAGE, CONFIRM }
@@ -58,8 +59,15 @@ class VoiceReply(
             }
         }
         // Laisse au lien Bluetooth « casque » le temps de s'établir
-        prefs.log("Écoute 5 s pour « réponds… » (${target.label})")
-        main.postDelayed({ listen() }, 900)
+        if (askDirectly) {
+            step = Step.MESSAGE
+            prefs.log("Dictée après tap (${target.label})")
+            // Laisse au lien Bluetooth « casque » le temps de s'établir, puis demande le message
+            main.postDelayed({ say("Que veux-tu répondre à ${target.label} ?") { listen() } }, 900)
+        } else {
+            prefs.log("Écoute 5 s pour « réponds… » (${target.label})")
+            main.postDelayed({ listen() }, 900)
+        }
     }
 
     fun abort() = finish("interrompu")
@@ -109,7 +117,7 @@ class VoiceReply(
                     // Silence ou rien compris : on s'arrête sans insister
                     when (error) {
                         SpeechRecognizer.ERROR_SPEECH_TIMEOUT, SpeechRecognizer.ERROR_NO_MATCH ->
-                            if (step == Step.COMMAND) finish("pas de réponse") else say("Rien compris, j'annule.") { finish("non compris") }
+                            if (step == Step.COMMAND) finish("pas de « réponds »") else say("Rien compris, j'annule.") { finish("non compris") }
                         SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> finish("micro non autorisé")
                         else -> finish("erreur micro $error")
                     }
@@ -153,6 +161,7 @@ class VoiceReply(
 
     private fun confirm(message: String) {
         draft = message.trim().replaceFirstChar { it.uppercase() }
+        if (!prefs.confirmBeforeSend) { send(); return }  // relecture désactivée dans les réglages
         step = Step.CONFIRM
         say("Je réponds à ${target.label} : $draft. J'envoie ?") { listen() }
     }
@@ -167,7 +176,7 @@ class VoiceReply(
             RemoteInput.setResultsSource(intent, RemoteInput.SOURCE_FREE_FORM_INPUT)
             target.action.actionIntent.send(ctx, 0, intent)
             prefs.log("Envoyé à ${target.label} : $draft")
-            say("Envoyé.") { finish(null) }
+            say(if (prefs.confirmBeforeSend) "Envoyé." else "Envoyé à ${target.label} : $draft") { finish(null) }
         } catch (e: PendingIntent.CanceledException) {
             // Slack a remplacé ou retiré la notification entre-temps
             say("Échec, la notification a expiré. Réponds depuis ton téléphone.") { finish("action expirée") }

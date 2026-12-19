@@ -41,12 +41,20 @@ object Announcer {
         // Réponse possible à la dernière conversation lue : DM, mention ou réponse dans un fil
         val last = spoken.last().last()
         val prefs = Prefs(ctx)
-        val replyable = prefs.replyEnabled && last.kind in setOf(Kind.DM, Kind.MENTION, Kind.THREAD)
+        val mode = prefs.effectiveReplyMode()
+        val replyable = mode != Prefs.ReplyMode.OFF && last.kind in setOf(Kind.DM, Kind.MENTION, Kind.THREAD)
         val target = if (replyable) ReplyTargets.get(last.conversation) else null
         if (replyable && target == null)
             prefs.log("Pas de bouton « Répondre » dans cette notif : réponse vocale impossible")
-        Speaker.speak(ctx, phrases.joinToString(" "),
-            onDone = target?.let { t -> { ReplyService.start(ctx, t.conversation) } })
+
+        val afterReading: (() -> Unit)? = target?.let { t ->
+            when (mode) {
+                Prefs.ReplyMode.HANDS_FREE -> { { ReplyService.start(ctx, t.conversation, ReplyService.MODE_HANDS_FREE) } }
+                Prefs.ReplyMode.TAP -> { { TapWindow.open(ctx, t.conversation) } }
+                Prefs.ReplyMode.OFF -> null
+            }
+        }
+        Speaker.speak(ctx, phrases.joinToString(" "), onDone = afterReading)
     }
 
     private fun describe(msgs: List<SlackMessage>): String {

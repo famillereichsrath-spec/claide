@@ -13,6 +13,8 @@ import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -39,6 +41,8 @@ class MainActivity : Activity() {
         heading("Slack → Ray-Ban")
         status = text("")
 
+        buildReplySection()
+
         button("1. Autoriser l'accès aux notifications") {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
@@ -49,7 +53,6 @@ class MainActivity : Activity() {
 
         section("Réglages")
         val enabled = check("Lecture active", prefs.enabled)
-        val reply = check("Réponse vocale après un DM, une mention ou un fil (« réponds : … »)", prefs.replyEnabled)
 
         section("Quoi lire")
         val kindLabels = linkedMapOf(
@@ -86,7 +89,6 @@ class MainActivity : Activity() {
 
         button("Enregistrer") {
             prefs.enabled = enabled.isChecked
-            prefs.replyEnabled = reply.isChecked
             prefs.mentionNames = names.text.toString()
             prefs.quietHours = quiet.text.toString()
             prefs.glassesNames = glasses.text.toString()
@@ -139,7 +141,68 @@ class MainActivity : Activity() {
             append(if (Speaker.glassesConnected(this@MainActivity)) "✓ Lunettes connectées" else "✗ Lunettes non détectées")
         }
         renderChannels()
+        if (::replyState.isInitialized) refreshReply()
         journal.text = prefs.journal().joinToString("\n").ifEmpty { "Rien pour l'instant." }
+    }
+
+    // ---------- réponse : désactivée / tap / mains libres ----------
+
+    private lateinit var replyState: TextView
+
+    private fun buildReplySection() {
+        section("Réponse")
+        replyState = text("").apply { textSize = 15f; setTypeface(null, Typeface.BOLD) }
+
+        val group = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL; root.addView(this) }
+        val off = RadioButton(this).apply { id = View.generateViewId(); text = "Désactivée : l'appli lit seulement" }
+        val tap = RadioButton(this).apply { id = View.generateViewId(); text = "Tap sur la branche après une lecture (par défaut)" }
+        val free = RadioButton(this).apply { id = View.generateViewId(); text = "Mains libres : dis « réponds : … » sans toucher" }
+        listOf(off, tap, free).forEach { group.addView(it) }
+
+        text("Durée du mode mains libres, en minutes (vide = tout le temps)").textSize = 13f
+        val minutes = EditText(this).apply {
+            hint = "ex. 45"; inputType = InputType.TYPE_CLASS_NUMBER; root.addView(this)
+        }
+        val activate = button("Activer le mains libres") {
+            val m = minutes.text.toString().trim().toLongOrNull()
+            prefs.handsFreeUntil = if (m == null || m <= 0) Long.MAX_VALUE
+                                   else System.currentTimeMillis() + m * 60_000L
+            prefs.replyMode = Prefs.ReplyMode.HANDS_FREE
+            group.check(free.id)
+            refreshReply()
+        }
+
+        val confirm = check("Relire le message et attendre « oui » avant d'envoyer", prefs.confirmBeforeSend)
+        confirm.setOnCheckedChangeListener { _, on -> prefs.confirmBeforeSend = on; refreshReply() }
+
+        group.check(when (prefs.effectiveReplyMode()) {
+            Prefs.ReplyMode.OFF -> off.id
+            Prefs.ReplyMode.TAP -> tap.id
+            Prefs.ReplyMode.HANDS_FREE -> free.id
+        })
+        group.setOnCheckedChangeListener { _, checked ->
+            when (checked) {
+                off.id -> prefs.replyMode = Prefs.ReplyMode.OFF
+                tap.id -> prefs.replyMode = Prefs.ReplyMode.TAP
+                free.id -> if (prefs.replyMode != Prefs.ReplyMode.HANDS_FREE) activate.performClick()
+            }
+            refreshReply()
+        }
+        refreshReply()
+    }
+
+    private fun refreshReply() {
+        val relecture = if (prefs.confirmBeforeSend) "avec relecture" else "SANS relecture : envoi direct"
+        replyState.text = when (prefs.effectiveReplyMode()) {
+            Prefs.ReplyMode.OFF -> "🔇 Réponse désactivée"
+            Prefs.ReplyMode.TAP -> "👆 Tap sur la branche pour répondre ($relecture)"
+            Prefs.ReplyMode.HANDS_FREE -> {
+                val until = prefs.handsFreeUntil
+                val fin = if (until == Long.MAX_VALUE) "tout le temps"
+                          else "jusqu'à " + java.text.SimpleDateFormat("HH:mm", java.util.Locale.FRANCE).format(java.util.Date(until))
+                "🎙️ Mains libres $fin ($relecture)"
+            }
+        }
     }
 
     private fun renderChannels() {
