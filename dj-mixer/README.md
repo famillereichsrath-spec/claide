@@ -14,6 +14,7 @@ https://famillereichsrath-spec.github.io/claide/dj-mixer/
 `netlify.toml` sert si le dossier est aussi relié à Netlify.
 
 ## Versions
+- **2.4.5** : vinyles « picture disc » : loup All Intelligent blanc sur A, loup violet sur B, sur tout le disque, avec un fin anneau vert / jaune.
 - **2.4.4** : la bande du haut (formes d'onde, REC, logo) prend toute la largeur, comme les platines.
 - **2.4.3** : le loup All Intelligent tourne au centre des vinyles, dans l'anneau vert (A) ou jaune (B), sans lettre.
 - **2.4.2** : logo All Intelligent à droite de ● REC, en haut (intégré à la page, donc visible aussi dans le fichier téléchargé).
