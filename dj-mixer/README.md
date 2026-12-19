@@ -14,6 +14,10 @@ https://famillereichsrath-spec.github.io/claide/dj-mixer/
 `netlify.toml` sert si le dossier est aussi relié à Netlify.
 
 ## Versions
+- **2.3** : on ne quitte plus l'appli par erreur
+  - Le geste « retour » d'Android est désactivé ; le bouton **⏻ Exit** (deux appuis) quitte l'appli.
+  - Les morceaux des platines A et B (fichiers audio, position, cue, hot cues, boucle, pitch, tonalité) sont gardés sur l'appareil et reviennent quand l'appli est rouverte, même si Android l'a fermée en arrière-plan.
+  - Commandes média (notification, écran verrouillé : lecture / pause) pour qu'Android laisse l'appli jouer en arrière-plan.
 - **2.2.1** : appli installable (manifeste, icônes, `sw.js`), publication GitHub Pages, vérification des mises à jour dans le fichier téléchargé, encodeur MP3 `lame.min.js` (LGPL) fourni.
 - **2.2** : corrections des platines après revue de code
   - Stems : plus de réservation d'environ 160 Mo sur le fil audio au démarrage de la séparation (risque de coupure).

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DJ mixer v2.2.1</title>
+<title>DJ mixer v2.3</title>
 <meta name="djv" content="__DJV__">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#021b47">
@@ -105,7 +105,7 @@ body.edit>[data-pid]{margin-top:14px}
 @media(max-width:900px){.rig{grid-template-columns:minmax(0,1fr)}.mixer{order:3}}
 </style>
 <header class="top">
-  <div><h1>DJ mixer <small style="font-size:.4em;vertical-align:middle;-webkit-text-fill-color:#ffdf00">v2.2.1</small></h1>
+  <div><h1>DJ mixer <small style="font-size:.4em;vertical-align:middle;-webkit-text-fill-color:#ffdf00">v2.3</small></h1>
   <p>Drop an audio file on each deck (MP3, AAC, OGG, and lossless WAV, FLAC, AIFF, Apple Lossless), or stream from your own music server. Two demo loops made by the page are already loaded so you can try it. Play the <b>Keys</b> synth with its arpeggiator and sequencer, or let <b>Automix</b> (in More on a phone) play a whole playlist, beat-matched, or mix yourself with Sync A / Sync B, the beatbox, the sampler and the effects. Lost? Press the yellow <b>?</b> button, then click any control to see what it does. Microphone, headphones output, streaming and MIDI are at the bottom: they work in the HTML file version only.</p></div>
   <div style="display:flex;align-items:center;gap:16px"><svg class="flag" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true" style="flex:none;border-radius:8px;box-shadow:0 8px 20px -8px #000"><rect width="96" height="68" fill="#00a650"/><path d="M48 7 89 34 48 61 7 34Z" fill="#ffdf00"/><circle cx="48" cy="34" r="16" fill="#002776"/><path d="M33 30c10-4 21-3 31 4" stroke="#fff" stroke-width="3" fill="none"/><g fill="#fff"><circle cx="42" cy="39" r="1.2"/><circle cx="50" cy="42" r="1.2"/><circle cx="55" cy="38" r="1"/><circle cx="45" cy="44" r="1"/></g></svg><svg class="emb emb-wolf" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><defs><linearGradient id="wsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2a52"/><stop offset="1" stop-color="#3a5288"/></linearGradient></defs><rect width="96" height="68" fill="url(#wsky)"/><circle cx="64" cy="24" r="16" fill="#eef3fb"/><circle cx="58" cy="19" r="2.5" fill="#cfd9ea"/><circle cx="70" cy="30" r="1.8" fill="#cfd9ea"/><g fill="#eef3fb"><circle cx="12" cy="10" r="1"/><circle cx="28" cy="18" r="1"/><circle cx="88" cy="8" r="1"/><circle cx="20" cy="30" r=".8"/></g><path d="M0 68V58c8-3 18-4 26-3l6-6 2-9 3-5 1-6 3 3 3-1 5-6 9-6-3 6 3 1-6 5-1 6 2 8 3 7 7 3 1 3c10 2 18 6 26 11Z" fill="#05080f"/></svg><svg class="emb emb-hero" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#1a2350"/><path d="M48 6 76 14v18c0 15-12 25-28 30C32 57 20 47 20 32V14Z" fill="#ff4040" stroke="#ffc531" stroke-width="3"/><path d="m48 20 4.6 9.4 10.4 1.5-7.5 7.3 1.8 10.3L48 43.6l-9.3 4.9 1.8-10.3-7.5-7.3 10.4-1.5Z" fill="#ffc531"/></svg><svg class="emb emb-lightning" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#2a0d0d"/><g stroke="#ff7a2e" stroke-width="3" stroke-linecap="round" opacity=".8"><path d="M8 22h22M4 34h24M10 46h18"/></g><path d="M58 4 34 38h14l-8 26 28-38H54l10-22Z" fill="#ffd21f" stroke="#d81e1e" stroke-width="2" stroke-linejoin="round"/></svg><svg class="emb emb-neon" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#120630"/><defs><linearGradient id="nsun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe14d"/><stop offset="1" stop-color="#ff3fd2"/></linearGradient></defs><circle cx="48" cy="34" r="20" fill="url(#nsun)"/><g fill="#120630"><rect x="26" y="34" width="44" height="2"/><rect x="26" y="40" width="44" height="3"/><rect x="26" y="47" width="44" height="4"/></g><path d="M0 54h96M0 60h96M48 54 20 68M48 54 76 68M48 54v14" stroke="#22e3ff" stroke-width="1.5"/></svg><svg class="emb emb-ocean" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#063845"/><circle cx="70" cy="18" r="9" fill="#ffd38a"/><path d="M0 40c12-8 24-8 36 0s24 8 36 0 18-6 24-4v32H0Z" fill="#2ee6c5"/><path d="M0 50c12-7 24-7 36 0s24 7 36 0 18-5 24-3v21H0Z" fill="#0f8f9c"/></svg><svg class="emb emb-sunset" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><defs><linearGradient id="ssky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b1f6b"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs><rect width="96" height="68" fill="url(#ssky)"/><circle cx="48" cy="44" r="16" fill="#ffc857"/><rect y="44" width="96" height="24" fill="#33143e"/><path d="M14 52h20M58 56h24M30 62h36" stroke="#ff8a3d" stroke-width="2" stroke-linecap="round"/></svg><svg class="emb emb-forest" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#14301d"/><circle cx="76" cy="16" r="7" fill="#ffd27a"/><g fill="#8ee05a"><path d="M20 62 32 18l12 44Z"/><path d="M44 62 54 28l10 34Z" opacity=".8"/></g><g fill="#2f6a3d"><path d="M60 62 72 24l12 38Z"/><path d="M2 62 12 32l10 30Z"/></g><rect y="60" width="96" height="8" fill="#0b1a10"/></svg>
   <label class="thm"><span class="lbl">Theme</span><select id="skin" aria-label="Color theme"><option value="brazil">Brazil</option><option value="dark">Dark</option><option value="wolf">Wolf (moonlit night)</option><option value="hero">Hero (red &amp; gold)</option><option value="lightning">Lightning (speed)</option><option value="neon">Neon</option><option value="ocean">Ocean</option><option value="sunset">Sunset</option><option value="forest">Forest</option></select></label>
@@ -5054,6 +5054,93 @@ body.v-big.v-cmp .fxrow .kb.fxx,body.v-big.v-cmp .dfx .kb.fxx{width:40px!importa
   const st=document.createElement('style');st.textContent='body.help :is(#setb,.skeys,.mtabs [data-t=c]){outline:2px dashed #ffdf00;outline-offset:2px;cursor:help}';document.head.append(st)}
  // help bubble: always in front, and a click on it closes it
  const hp=G('helppop');if(hp)hp.addEventListener('click',()=>{hp.hidden=true});
+})();
+</script>
+<script>
+/* ===== Stay in the app: back gesture off, Exit button, decks kept when Android closes the app, media controls =====
+   Android can close a web app in the background to free memory: the tracks on decks A and B (audio files and their state)
+   are kept on this device and come back when the app opens again. */
+(function(){
+ const decks=window.djDecks;if(!decks)return;
+ const toast=(h,ms=4000)=>{let t=document.getElementById('updtoast');if(!t){t=document.createElement('div');t.id='updtoast';t.setAttribute('role','status');document.body.append(t)}
+   t.innerHTML=h;t.hidden=false;clearTimeout(toast.tm);if(ms)toast.tm=setTimeout(()=>t.hidden=true,ms)};
+ window.djSay=toast;
+
+ /* ---------- 1. back gesture does nothing; ⏻ Exit leaves the app ---------- */
+ const appLike=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(pointer:coarse)').matches;
+ let depth=0,exiting=false;
+ /* Chrome ignores history entries added without a tap, so the guard entries are topped up on each tap or key */
+ const top=()=>{if(exiting||!appLike)return;try{while(depth<3){history.pushState({dj:1},'');depth++}}catch(e){}};
+ if(appLike){['pointerdown','keydown'].forEach(t=>addEventListener(t,top,{capture:true,passive:true}));
+  addEventListener('popstate',()=>{if(exiting)return;depth=Math.max(0,depth-1);toast('Back is turned off in the DJ mixer: use <b>⏻ Exit</b> to quit.')});
+  if(window.navigation&&navigation.addEventListener)navigation.addEventListener('navigate',e=>{if(!exiting&&e.navigationType==='traverse'&&e.cancelable){e.preventDefault();toast('Back is turned off in the DJ mixer: use <b>⏻ Exit</b> to quit.')}})}
+ let armT=0;
+ async function exitApp(){
+   if(performance.now()-armT>3000){armT=performance.now();toast('Tap <b>⏻ Exit</b> again to quit the DJ mixer.',3000);return}
+   try{await saveState();}catch(e){}
+   exiting=true;decks.forEach(d=>{if(d.playing)d.stop()});toast('Closing…',0);
+   try{window.close()}catch(e){}
+   setTimeout(()=>{/* still open: the browser does not let a page close itself, so unwind to the first page and let one back swipe close it */
+     const n=depth;depth=0;if(n>0)try{history.go(-n)}catch(e){}
+     toast('Saved. Swipe back once to close the app.',0)},400)}
+ const mkExit=cls=>{const b=document.createElement('button');b.type='button';b.className=cls;b.title='Quit the DJ mixer (tap twice); your decks are saved';return b};
+ const tb=mkExit('topbtn djexit');tb.textContent='⏻ Exit';tb.onclick=exitApp;
+ const hdr=document.querySelector('header.top>div:last-child');if(hdr)hdr.append(tb);
+ const nav=document.getElementById('mtabs');if(nav){const nb=mkExit('djexit');nb.innerHTML='<b>⏻</b>Exit';nb.setAttribute('aria-label','Exit');nb.onclick=exitApp;nav.append(nb)}
+ const st=document.createElement('style');st.textContent='header .djexit{background:#e53935;color:#fff}#mtabs .djexit b{color:#ff6b6b}';document.head.append(st);
+
+ /* ---------- 2. keep the tracks on decks A and B ---------- */
+ const SRC=new WeakMap();
+ {const C=window.BaseAudioContext||window.AudioContext,P=C&&C.prototype;if(P&&!P.djKeep){P.djKeep=true;const orig=P.decodeAudioData;
+   P.decodeAudioData=function(ab,ok,err){let copy=null;try{if(ab&&ab.byteLength&&ab.byteLength<300*1048576)copy=ab.slice(0)}catch(e){}
+     const p=orig.call(this,ab).then(b=>{if(copy)SRC.set(b,copy);return b});if(ok||err)p.then(ok,err);return p}}}
+ const db=()=>new Promise((res,rej)=>{try{const r=indexedDB.open('djmix-session',1);r.onupgradeneeded=()=>r.result.createObjectStore('decks');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+ const tx=async(mode,fn)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction('decks',mode),s=t.objectStore('decks');let out;Promise.resolve(fn(s)).then(r=>{if(r&&'onsuccess' in r)r.onsuccess=()=>{out=r.result}});t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error)})};
+ let restoring=false;const tok=[0,0];
+ const origLP=decks[0].constructor.prototype.loadPrepared;
+ decks[0].constructor.prototype.loadPrepared=function(o){const r=origLP.apply(this,arguments);
+   if(!restoring&&o&&o.buf){const i=this.i,src=SRC.get(o.buf),t=++tok[i];
+     if(src)tx('readwrite',s=>s.put({t:Date.now(),name:o.name,bpm:o.bpm,grid:o.grid||0,bar:o.bar||0,key:o.key||null,en:o.en||0,lu:o.lu||null,blob:new Blob([src])},i)).then(()=>saveState()).catch(()=>{});
+     else tx('readwrite',s=>s.delete(i)).catch(()=>{});
+     this._sessT=t}
+   return r};
+ const stateOf=d=>({name:d.name,pos:d.pos(),cue:d.cue,hot:d.hot.slice(),loop:d.loop?d.loop.slice():null,rate:d.rate,range:d.range,key:d.key,klock:d.klock,rev:!!d.rev,rep:!!d.rep,vinyl:d.vinyl,bpm:d.bpm,grid:d.grid,bar:d.bar});
+ function saveState(){try{if(!restoring)localStorage.setItem('djmix.sess',JSON.stringify(decks.map(d=>d.buf?stateOf(d):null)))}catch(e){}return Promise.resolve()}
+ setInterval(saveState,2000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveState()});
+ addEventListener('pagehide',saveState);
+ async function restore(){let st=[];try{st=JSON.parse(localStorage.getItem('djmix.sess')||'[]')||[]}catch(e){}
+   let recs=[];try{recs=await Promise.all([0,1].map(i=>tx('readonly',s=>s.get(i))))}catch(e){return}
+   const done=[];restoring=true;
+   try{for(const i of [0,1]){const r=recs[i];if(!r||!r.blob)continue;const d=decks[i],n=document.getElementById('nm'+i);if(n)n.textContent='Restoring…';
+     try{const buf=await (d.norm.context).decodeAudioData(await r.blob.arrayBuffer());const s=st[i]&&st[i].name===r.name?st[i]:null;
+       d.loadPrepared({buf,name:r.name,bpm:(s&&s.bpm)||r.bpm,grid:s?s.grid:r.grid,bar:s?s.bar:r.bar,pk:peaks(buf,1400),key:r.key,en:r.en,lu:r.lu});
+       if(s){d.cue=s.cue||0;if(Array.isArray(s.hot))d.hot=s.hot.slice(0,4);if(s.range)d.range=s.range;d.key=s.key||0;d.klock=s.klock!==false;d.rev=!!s.rev;d.rep=!!s.rep;if(typeof s.vinyl==='boolean')d.vinyl=s.vinyl;
+         if(s.rate)d.setRate(s.rate);d.seek(Math.min(s.pos||0,d.dur));if(s.loop&&s.loop[1]>s.loop[0])d.loop=s.loop.slice();if(d._ctl)d._ctl()}
+       if(typeof ui==='function')ui(i);done.push('AB'[i])}
+     catch(e){if(n)n.textContent=d.name||'No track'}}}
+   finally{restoring=false}
+   if(done.length){saveState();toast('Restored deck'+(done.length>1?'s ':' ')+done.join(' and ')+' where you left off. Press Play to carry on.',5000)}}
+ setTimeout(restore,300);
+
+ /* ---------- 3. media controls (notification, lock screen) keep Android playing in the background ---------- */
+ if('mediaSession' in navigator){
+   const sr=8000,n=sr*2,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>{for(let k=0;k<s.length;k++)v.setUint8(o+k,s.charCodeAt(k))};
+   w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+   const keep=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));keep.loop=true;keep.setAttribute('playsinline','');
+   let paused=[];const ms=navigator.mediaSession;
+   const playing=()=>decks.filter(d=>d.playing||d.armAt);
+   ms.setActionHandler('pause',()=>{paused=playing();paused.forEach(d=>d.stop());decks.forEach((d,i)=>typeof ui==='function'&&ui(i));tick()});
+   ms.setActionHandler('play',()=>{(paused.length?paused:decks.filter(d=>d.buf).slice(0,1)).forEach(d=>d.start());paused=[];decks.forEach((d,i)=>typeof ui==='function'&&ui(i));tick()});
+   try{ms.setActionHandler('stop',()=>{decks.forEach(d=>d.stop());paused=[];decks.forEach((d,i)=>typeof ui==='function'&&ui(i));tick()})}catch(e){}
+   let lastT='';
+   function tick(){const p=playing(),on=p.length>0;
+     if(on&&keep.paused)keep.play().catch(()=>{});
+     ms.playbackState=on?'playing':(paused.length?'paused':'none');
+     const t=(on?p:decks.filter(d=>d.buf)).map(d=>d.name).filter(Boolean).join('  ·  ')||'DJ mixer';
+     if(t!==lastT){lastT=t;try{ms.metadata=new MediaMetadata({title:t,artist:'DJ mixer',artwork:[{src:'icon-192.png',sizes:'192x192',type:'image/png'},{src:'icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(e){}}
+     if(!on&&!paused.length&&!keep.paused)keep.pause()}
+   setInterval(tick,700);addEventListener('pointerdown',()=>{if(playing().length&&keep.paused)keep.play().catch(()=>{})},{passive:true})}
 })();
 </script>
 </body>
