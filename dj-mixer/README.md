@@ -14,6 +14,7 @@ https://famillereichsrath-spec.github.io/claide/dj-mixer/
 `netlify.toml` sert si le dossier est aussi relié à Netlify.
 
 ## Versions
+- **2.7.1** : cases Setup › App pour masquer les boutons flottants ? et Voice ; icônes renommées (icon-wolf-*.png) pour forcer Android et le navigateur à prendre le nouveau logo.
 - **2.7** : musique et sons gratuits
   - Fenêtre Load : sources **🎧 Audius** (gratuit, sans clé) et **🆓 Jamendo** (Creative Commons, Client ID gratuit à coller une fois). Recherche, bouton *Popular*, boutons A / B / NEXT, ajout à l'Automix, rechargement depuis l'Historique.
   - **🌐 Freesound** pour le sampler (bouton à côté de Reset, choix du pad) et le beatbox (« Find on Freesound… » dans le menu de chaque ligne). Écoute avant chargement, filtres *sons courts* et *CC0 seulement*, raccourcis Kick / Snare / Clap…, bouton *Copy credits*. Clé API Freesound gratuite.

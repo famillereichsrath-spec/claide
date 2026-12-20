@@ -3,7 +3,7 @@
    Le bouton ⟳ Update de l'appli lit cette valeur pour savoir s'il y a une nouvelle version. */
 const VERSION = '__DJV__';
 const CACHE = 'djmixer-' + VERSION;
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'lame.min.js'];
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-wolf-192.png', 'icon-wolf-512.png', 'icon-wolf-maskable-512.png', 'lame.min.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

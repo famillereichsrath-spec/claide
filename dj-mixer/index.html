@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DJ mixer v2.7</title>
+<title>DJ mixer v2.7.1</title>
 <meta name="djv" content="__DJV__">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#021b47">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-wolf-192.png">
+<link rel="apple-touch-icon" href="icon-wolf-192.png">
 <meta name="claude:search" content="Colourful Brazil-themed (green, yellow, blue) two-deck DJ mixer in the browser with scratchable vinyl platters, pitch and key controls, EQ kills, filter, voice killer, effects, an 8-pad sampler, a beat-synced 16-step beatbox, a microphone with voice effects and pitch, headphone cueing on a separate output, music server streaming and MIDI learn. Deep blue body with a green deck A and a yellow deck B; a help mode explains every control. Also called virtual turntables or web DJ software.">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -105,7 +105,7 @@ body.edit>[data-pid]{margin-top:14px}
 @media(max-width:900px){.rig{grid-template-columns:minmax(0,1fr)}.mixer{order:3}}
 </style>
 <header class="top">
-  <div><h1>DJ mixer <small style="font-size:.4em;vertical-align:middle;-webkit-text-fill-color:#ffdf00">v2.7</small></h1>
+  <div><h1>DJ mixer <small style="font-size:.4em;vertical-align:middle;-webkit-text-fill-color:#ffdf00">v2.7.1</small></h1>
   <p>Drop an audio file on each deck (MP3, AAC, OGG, and lossless WAV, FLAC, AIFF, Apple Lossless), or stream from your own music server. Two demo loops made by the page are already loaded so you can try it. Play the <b>Keys</b> synth with its arpeggiator and sequencer, or let <b>Automix</b> (in More on a phone) play a whole playlist, beat-matched, or mix yourself with Sync A / Sync B, the beatbox, the sampler and the effects. Lost? Press the yellow <b>?</b> button, then click any control to see what it does. Microphone, headphones output, streaming and MIDI are at the bottom: they work in the HTML file version only.</p></div>
   <div style="display:flex;align-items:center;gap:16px"><svg class="flag" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true" style="flex:none;border-radius:8px;box-shadow:0 8px 20px -8px #000"><rect width="96" height="68" fill="#00a650"/><path d="M48 7 89 34 48 61 7 34Z" fill="#ffdf00"/><circle cx="48" cy="34" r="16" fill="#002776"/><path d="M33 30c10-4 21-3 31 4" stroke="#fff" stroke-width="3" fill="none"/><g fill="#fff"><circle cx="42" cy="39" r="1.2"/><circle cx="50" cy="42" r="1.2"/><circle cx="55" cy="38" r="1"/><circle cx="45" cy="44" r="1"/></g></svg><svg class="emb emb-wolf" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><defs><linearGradient id="wsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2a52"/><stop offset="1" stop-color="#3a5288"/></linearGradient></defs><rect width="96" height="68" fill="url(#wsky)"/><circle cx="64" cy="24" r="16" fill="#eef3fb"/><circle cx="58" cy="19" r="2.5" fill="#cfd9ea"/><circle cx="70" cy="30" r="1.8" fill="#cfd9ea"/><g fill="#eef3fb"><circle cx="12" cy="10" r="1"/><circle cx="28" cy="18" r="1"/><circle cx="88" cy="8" r="1"/><circle cx="20" cy="30" r=".8"/></g><path d="M0 68V58c8-3 18-4 26-3l6-6 2-9 3-5 1-6 3 3 3-1 5-6 9-6-3 6 3 1-6 5-1 6 2 8 3 7 7 3 1 3c10 2 18 6 26 11Z" fill="#05080f"/></svg><svg class="emb emb-hero" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#1a2350"/><path d="M48 6 76 14v18c0 15-12 25-28 30C32 57 20 47 20 32V14Z" fill="#ff4040" stroke="#ffc531" stroke-width="3"/><path d="m48 20 4.6 9.4 10.4 1.5-7.5 7.3 1.8 10.3L48 43.6l-9.3 4.9 1.8-10.3-7.5-7.3 10.4-1.5Z" fill="#ffc531"/></svg><svg class="emb emb-lightning" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#2a0d0d"/><g stroke="#ff7a2e" stroke-width="3" stroke-linecap="round" opacity=".8"><path d="M8 22h22M4 34h24M10 46h18"/></g><path d="M58 4 34 38h14l-8 26 28-38H54l10-22Z" fill="#ffd21f" stroke="#d81e1e" stroke-width="2" stroke-linejoin="round"/></svg><svg class="emb emb-neon" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#120630"/><defs><linearGradient id="nsun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe14d"/><stop offset="1" stop-color="#ff3fd2"/></linearGradient></defs><circle cx="48" cy="34" r="20" fill="url(#nsun)"/><g fill="#120630"><rect x="26" y="34" width="44" height="2"/><rect x="26" y="40" width="44" height="3"/><rect x="26" y="47" width="44" height="4"/></g><path d="M0 54h96M0 60h96M48 54 20 68M48 54 76 68M48 54v14" stroke="#22e3ff" stroke-width="1.5"/></svg><svg class="emb emb-ocean" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#063845"/><circle cx="70" cy="18" r="9" fill="#ffd38a"/><path d="M0 40c12-8 24-8 36 0s24 8 36 0 18-6 24-4v32H0Z" fill="#2ee6c5"/><path d="M0 50c12-7 24-7 36 0s24 7 36 0 18-5 24-3v21H0Z" fill="#0f8f9c"/></svg><svg class="emb emb-sunset" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><defs><linearGradient id="ssky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b1f6b"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs><rect width="96" height="68" fill="url(#ssky)"/><circle cx="48" cy="44" r="16" fill="#ffc857"/><rect y="44" width="96" height="24" fill="#33143e"/><path d="M14 52h20M58 56h24M30 62h36" stroke="#ff8a3d" stroke-width="2" stroke-linecap="round"/></svg><svg class="emb emb-forest" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#14301d"/><circle cx="76" cy="16" r="7" fill="#ffd27a"/><g fill="#8ee05a"><path d="M20 62 32 18l12 44Z"/><path d="M44 62 54 28l10 34Z" opacity=".8"/></g><g fill="#2f6a3d"><path d="M60 62 72 24l12 38Z"/><path d="M2 62 12 32l10 30Z"/></g><rect y="60" width="96" height="8" fill="#0b1a10"/></svg>
   <label class="thm"><span class="lbl">Theme</span><select id="skin" aria-label="Color theme"><option value="brazil">Brazil</option><option value="dark">Dark</option><option value="wolf">Wolf (moonlit night)</option><option value="hero">Hero (red &amp; gold)</option><option value="lightning">Lightning (speed)</option><option value="neon">Neon</option><option value="ocean">Ocean</option><option value="sunset">Sunset</option><option value="forest">Forest</option></select></label>
@@ -5276,7 +5276,7 @@ body.v-big.v-cmp .fxrow .kb.fxx,body.v-big.v-cmp .dfx .kb.fxx{width:40px!importa
      if(on&&keep.paused)keep.play().catch(()=>{});
      ms.playbackState=on?'playing':(paused.length?'paused':'none');
      const t=(on?p:decks.filter(d=>d.buf)).map(d=>d.name).filter(Boolean).join('  ·  ')||'DJ mixer';
-     if(t!==lastT){lastT=t;try{ms.metadata=new MediaMetadata({title:t,artist:'DJ mixer',artwork:[{src:'icon-192.png',sizes:'192x192',type:'image/png'},{src:'icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(e){}}
+     if(t!==lastT){lastT=t;try{ms.metadata=new MediaMetadata({title:t,artist:'DJ mixer',artwork:[{src:'icon-wolf-192.png',sizes:'192x192',type:'image/png'},{src:'icon-wolf-512.png',sizes:'512x512',type:'image/png'}]})}catch(e){}}
      if(!on&&!paused.length&&!keep.paused)keep.pause()}
    setInterval(tick,700);addEventListener('pointerdown',()=>{if(playing().length&&keep.paused)keep.play().catch(()=>{})},{passive:true})}
 })();
@@ -5322,7 +5322,15 @@ body.v-big.v-cmp .fxrow .kb.fxx,body.v-big.v-cmp .dfx .kb.fxx{width:40px!importa
  document.addEventListener('click',e=>{if(e.target.closest('#lreset'))djFloatReset()});
  const st=document.createElement('style');st.textContent='#helpbtn.fdrag,#vcbtn.fdrag{opacity:.75!important;transform:scale(1.12);transition:none}';document.head.append(st);
  /* one line in Setup to put them back */
- const host=document.getElementById('sgApp2');if(host){const b=document.createElement('button');b.type='button';b.textContent='↺ Put the ? and Voice buttons back in their corner';b.style.marginTop='8px';b.onclick=()=>{djFloatReset();window.djSay&&djSay('Floating buttons are back in their corner.',2500)};host.append(b)}
+ const host=document.getElementById('sgApp2');if(host){const b=document.createElement('button');b.type='button';b.textContent='↺ Put the ? and Voice buttons back in their corner';b.style.marginTop='8px';b.onclick=()=>{djFloatReset();window.djSay&&djSay('Floating buttons are back in their corner.',2500)};host.append(b);
+   const row=document.createElement('div');row.style.cssText='display:flex;flex-wrap:wrap;gap:14px;margin-top:8px';
+   row.innerHTML='<label><input type="checkbox" id="fshowh"> Show the ? (help) button</label><label><input type="checkbox" id="fshowv"> Show the Voice button</label>';host.append(row)}
+ /* 2.7.1: hide the floating ? and Voice buttons (Setup › app) */
+ let FH={};try{FH=JSON.parse(localStorage.getItem('djmix.fhide')||'{}')||{}}catch(e){}
+ const fApply=()=>{document.body.classList.toggle('nohelp',!!FH.h);document.body.classList.toggle('novc',!!FH.v);const a=document.getElementById('fshowh'),c=document.getElementById('fshowv');if(a)a.checked=!FH.h;if(c)c.checked=!FH.v};
+ document.addEventListener('change',e=>{const id=e.target.id;if(id!=='fshowh'&&id!=='fshowv')return;FH[id==='fshowh'?'h':'v']=!e.target.checked;try{localStorage.setItem('djmix.fhide',JSON.stringify(FH))}catch(_){}fApply();if(window.djSay&&!e.target.checked)djSay((id==='fshowh'?'Help':'Voice')+' button hidden: Setup › app brings it back.',3000)});
+ const hs=document.createElement('style');hs.textContent='body.nohelp #helpbtn,body.novc #vcbtn,body.novc #vctoast{display:none!important}';document.head.append(hs);fApply();
+ window.djFloatHide=(h,v)=>{FH={h:!!h,v:!!v};try{localStorage.setItem('djmix.fhide',JSON.stringify(FH))}catch(_){}fApply()};
 })();
 </script>
 <script>
