@@ -43,6 +43,21 @@ jobs:
           touch _site/.nojekyll
           echo "Version publiée : $V"
 
+      # tests automatiques : si un seul échoue, la nouvelle version n'est pas publiée (l'ancienne reste en ligne)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Installer le navigateur de test
+        run: |
+          pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+      - name: Tests de l'appli (lecture, fondu, boucles, grille, split cue, visualisation, bibliothèque, sauvegarde)
+        timeout-minutes: 10
+        run: |
+          (cd _site && python -m http.server 8765 >/dev/null 2>&1 &)
+          sleep 2
+          python dj-mixer/tests/smoke.py http://localhost:8765/dj-mixer/
+
       - id: pages
         uses: actions/configure-pages@v5
 

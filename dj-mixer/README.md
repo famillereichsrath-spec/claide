@@ -13,7 +13,12 @@ https://famillereichsrath-spec.github.io/claide/dj-mixer/
 
 `netlify.toml` sert si le dossier est aussi relié à Netlify.
 
+## Tests automatiques
+
+`dj-mixer/tests/smoke.py` vérifie 15 points (chargement, BPM, lecture, boucle IN/OUT + Snap, grille, split cue, visualisation, bibliothèque, sauvegarde aller-retour, fondu écran éteint, aucune erreur JavaScript). GitHub les lance avant chaque publication : si un test échoue, la nouvelle version n'est pas publiée et l'ancienne reste en ligne. À la main : servir le dossier puis `python3 dj-mixer/tests/smoke.py http://localhost:8765/dj-mixer/`.
+
 ## Versions
+- **3.6** : tests automatiques avant chaque publication (voir ci-dessus).
 - **3.5** : **sauvegarde** (Setup › App › Backup) : ⬇ Export backup = un fichier avec réglages, cues, beat grids, crates et notes, Historique, playlists enregistrées et liste de la bibliothèque ; option « Include the tracks » (audio inclus, gros fichier) ; identifiants serveur et clés API exclus sauf si coché. ⬆ Import backup restaure tout (pistes déjà présentes ignorées, notes et crates réattribuées) puis redémarre.
 - **3.4** : platine simplifiée : hot cues 1 2 3 4 + Clear sur une ligne, boucles 1 2 4 8 + Range sur une ligne, Beat / Arp / Seq derrière le bouton ⋯ (au bout de la ligne Scratch).
 - **3.3.3** : lecture et Automix continuent écran éteint : le fondu enchaîné (⇄, ◀, ▶ et Automix) ne dépend plus de l'affichage ; réglage « Let the screen turn off after … without a touch » (Setup › App, 10 min par défaut) : l'écran peut s'éteindre, la musique continue.
