@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DJ mixer v2.4.6</title>
+<title>DJ mixer v2.5</title>
 <meta name="djv" content="__DJV__">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#021b47">
@@ -105,7 +105,7 @@ body.edit>[data-pid]{margin-top:14px}
 @media(max-width:900px){.rig{grid-template-columns:minmax(0,1fr)}.mixer{order:3}}
 </style>
 <header class="top">
-  <div><h1>DJ mixer <small style="font-size:.4em;vertical-align:middle;-webkit-text-fill-color:#ffdf00">v2.4.6</small></h1>
+  <div><h1>DJ mixer <small style="font-size:.4em;vertical-align:middle;-webkit-text-fill-color:#ffdf00">v2.5</small></h1>
   <p>Drop an audio file on each deck (MP3, AAC, OGG, and lossless WAV, FLAC, AIFF, Apple Lossless), or stream from your own music server. Two demo loops made by the page are already loaded so you can try it. Play the <b>Keys</b> synth with its arpeggiator and sequencer, or let <b>Automix</b> (in More on a phone) play a whole playlist, beat-matched, or mix yourself with Sync A / Sync B, the beatbox, the sampler and the effects. Lost? Press the yellow <b>?</b> button, then click any control to see what it does. Microphone, headphones output, streaming and MIDI are at the bottom: they work in the HTML file version only.</p></div>
   <div style="display:flex;align-items:center;gap:16px"><svg class="flag" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true" style="flex:none;border-radius:8px;box-shadow:0 8px 20px -8px #000"><rect width="96" height="68" fill="#00a650"/><path d="M48 7 89 34 48 61 7 34Z" fill="#ffdf00"/><circle cx="48" cy="34" r="16" fill="#002776"/><path d="M33 30c10-4 21-3 31 4" stroke="#fff" stroke-width="3" fill="none"/><g fill="#fff"><circle cx="42" cy="39" r="1.2"/><circle cx="50" cy="42" r="1.2"/><circle cx="55" cy="38" r="1"/><circle cx="45" cy="44" r="1"/></g></svg><svg class="emb emb-wolf" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><defs><linearGradient id="wsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2a52"/><stop offset="1" stop-color="#3a5288"/></linearGradient></defs><rect width="96" height="68" fill="url(#wsky)"/><circle cx="64" cy="24" r="16" fill="#eef3fb"/><circle cx="58" cy="19" r="2.5" fill="#cfd9ea"/><circle cx="70" cy="30" r="1.8" fill="#cfd9ea"/><g fill="#eef3fb"><circle cx="12" cy="10" r="1"/><circle cx="28" cy="18" r="1"/><circle cx="88" cy="8" r="1"/><circle cx="20" cy="30" r=".8"/></g><path d="M0 68V58c8-3 18-4 26-3l6-6 2-9 3-5 1-6 3 3 3-1 5-6 9-6-3 6 3 1-6 5-1 6 2 8 3 7 7 3 1 3c10 2 18 6 26 11Z" fill="#05080f"/></svg><svg class="emb emb-hero" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#1a2350"/><path d="M48 6 76 14v18c0 15-12 25-28 30C32 57 20 47 20 32V14Z" fill="#ff4040" stroke="#ffc531" stroke-width="3"/><path d="m48 20 4.6 9.4 10.4 1.5-7.5 7.3 1.8 10.3L48 43.6l-9.3 4.9 1.8-10.3-7.5-7.3 10.4-1.5Z" fill="#ffc531"/></svg><svg class="emb emb-lightning" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#2a0d0d"/><g stroke="#ff7a2e" stroke-width="3" stroke-linecap="round" opacity=".8"><path d="M8 22h22M4 34h24M10 46h18"/></g><path d="M58 4 34 38h14l-8 26 28-38H54l10-22Z" fill="#ffd21f" stroke="#d81e1e" stroke-width="2" stroke-linejoin="round"/></svg><svg class="emb emb-neon" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#120630"/><defs><linearGradient id="nsun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe14d"/><stop offset="1" stop-color="#ff3fd2"/></linearGradient></defs><circle cx="48" cy="34" r="20" fill="url(#nsun)"/><g fill="#120630"><rect x="26" y="34" width="44" height="2"/><rect x="26" y="40" width="44" height="3"/><rect x="26" y="47" width="44" height="4"/></g><path d="M0 54h96M0 60h96M48 54 20 68M48 54 76 68M48 54v14" stroke="#22e3ff" stroke-width="1.5"/></svg><svg class="emb emb-ocean" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#063845"/><circle cx="70" cy="18" r="9" fill="#ffd38a"/><path d="M0 40c12-8 24-8 36 0s24 8 36 0 18-6 24-4v32H0Z" fill="#2ee6c5"/><path d="M0 50c12-7 24-7 36 0s24 7 36 0 18-5 24-3v21H0Z" fill="#0f8f9c"/></svg><svg class="emb emb-sunset" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><defs><linearGradient id="ssky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b1f6b"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs><rect width="96" height="68" fill="url(#ssky)"/><circle cx="48" cy="44" r="16" fill="#ffc857"/><rect y="44" width="96" height="24" fill="#33143e"/><path d="M14 52h20M58 56h24M30 62h36" stroke="#ff8a3d" stroke-width="2" stroke-linecap="round"/></svg><svg class="emb emb-forest" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#14301d"/><circle cx="76" cy="16" r="7" fill="#ffd27a"/><g fill="#8ee05a"><path d="M20 62 32 18l12 44Z"/><path d="M44 62 54 28l10 34Z" opacity=".8"/></g><g fill="#2f6a3d"><path d="M60 62 72 24l12 38Z"/><path d="M2 62 12 32l10 30Z"/></g><rect y="60" width="96" height="8" fill="#0b1a10"/></svg>
   <label class="thm"><span class="lbl">Theme</span><select id="skin" aria-label="Color theme"><option value="brazil">Brazil</option><option value="dark">Dark</option><option value="wolf">Wolf (moonlit night)</option><option value="hero">Hero (red &amp; gold)</option><option value="lightning">Lightning (speed)</option><option value="neon">Neon</option><option value="ocean">Ocean</option><option value="sunset">Sunset</option><option value="forest">Forest</option></select></label>
@@ -1449,6 +1449,7 @@ body.v-land[data-tab=x]{padding-bottom:12px!important}
     <label><span class="lbl">Password</span><input id="spass" type="password" autocomplete="current-password"></label>
     <button class="topbtn" type="submit" id="sgo">Connect</button>
     <label style="grid-column:1/-1;display:flex;gap:8px;align-items:center;min-height:36px"><input type="checkbox" id="srem" checked style="width:20px;height:20px;min-height:0;accent-color:#f4f8ff"> <span style="font-size:15px">Remember this login in this browser (the password itself is not stored)</span></label>
+    <label style="grid-column:1/-1;display:flex;gap:8px;align-items:center;min-height:36px" title="The server sends a 320 kbps MP3 instead of the original file: about 4 times faster to load from a FLAC or WAV, with a small loss of quality"><input type="checkbox" id="sfast" style="width:20px;height:20px;min-height:0;accent-color:#f4f8ff"> <span style="font-size:15px">Fast load: get a 320 kbps MP3 from the server (about 4× faster for FLAC / WAV, slightly lower quality)</span></label>
   </form>
   <p id="smsg"></p>
   <div id="sbrowse" hidden>
@@ -1906,7 +1907,7 @@ class DeckProc extends AudioWorkletProcessor{
       if(m.t==='v'){this.v[m.k]=m.v;this.ver[m.k]=m.ver;this.dirty=true}
       else if(m.t==='c'){Object.assign(this.c,m.c)}
       else if(m.t==='hid'){this.hid=!!m.v}
-      else if(m.t==='buf'){this.L=m.L;this.R=m.R||m.L;this.bsr=m.sr;this.st=null;this.g=m.g}
+      else if(m.t==='buf'){this.L=m.L;this.R=m.R||m.L;this.bsr=m.sr;this.st=null;this.g=m.g;this.qs=m.q?1/32767:1}
       else if(m.t==='nobuf'){this.L=this.R=null;this.st=null;this.g=m.g}
       else if(m.t==='stems'){const s=m.s;/* no big arrays here: the chunks that arrive are kept as they are, so the audio thread never stalls */this.st=s?{q:s.q,n:s.n,done:0,ch:[]}:null;this.cc=null}
       else if(m.t==='chunk'){const st=this.st;if(!st)return;const[D,B,V]=m.s,o=m.start,c={o,e:o+D.l.length,D,B,V},a=st.ch;let k=a.length;while(k>0&&a[k-1].o>o)k--;a.splice(k,0,c);st.done=Math.max(st.done,c.e)}
@@ -1916,7 +1917,7 @@ class DeckProc extends AudioWorkletProcessor{
     if(!this.L){oL.fill(0);if(oR!==oL)oR.fill(0);return true}
     const ratio=this.bsr/sampleRate;
     if(V.armAt&&!V.playing&&pt+n/sampleRate*0.5>=V.armAt){V.armAt=0;V.playing=true;this.ended=false;V.vel=(C.rev?-1:1)*C.rate*C.nudge*ratio;this.dirty=true}
-    const L=this.L,R=this.R,len=L.length;let want,a;
+    const L=this.L,R=this.R,len=L.length,qs=this.qs||1;let want,a;
     if(C.scratching){want=Math.max(-ratio*10,Math.min(ratio*10,(C.target-V.idx)/n));a=0.03}
     else{want=V.playing?(C.rev?-1:1)*C.rate*C.nudge*ratio:0;a=V.playing?0.004:0.0025;
       if(V.spin&&V.playing){const f=V.spin.f;want*=f*f*(3-2*f);a=0.05;V.spin.f=Math.min(1,f+n/(V.spin.d*this.bsr));if(V.spin.f>=1){V.spin=null;this.dirty=true}}
@@ -1929,7 +1930,7 @@ class DeckProc extends AudioWorkletProcessor{
       if(lp&&vel<0&&idx<lp[0])idx+=lp[1]-lp[0];
       if(idx<0){if(C.rep&&V.playing&&!C.scratching&&C.rev){idx+=len-3}else{idx=0;vel=0;if(V.playing&&!C.scratching&&C.rev){V.playing=false;this.ended=true}}}
       if(idx>=len-2){if(C.rep&&V.playing&&!C.scratching){idx-=len-2}else{idx=len-2;vel=0;if(V.playing&&!C.scratching){V.playing=false;this.ended=true}}}
-      const i0=idx|0,f=idx-i0,g=Math.min(1,Math.abs(vel)/gv);oL[j]=(L[i0]+(L[i0+1]-L[i0])*f)*g;oR[j]=(R[i0]+(R[i0+1]-R[i0])*f)*g;
+      const i0=idx|0,f=idx-i0,g=Math.min(1,Math.abs(vel)/gv);oL[j]=(L[i0]+(L[i0+1]-L[i0])*f)*g*qs;oR[j]=(R[i0]+(R[i0+1]-R[i0])*f)*g*qs;
       if(useS){sc.v+=(sg.v-sc.v)*0.004;sc.d+=(sg.d-sc.d)*0.004;sc.b+=(sg.b-sc.b)*0.004;sc.o+=(sg.o-sc.o)*0.004;const k=(idx*st.q)|0;
         let c=this.cc;if(k<st.done&&(!c||k<c.o||k>=c.e)){c=null;const a=st.ch;let lo=0,hi=a.length-1;while(lo<=hi){const mi=(lo+hi)>>1,x=a[mi];if(k<x.o)hi=mi-1;else if(k>=x.e)lo=mi+1;else{c=x;break}}this.cc=c}
         if(c&&k>=c.o&&k<c.e){const q=k-c.o,go=sc.o,dv=(sc.v-go)*g/32767,dd=(sc.d-go)*g/32767,db=(sc.b-go)*g/32767;oL[j]=oL[j]*go+c.V.l[q]*dv+c.D.l[q]*dd+c.B.l[q]*db;oR[j]=oR[j]*go+c.V.r[q]*dv+c.D.r[q]*dd+c.B.r[q]*db}}
@@ -2216,8 +2217,9 @@ class Deck{
     this.pt=s.pt;this.pIdx=s.pIdx;this.pVel=s.pVel;const cur=s.g===undefined||s.g===this._bt;if(s.ended&&cur)this.ended=true;if(s.brkDone&&cur)this.brkDone=true}
   _sendBuf(){const w=this._wk;if(!w)return;if(!this.buf){this._bt=(this._bt||0)+1;w.port.postMessage({t:'nobuf',g:this._bt});return}
     /* the copy for the audio thread is made in short slices, so the screen never freezes while a track loads */
-    const tok=this._bt=(this._bt||0)+1,buf=this.buf,src=[this.L,this.R===this.L?null:this.R];(async()=>{const out=[];for(const c of src){if(!c){out.push(null);continue}const o=new Float32Array(c.length);for(let s0=0;s0<c.length;s0+=524288){o.set(c.subarray(s0,Math.min(c.length,s0+524288)),s0);if(s0+524288<c.length)await new Promise(r=>setTimeout(r,0));if(tok!==this._bt)return}out.push(o)}
-      if(tok!==this._bt||this.buf!==buf)return;const[L,R]=out;w.port.postMessage({t:'buf',L,R,sr:buf.sampleRate,g:tok},R?[L.buffer,R.buffer]:[L.buffer])})()}
+    /* the audio thread gets a 16-bit copy (CD quality): half the memory of the 32-bit original kept here */
+    const tok=this._bt=(this._bt||0)+1,buf=this.buf,src=[this.L,this.R===this.L?null:this.R];(async()=>{const out=[];for(const c of src){if(!c){out.push(null);continue}const o=new Int16Array(c.length),N=c.length;for(let s0=0;s0<N;s0+=262144){const e=Math.min(N,s0+262144);for(let k=s0;k<e;k++){const v=c[k];o[k]=v>=1?32767:v<=-1?-32767:Math.round(v*32767)}if(e<N)await new Promise(r=>setTimeout(r,0));if(tok!==this._bt)return}out.push(o)}
+      if(tok!==this._bt||this.buf!==buf)return;const[L,R]=out;w.port.postMessage({t:'buf',L,R,sr:buf.sampleRate,g:tok,q:1},R?[L.buffer,R.buffer]:[L.buffer])})()}
   _attach(node){this._wk=node;this._lastSt=performance.now();node.port.onmessage=e=>{this._lastSt=performance.now();const m=e.data;/* messages that piled up while the app was in the background are skipped */if(!m.ended&&!m.brkDone&&m.pt<this.norm.context.currentTime-0.4)return;this._status(m)};node.port.postMessage({t:'hid',v:document.hidden});node.connect(this.norm);try{this.sp.disconnect()}catch(e){}if(this.sp.onaudioprocess)this._spFn=this.sp.onaudioprocess;this.sp.onaudioprocess=null;
     const v=this._v;node.port.postMessage({t:'init',v:{idx:v.idx||0,vel:v.vel||0,playing:!!v.playing,armAt:v.armAt||0,spin:v.spin?{f:v.spin.f,d:v.spin.d}:null,brk:v.brk?{f:v.brk.f,d:v.brk.d}:null},ver:this._ver,c:{}});this._cj='';this._ctl();this._sendBuf()}
   _detach(){const w=this._wk;if(!w)return;const v={...this._v};this._wk=null;try{w.port.onmessage=null;w.disconnect()}catch(e){}this._v=v;if(this._spFn)this.sp.onaudioprocess=this._spFn;try{this.sp.connect(this.norm)}catch(e){}}
@@ -2970,12 +2972,18 @@ let sDev='';try{sDev=localStorage.getItem('djmix.dev')||'';if(!sDev){sDev='web-'
 const jfAuth=()=>`MediaBrowser Client="Web DJ mixer", Device="Browser", DeviceId="${sDev}", Version="1.0"`+(SS.tok?`, Token="${SS.tok}"`:'');
 const subQ=(extra)=>{const q=new URLSearchParams({u:SS.user,t:SS.t,s:SS.s,v:'1.16.1',c:'webdj',f:'json',...extra});return q.toString()};
 const sBase=()=>SS.url.replace(/\/+$/,'');
+/* address of a track on the server: the original file, or (Fast load) a 320 kbps MP3 made by the server, about 4x smaller than a FLAC */
+const sFast=()=>{try{return localStorage.getItem('djmix.fast')==='1'}catch(e){return false}};
+const sURL=x=>SS.type==='sub'?sBase()+'/rest/stream.view?'+subQ(sFast()?{id:x.id,format:'mp3',maxBitRate:'320'}:{id:x.id,format:'raw'})
+  :sBase()+'/Audio/'+encodeURIComponent(x.id)+(sFast()?'/stream.mp3?audioCodec=mp3&audioBitRate=320000&static=false':'/stream?static=true')+'&api_key='+encodeURIComponent(SS.tok);
+window.djSURL=sURL;
 function sErr(t){$('#smsg').textContent=t;$('#smsg').classList.add('show')}
 function netErr(e){const https=location.protocol==='https:'&&/^http:/i.test(SS.url);
   return e&&e.name==='TypeError'?(https?"Blocked: this page is served over HTTPS and your server address is HTTP. Use the HTML file version of the mixer, opened directly in Chrome.":"Couldn't reach the server. Check the address and that the server is running. Inside Claude, pages can't reach other servers: use the HTML file version opened in Chrome. The server also has to allow requests from other web pages (CORS)."):String(e&&e.message||e)}
 async function sJSON(path,opt={}){const r=await fetch(sBase()+path,opt);if(!r.ok)throw new Error('Server answered '+r.status+(r.status===401?' (wrong username or password?)':''));return r.json()}
 async function subCall(m,extra){const j=await sJSON('/rest/'+m+'?'+subQ(extra));const sr=j['subsonic-response'];if(!sr||sr.status!=='ok')throw new Error((sr&&sr.error&&sr.error.message)||'Unexpected answer from the server');return sr}
 function sSet(on,label){document.querySelectorAll('.deck .ldb').forEach(b=>{b.title=on?'Browse your music server (or a file on this computer)':'Open an audio file from this computer';b.classList.toggle('srv',on)});$('#sled').className='led '+(on?'on':'');$('#sstat').textContent=on?label:'Not connected';$('#sbrowse').hidden=!on;$('#sout').hidden=!on}
+{const fb=document.getElementById('sfast');if(fb){try{fb.checked=localStorage.getItem('djmix.fast')==='1'}catch(e){}fb.onchange=()=>{try{localStorage.setItem('djmix.fast',fb.checked?'1':'0')}catch(e){}}}}
 function sSave(){try{if($('#srem').checked)localStorage.setItem('djmix.srv',JSON.stringify(SS));else localStorage.removeItem('djmix.srv')}catch(e){}}
 $('#sform').addEventListener('submit',async e=>{e.preventDefault();$('#smsg').classList.remove('show');
   Object.assign(SS,{type:$('#stype').value,url:$('#surl').value.trim(),user:$('#suser').value.trim(),tok:'',uid:'',t:'',s:''});const pw=$('#spass').value;
@@ -3011,7 +3019,7 @@ function renderTracks(){$('#tracks').innerHTML=sList.length?sList.map((x,k)=>`<d
 $('#sqf').addEventListener('submit',e=>{e.preventDefault();sSearch($('#sq').value.trim())});
 $('#srnd').onclick=()=>{$('#sq').value='';sSearch('')};
 async function loadTrack(x,i,toNext){
-  const url=SS.type==='sub'?sBase()+'/rest/stream.view?'+subQ({id:x.id,format:'raw'}):sBase()+'/Audio/'+encodeURIComponent(x.id)+'/stream?static=true&api_key='+encodeURIComponent(SS.tok);
+  const url=sURL(x);
   const nm=toNext?$('#nx'+i):$('#nm'+i);
   try{const r=await fetch(url);if(!r.ok)throw new Error('Server answered '+r.status);
     const total=+r.headers.get('Content-Length')||0,rd=r.body.getReader(),parts=[];let got=0;
@@ -3788,7 +3796,7 @@ document.querySelector('.mixbar').insertAdjacentHTML('afterend',`<section class=
    try{const g=await mbFind(w.a,w.t);mbCache[k]=g;mbSave();if(g){it.genre=g;it.est=false;it.gsrc='mb';sortList();render()}}catch(e){if(e instanceof TypeError){mbQ.length=0;st('Online genre: MusicBrainz could not be reached here (it works in the HTML / Netlify version). Genres stay estimated (~).');break}}
    await mbWait(1100)}mbRun=false}
  // --- fetching audio ---
- async function srvBuf(x){const url=SS.type==='sub'?sBase()+'/rest/stream.view?'+subQ({id:x.id,format:'raw'}):sBase()+'/Audio/'+encodeURIComponent(x.id)+'/stream?static=true&api_key='+encodeURIComponent(SS.tok);
+ async function srvBuf(x){const url=sURL(x);
    const r=await fetch(url);if(!r.ok)throw new Error('Server answered '+r.status);return ctx.decodeAudioData(await r.arrayBuffer())}
  const getBuf=async it=>it.file?ctx.decodeAudioData(await it.file.arrayBuffer()):srvBuf(it.srv);
  // --- analysis queue (one at a time, buffers are not kept) ---
@@ -5096,9 +5104,11 @@ body.v-big.v-cmp .fxrow .kb.fxx,body.v-big.v-cmp .dfx .kb.fxx{width:40px!importa
  const st=document.createElement('style');st.textContent='header .djexit{background:#e53935;color:#fff}#mtabs .djexit b{color:#ff6b6b}';document.head.append(st);
 
  /* ---------- 2. keep the tracks on decks A and B ---------- */
- const SRC=new WeakMap();
+ const SRC=new WeakMap(),FROM=new WeakMap();
+ /* a file you pick (or a library track) is remembered as the file itself, with no copy; only a server download is copied */
+ {const B=Blob.prototype,ab0=B.arrayBuffer;if(ab0&&!B.djKeep){B.djKeep=true;B.arrayBuffer=function(){return ab0.call(this).then(a=>{try{FROM.set(a,this)}catch(e){}return a})}}}
  {const C=window.BaseAudioContext||window.AudioContext,P=C&&C.prototype;if(P&&!P.djKeep){P.djKeep=true;const orig=P.decodeAudioData;
-   P.decodeAudioData=function(ab,ok,err){let copy=null;try{if(ab&&ab.byteLength&&ab.byteLength<300*1048576)copy=ab.slice(0)}catch(e){}
+   P.decodeAudioData=function(ab,ok,err){let copy=null;try{copy=ab&&FROM.get(ab)||null;if(!copy&&ab&&ab.byteLength&&ab.byteLength<300*1048576)copy=ab.slice(0)}catch(e){}
      const p=orig.call(this,ab).then(b=>{if(copy)SRC.set(b,copy);return b});if(ok||err)p.then(ok,err);return p}}}
  const db=()=>new Promise((res,rej)=>{try{const r=indexedDB.open('djmix-session',1);r.onupgradeneeded=()=>r.result.createObjectStore('decks');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
  const tx=async(mode,fn)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction('decks',mode),s=t.objectStore('decks');let out;Promise.resolve(fn(s)).then(r=>{if(r&&'onsuccess' in r)r.onsuccess=()=>{out=r.result}});t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error)})};
@@ -5106,7 +5116,7 @@ body.v-big.v-cmp .fxrow .kb.fxx,body.v-big.v-cmp .dfx .kb.fxx{width:40px!importa
  const origLP=decks[0].constructor.prototype.loadPrepared;
  decks[0].constructor.prototype.loadPrepared=function(o){const r=origLP.apply(this,arguments);
    if(!restoring&&o&&o.buf){const i=this.i,src=SRC.get(o.buf),t=++tok[i];
-     if(src)tx('readwrite',s=>s.put({t:Date.now(),name:o.name,bpm:o.bpm,grid:o.grid||0,bar:o.bar||0,key:o.key||null,en:o.en||0,lu:o.lu||null,blob:new Blob([src])},i)).then(()=>saveState()).catch(()=>{});
+     if(src)tx('readwrite',s=>s.put({t:Date.now(),name:o.name,bpm:o.bpm,grid:o.grid||0,bar:o.bar||0,key:o.key||null,en:o.en||0,lu:o.lu||null,blob:src instanceof Blob?src:new Blob([src])},i)).then(()=>saveState()).catch(()=>{});
      else tx('readwrite',s=>s.delete(i)).catch(()=>{});
      this._sessT=t}
    return r};

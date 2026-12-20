@@ -14,6 +14,10 @@ https://famillereichsrath-spec.github.io/claide/dj-mixer/
 `netlify.toml` sert si le dossier est aussi relié à Netlify.
 
 ## Versions
+- **2.5** : chargement plus léger
+  - Le moteur audio garde une copie 16 bits (qualité CD) du morceau au lieu de 32 bits : environ 60 Mo de moins pour deux morceaux de 6 min.
+  - Option « Fast load » du serveur : MP3 320 kbit/s fourni par le serveur au lieu du fichier d'origine (environ 4× plus rapide pour un FLAC / WAV).
+  - La restauration des platines réutilise le fichier choisi au lieu d'en faire une copie.
 - **2.4.6** : en haut à droite, seulement le nom « ALL INTELLIGENT » (sans le loup, qui est sur les vinyles).
 - **2.4.5** : vinyles « picture disc » : loup All Intelligent blanc sur A, loup violet sur B, sur tout le disque, avec un fin anneau vert / jaune.
 - **2.4.4** : la bande du haut (formes d'onde, REC, logo) prend toute la largeur, comme les platines.
