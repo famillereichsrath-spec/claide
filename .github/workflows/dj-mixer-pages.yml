@@ -34,6 +34,7 @@ jobs:
           mkdir -p _site/dj-mixer
           cp dj-mixer/index.html dj-mixer/sw.js dj-mixer/manifest.webmanifest dj-mixer/*.png \
              dj-mixer/lame.min.js dj-mixer/LICENSE-lamejs.txt _site/dj-mixer/
+          mkdir -p _site/dj-mixer/v3 && cp dj-mixer/v3/index.html _site/dj-mixer/v3/
           sed -i "s/__DJV__/$V/g" _site/dj-mixer/index.html _site/dj-mixer/sw.js
           grep -q "content=\"$V\"" _site/dj-mixer/index.html
           grep -q "'$V'" _site/dj-mixer/sw.js
