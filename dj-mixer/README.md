@@ -14,6 +14,7 @@ https://famillereichsrath-spec.github.io/claide/dj-mixer/
 `netlify.toml` sert si le dossier est aussi relié à Netlify.
 
 ## Versions
+- **2.9.2** : animation plus fluide (vinyles, waveforms, tête de lecture) : position lissée entre deux blocs audio, surtout en mode Bluetooth ; la liste des appareils audio n'est plus relue toutes les 5 s.
 - **2.9.1** : nouveau logo officiel All Intelligent (loup mi-naturel mi-circuits, sans texte) sur les deux vinyles.
 - **2.9** : **mode Bluetooth** (Setup › App), proposé automatiquement quand le délai de sortie est long : tampon audio plus stable (après redémarrage), micro du téléphone au lieu de celui du casque (pas de passage en qualité « appel »), commandes vocales seulement en maintenant le bouton Voice, écran (vinyle, waveforms, tête de lecture), Cue, hot cues et Tap beat recalés sur ce qu'on entend ; délai réglable (Auto ou 0–500 ms).
 - **2.8.1** : les loups des vinyles ne disparaissent plus : l'image est redessinée si Android l'efface (appli en arrière-plan, mémoire).
