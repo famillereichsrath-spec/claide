@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DJ mixer v3.2.1</title>
+<title>DJ mixer v3.3</title>
 <meta name="djv" content="__DJV__">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#021b47">
@@ -105,7 +105,7 @@ body.edit>[data-pid]{margin-top:14px}
 @media(max-width:900px){.rig{grid-template-columns:minmax(0,1fr)}.mixer{order:3}}
 </style>
 <header class="top">
-  <div><h1>DJ mixer <small style="font-size:.4em;vertical-align:middle;-webkit-text-fill-color:#ffdf00">v3.2.1</small></h1>
+  <div><h1>DJ mixer <small style="font-size:.4em;vertical-align:middle;-webkit-text-fill-color:#ffdf00">v3.3</small></h1>
   <p>Drop an audio file on each deck (MP3, AAC, OGG, and lossless WAV, FLAC, AIFF, Apple Lossless), or stream from your own music server. Two demo loops made by the page are already loaded so you can try it. Play the <b>Keys</b> synth with its arpeggiator and sequencer, or let <b>Automix</b> (in More on a phone) play a whole playlist, beat-matched, or mix yourself with Sync A / Sync B, the beatbox, the sampler and the effects. Lost? Press the yellow <b>?</b> button, then click any control to see what it does. Microphone, headphones output, streaming and MIDI are at the bottom: they work in the HTML file version only.</p></div>
   <div style="display:flex;align-items:center;gap:16px"><svg class="flag" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true" style="flex:none;border-radius:8px;box-shadow:0 8px 20px -8px #000"><rect width="96" height="68" fill="#00a650"/><path d="M48 7 89 34 48 61 7 34Z" fill="#ffdf00"/><circle cx="48" cy="34" r="16" fill="#002776"/><path d="M33 30c10-4 21-3 31 4" stroke="#fff" stroke-width="3" fill="none"/><g fill="#fff"><circle cx="42" cy="39" r="1.2"/><circle cx="50" cy="42" r="1.2"/><circle cx="55" cy="38" r="1"/><circle cx="45" cy="44" r="1"/></g></svg><svg class="emb emb-wolf" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><defs><linearGradient id="wsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2a52"/><stop offset="1" stop-color="#3a5288"/></linearGradient></defs><rect width="96" height="68" fill="url(#wsky)"/><circle cx="64" cy="24" r="16" fill="#eef3fb"/><circle cx="58" cy="19" r="2.5" fill="#cfd9ea"/><circle cx="70" cy="30" r="1.8" fill="#cfd9ea"/><g fill="#eef3fb"><circle cx="12" cy="10" r="1"/><circle cx="28" cy="18" r="1"/><circle cx="88" cy="8" r="1"/><circle cx="20" cy="30" r=".8"/></g><path d="M0 68V58c8-3 18-4 26-3l6-6 2-9 3-5 1-6 3 3 3-1 5-6 9-6-3 6 3 1-6 5-1 6 2 8 3 7 7 3 1 3c10 2 18 6 26 11Z" fill="#05080f"/></svg><svg class="emb emb-hero" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#1a2350"/><path d="M48 6 76 14v18c0 15-12 25-28 30C32 57 20 47 20 32V14Z" fill="#ff4040" stroke="#ffc531" stroke-width="3"/><path d="m48 20 4.6 9.4 10.4 1.5-7.5 7.3 1.8 10.3L48 43.6l-9.3 4.9 1.8-10.3-7.5-7.3 10.4-1.5Z" fill="#ffc531"/></svg><svg class="emb emb-lightning" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#2a0d0d"/><g stroke="#ff7a2e" stroke-width="3" stroke-linecap="round" opacity=".8"><path d="M8 22h22M4 34h24M10 46h18"/></g><path d="M58 4 34 38h14l-8 26 28-38H54l10-22Z" fill="#ffd21f" stroke="#d81e1e" stroke-width="2" stroke-linejoin="round"/></svg><svg class="emb emb-neon" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#120630"/><defs><linearGradient id="nsun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe14d"/><stop offset="1" stop-color="#ff3fd2"/></linearGradient></defs><circle cx="48" cy="34" r="20" fill="url(#nsun)"/><g fill="#120630"><rect x="26" y="34" width="44" height="2"/><rect x="26" y="40" width="44" height="3"/><rect x="26" y="47" width="44" height="4"/></g><path d="M0 54h96M0 60h96M48 54 20 68M48 54 76 68M48 54v14" stroke="#22e3ff" stroke-width="1.5"/></svg><svg class="emb emb-ocean" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#063845"/><circle cx="70" cy="18" r="9" fill="#ffd38a"/><path d="M0 40c12-8 24-8 36 0s24 8 36 0 18-6 24-4v32H0Z" fill="#2ee6c5"/><path d="M0 50c12-7 24-7 36 0s24 7 36 0 18-5 24-3v21H0Z" fill="#0f8f9c"/></svg><svg class="emb emb-sunset" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><defs><linearGradient id="ssky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b1f6b"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs><rect width="96" height="68" fill="url(#ssky)"/><circle cx="48" cy="44" r="16" fill="#ffc857"/><rect y="44" width="96" height="24" fill="#33143e"/><path d="M14 52h20M58 56h24M30 62h36" stroke="#ff8a3d" stroke-width="2" stroke-linecap="round"/></svg><svg class="emb emb-forest" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#14301d"/><circle cx="76" cy="16" r="7" fill="#ffd27a"/><g fill="#8ee05a"><path d="M20 62 32 18l12 44Z"/><path d="M44 62 54 28l10 34Z" opacity=".8"/></g><g fill="#2f6a3d"><path d="M60 62 72 24l12 38Z"/><path d="M2 62 12 32l10 30Z"/></g><rect y="60" width="96" height="8" fill="#0b1a10"/></svg>
   <label class="thm"><span class="lbl">Theme</span><select id="skin" aria-label="Color theme"><option value="brazil">Brazil</option><option value="dark">Dark</option><option value="wolf">Wolf (moonlit night)</option><option value="hero">Hero (red &amp; gold)</option><option value="lightning">Lightning (speed)</option><option value="neon">Neon</option><option value="ocean">Ocean</option><option value="sunset">Sunset</option><option value="forest">Forest</option></select></label>
@@ -3159,6 +3159,7 @@ async function libRefresh(){try{const all=await ltx('readonly',st=>st.getAll());
 async function libInfo(){let u='';try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();u=' · '+Math.round((e.usage||0)/1048576)+' MB used of '+Math.round((e.quota||0)/1073741824*10)/10+' GB available'}}catch(e){}
   if(dlgSrc==='lib')$('#sdsrv').textContent=LIBT.length?'Library in this browser: '+LIBT.length+' track'+(LIBT.length>1?'s':'')+u:'Your library is empty: press “+ Add to library” to copy tracks from this device (they stay available offline).'}
 function libSearch(q){q=(q||'').toLowerCase();dlgList=LIBT.filter(x=>!q||(x.t+' '+x.ar).toLowerCase().includes(q)).map(x=>({t:x.t,ar:x.ar,al:'',bpm:x.bpm,bm:true,cam:x.cam,d:x.d,lib:x.id,nm:x.nm}));dlgSort.k='';dlgDraw()}
+window.djLtx=ltx;window.djLibLoad=(x,i,nx)=>libLoad(x,i,nx);window.djLibRefresh=()=>libRefresh();window.djCueBus=cueBus;window.djAmPick=xs=>amPick(xs);
 async function libLoad(x,i,toNext){try{const r=await ltx('readonly',st=>st.get(x.lib));if(!r||!r.blob)throw new Error('missing');const f=new File([r.blob],r.name||x.t);f.djSrc={lib:x.lib};toNext?loadNextFile(i,f):loadFile(i,f)}catch(e){(toNext?$('#nx'+i):$('#nm'+i)).textContent='Could not read that track from the library'}}
 async function libDel(id){const b=document.querySelector(`[data-libdel="${id}"]`);if(b&&!b.classList.contains('warn')){b.classList.add('warn');b.textContent='Remove?';setTimeout(()=>{if(b.isConnected){b.classList.remove('warn');b.textContent='✕'}},3000);return}
   try{await ltx('readwrite',st=>st.delete(id))}catch(e){}await libRefresh();srcUI();libSearch($('#sdq').value.trim())}
@@ -5860,7 +5861,100 @@ body.v-tabs:not(.v-cmp) .vfs .knob.kbal>svg{width:50px!important;height:50px!imp
  body .tbox .padv{grid-column:3!important;grid-row:1/span 2!important;white-space:normal!important;line-height:1.15;font-size:12px!important;padding:2px!important;word-break:keep-all;overflow-wrap:normal;hyphens:none}
  body .tbox>.clr2[hidden]{display:none!important}.nxt .nxl{cursor:pointer}`;document.head.append(st)})();
 </script>
+<section class="panel libtab" data-pid="libTab" aria-label="Library">
+ <div class="lbhd"><h2>Library</h2><span class="lbn" id="lbn"></span><button type="button" class="topbtn" id="lbadd">+ Add files</button><input type="file" id="lbf" accept="audio/*,.aif,.aiff,.aifc,.m4a,.caf,.flac,.wav" multiple hidden></div>
+ <p class="lbmsg" id="lbmsg"></p>
+ <div class="lbbar"><input type="search" id="lbq" placeholder="Search title or artist" aria-label="Search the library">
+  <select id="lbr" aria-label="Minimum rating"><option value="0">Any rating</option><option value="3">★ 3 and up</option><option value="4">★ 4 and up</option><option value="5">★ 5 only</option></select>
+  <select id="lbs" aria-label="Sort"><option value="added">Newest first</option><option value="t">Title</option><option value="bpm">BPM</option><option value="cam">Key</option><option value="r">Rating</option></select>
+  <label class="lbhp"><input type="checkbox" id="lbhp"> Hide played</label></div>
+ <div class="lbcr" id="lbcr"></div>
+ <div class="lbl2" id="lbl"></div>
+</section>
+<script>
+/* ===== 3.3 Library tab: crates (tags), ratings, played mark, pre-listen through the headphones cue ===== */
+(function(){const G=id=>document.getElementById(id),say=(t,ms)=>window.djSay&&djSay(t,ms||1800),ctx=window.djCtx;
+ const tab=document.querySelector('#mtabs [data-t="u"]');if(tab&&!document.querySelector('#mtabs [data-t="l"]'))tab.insertAdjacentHTML('afterend','<button data-t="l" aria-pressed="false"><b>♪</b>Library</button>');
+ {const sec=document.querySelector('.libtab'),stem=document.querySelector('[data-pid=stemSet]');if(sec&&stem)stem.after(sec)}
+ const es=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const mm=d=>d?Math.floor(d/60)+':'+String(Math.round(d%60)).padStart(2,'0'):'';
+ let META={};try{META=JSON.parse(localStorage.getItem('djmix.libmeta')||'{}')||{}}catch(e){}
+ const msave=()=>{try{localStorage.setItem('djmix.libmeta',JSON.stringify(META))}catch(e){}};
+ const meta=id=>META[id]||(META[id]={r:0,tg:[]});
+ let L=[],crate='',open=null;
+ const played=()=>{let H=[];try{H=JSON.parse(localStorage.getItem('djmix.hist')||'[]')||[]}catch(e){}return new Set(H.map(h=>String(h.n||'').toLowerCase()))};
+ const names=x=>[(x.ar?x.ar+' — ':'')+x.t,x.t,(x.name||'').replace(/\.[^.]+$/,''),x.name].filter(Boolean).map(n=>String(n).toLowerCase());
+ async function load(){try{const all=window.djLibAll?await djLibAll():[];L=all.map(r=>({id:r.id,t:r.t||r.name||'?',ar:r.ar||'',bpm:r.bpm||0,cam:r.cam||'',d:r.d||0,added:r.added||0,name:r.name||''}))}catch(e){L=[]}draw()}
+ function draw(){const P=played(),q=(G('lbq').value||'').toLowerCase().trim(),mr=+G('lbr').value,hp=G('lbhp').checked,so=G('lbs').value;
+   const tags=[...new Set(L.flatMap(x=>(META[x.id]||{}).tg||[]))].sort((a,b)=>a.localeCompare(b));
+   G('lbcr').innerHTML=`<span class="lbcl">Crates</span><button type="button" data-cr=""${crate?'':' class="on"'}>All</button>`+tags.map(t=>`<button type="button" data-cr="${es(t)}"${crate===t?' class="on"':''}>${es(t)}</button>`).join('')+(tags.length?'':'<span class="lbtip">Tap ⋯ on a track to put it in a crate</span>');
+   if(crate&&!tags.includes(crate))crate='';
+   let X=L.map(x=>({...x,m:META[x.id]||{r:0,tg:[]},pl:names(x).some(n=>P.has(n))})).filter(x=>(!q||(x.t+' '+x.ar+' '+x.name).toLowerCase().includes(q))&&(!mr||x.m.r>=mr)&&(!hp||!x.pl)&&(!crate||(x.m.tg||[]).includes(crate)));
+   const ck=c=>c?parseInt(c)*2+(c.slice(-1)==='B'?1:0):999;
+   X.sort(so==='t'?(a,b)=>a.t.localeCompare(b.t):so==='bpm'?(a,b)=>(a.bpm||999)-(b.bpm||999):so==='cam'?(a,b)=>ck(a.cam)-ck(b.cam):so==='r'?(a,b)=>(b.m.r||0)-(a.m.r||0):(a,b)=>b.added-a.added);
+   G('lbn').textContent=L.length?(X.length===L.length?L.length+' tracks':X.length+' of '+L.length):'';
+   const stars=r=>r?'<span class="lbst">'+'★'.repeat(r)+'</span>':'';
+   G('lbl').innerHTML=L.length?(X.length?X.map(x=>`<div class="lbrow${open===x.id?' op':''}" data-id="${x.id}">
+     <button type="button" class="lbpv" data-pv="${x.id}" aria-label="Pre-listen to ${es(x.t)} in the headphones" title="Pre-listen in the headphones">${pv&&pv.id===x.id?'■':'🎧'}</button>
+     <div class="lbti"><b>${es(x.t)}</b><small>${es(x.ar)}${stars(x.m.r)}${(x.m.tg||[]).map(t=>`<span class="lbtg">${es(t)}</span>`).join('')}${x.pl?'<span class="lbpl" title="Already played (it is in your History)">✓ played</span>':''}</small></div>
+     <span class="mono lbk">${es(x.cam)||'—'}</span><span class="mono lbb">${x.bpm?x.bpm.toFixed(1):'—'}</span><span class="mono lbd">${mm(x.d)}</span>
+     <span class="lbac"><button type="button" class="ta" data-ld="0" data-id="${x.id}" aria-label="Load on deck A">A</button><button type="button" class="tb" data-ld="1" data-id="${x.id}" aria-label="Load on deck B">B</button><button type="button" data-ed="${x.id}" aria-label="Rating, crates and more" title="Rating, crates and more">⋯</button></span>
+     ${open===x.id?ed(x):''}</div>`).join(''):'<p class="empty">No track matches these filters.</p>'):'<p class="empty">Your library is empty. Press + Add files to copy tracks from this device: they stay available offline, with their tempo and key measured.</p>'}
+ const ed=x=>{const tags=[...new Set(L.flatMap(y=>(META[y.id]||{}).tg||[]))].sort((a,b)=>a.localeCompare(b));
+   return `<div class="lbed"><div class="lbedr"><span class="lbcl">Rating</span>${[1,2,3,4,5].map(n=>`<button type="button" class="lbsb${x.m.r>=n?' on':''}" data-rt="${n}" aria-label="${n} star${n>1?'s':''}">★</button>`).join('')}</div>
+     <div class="lbedr"><span class="lbcl">Crates</span>${tags.map(t=>`<button type="button" class="lbtgb${(x.m.tg||[]).includes(t)?' on':''}" data-tg="${es(t)}">${es(t)}</button>`).join('')}<input type="text" class="lbnt" placeholder="New crate (e.g. Warm-up, Peak)" aria-label="New crate name" maxlength="30"><button type="button" data-nt="1">Add</button></div>
+     <div class="lbedr"><button type="button" data-nx="0">NEXT A</button><button type="button" data-nx="1">NEXT B</button><button type="button" data-am="1">+ Automix</button><button type="button" class="lbrm" data-rm="1">Remove from library</button></div></div>`};
+ /* pre-listen in the headphones (cue only, the speakers do not hear it) */
+ let pv=null;const pvStop=()=>{if(pv){try{pv.src.stop()}catch(e){}pv=null;draw()}};
+ async function pre(id){if(pv&&pv.id===id){pvStop();return}pvStop();const hp=G('hpdev');if(!hp||hp.value==='off'){say('Pre-listen goes to the headphones: in Setup › Outputs & headphones choose a headphones output (Split on a phone).',4500);return}
+   pv={id,src:null};draw();try{const r=await djLtx('readonly',st=>st.get(id));if(!r||!r.blob)throw 0;const buf=await ctx.decodeAudioData(await r.blob.arrayBuffer());if(!pv||pv.id!==id)return;
+     const s=ctx.createBufferSource();s.buffer=buf;const g=ctx.createGain();g.gain.value=1;s.connect(g);g.connect(window.djCueBus);const st0=Math.min(buf.duration*0.35,Math.max(0,buf.duration-30));s.start(0,st0,30);s.onended=()=>{if(pv&&pv.src===s){pv=null;draw()}};pv.src=s;
+     say('Pre-listening in the headphones (30 s). Tap ■ to stop. Turn Cue / Master towards Cue to hear it alone.',3000)}catch(e){pv=null;draw();say('Could not read that track',2000)}}
+ /* events */
+ G('lbl').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const row=b.closest('.lbrow'),id=row?+row.dataset.id:NaN,x=L.find(y=>y.id===id);
+   if(b.dataset.pv!=null){pre(+b.dataset.pv);return}
+   if(b.dataset.ld!=null){const i=+b.dataset.ld;window.djLibLoad({lib:id,t:x.t},i,false);say('Deck '+'AB'[i]+': '+x.t,1500);return}
+   if(b.dataset.ed!=null){open=open===id?null:id;draw();return}
+   const m=meta(id);
+   if(b.dataset.rt!=null){const n=+b.dataset.rt;m.r=m.r===n?0:n;msave();draw();return}
+   if(b.dataset.tg!=null){const t=b.dataset.tg,k=m.tg.indexOf(t);if(k>=0)m.tg.splice(k,1);else m.tg.push(t);msave();draw();return}
+   if(b.dataset.nt!=null){const inp=row.querySelector('.lbnt'),t=(inp.value||'').trim().slice(0,30);if(!t)return;if(!m.tg.includes(t))m.tg.push(t);msave();draw();return}
+   if(b.dataset.nx!=null){const i=+b.dataset.nx;window.djLibLoad({lib:id,t:x.t},i,true);say('Prepared in NEXT of deck '+'AB'[i],1500);return}
+   if(b.dataset.am!=null){if(window.djAmPick){const n=await djAmPick([{lib:id,t:x.t,ar:x.ar}]);say(n?'Added to Automix':'Already in the Automix list',1500)}return}
+   if(b.dataset.rm!=null){if(!b.classList.contains('warn')){b.classList.add('warn');b.textContent='Tap again to remove';setTimeout(()=>{if(b.isConnected){b.classList.remove('warn');b.textContent='Remove from library'}},3000);return}
+     try{await djLtx('readwrite',st=>st.delete(id));delete META[id];msave();open=null;if(window.djLibRefresh)djLibRefresh();await load();say('Removed from the library',1500)}catch(err){say('Could not remove it',1500)}}});
+ G('lbl').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('lbnt')){e.preventDefault();const b=e.target.parentElement.querySelector('[data-nt]');if(b)b.click()}});
+ G('lbcr').addEventListener('click',e=>{const b=e.target.closest('[data-cr]');if(!b)return;crate=b.dataset.cr;draw()});
+ ['lbq','lbr','lbs','lbhp'].forEach(id=>G(id).addEventListener(id==='lbq'?'input':'change',draw));
+ /* add files: copy into the library and measure tempo and key */
+ G('lbadd').onclick=()=>G('lbf').click();
+ G('lbf').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}let k=0,bad=0;const msg=G('lbmsg');
+   for(const f of fs){k++;msg.textContent='Adding '+k+' / '+fs.length+': '+f.name+' (measuring tempo and key)…';
+     try{const buf=await ctx.decodeAudioData(await f.arrayBuffer());let bpm=0,cam='';try{bpm=(await window.djTrackAna(buf)).bpm}catch(_){}try{if(typeof analyze==='function'){const an=await analyze(buf,bpm||120);cam=an&&an.key?an.key.cam:''}}catch(_){}
+       const base=f.name.replace(/\.[^.]+$/,'').replace(/_/g,' '),mt=base.match(/^(.+?)\s+[-–—]\s+(.+)$/);
+       await djLtx('readwrite',st=>st.add({name:f.name,t:mt?mt[2]:base,ar:mt?mt[1]:'',bpm,cam,d:buf.duration,size:f.size,added:Date.now(),blob:f}))}catch(err){bad++}}
+   msg.textContent=(k-bad)+' track'+(k-bad===1?'':'s')+' added'+(bad?', '+bad+' could not be read':'')+'.';setTimeout(()=>{msg.textContent=''},5000);if(window.djLibRefresh)djLibRefresh();load()};
+ /* refresh when the tab opens */
+ const mo=new MutationObserver(()=>{if(document.body.dataset.tab==='l')load()});mo.observe(document.body,{attributes:true,attributeFilter:['data-tab']});
+ if(document.body.dataset.tab==='l')load();
+ const st=document.createElement('style');st.textContent=`body.v-tabs[data-tab=l] [data-pid=libTab]{display:block!important}body:not(.v-tabs) .libtab{display:none!important}
+ body.v-tabs[data-tab=l]{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ .libtab{padding:14px}.lbhd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.lbhd h2{margin:0;font-size:22px}.lbn{opacity:.7;flex:1}.lbmsg{margin:6px 0;min-height:1em;font-size:13px;opacity:.85}
+ .lbbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;margin-top:6px}.lbbar input[type=search]{grid-column:1/-1;min-height:44px;font-size:16px}.lbbar select{min-height:40px}.lbhp{display:flex;gap:6px;align-items:center;font-size:14px;white-space:nowrap}
+ .lbcr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}.lbcr button,.lbed button{min-height:34px;padding:0 12px;border-radius:17px}.lbcr button.on,.lbtgb.on{background:var(--gold);color:#002776;border-color:transparent}
+ .lbcl{font-size:12px;opacity:.7;margin-right:2px}.lbtip{font-size:12px;opacity:.6}
+ .lbrow{display:grid;grid-template-columns:42px minmax(0,1fr) 40px 48px 40px auto;gap:6px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line)}
+ .lbrow b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lbrow small{display:flex;flex-wrap:wrap;gap:4px;align-items:center;opacity:.85}
+ .lbpv{min-height:40px;padding:0!important}.lbac{display:flex;gap:4px}.lbac button{min-width:36px;min-height:40px;padding:0 6px}
+ .lbst{color:var(--gold)}.lbtg{font-size:11px;padding:1px 7px;border-radius:9px;background:rgba(255,255,255,.12)}.lbpl{font-size:11px;color:#7ee2a8}
+ .lbed{grid-column:1/-1;display:grid;gap:8px;padding:8px 0 4px}.lbedr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.lbsb{font-size:18px;min-width:40px;opacity:.45}.lbsb.on{opacity:1;color:var(--gold)}
+ .lbnt{flex:1 1 150px;min-height:36px;font-size:16px}.lbrm.warn{background:#c0392b;color:#fff}
+ @media (max-width:520px){.lbrow{grid-template-columns:40px minmax(0,1fr) auto;row-gap:2px}.lbrow .lbk,.lbrow .lbb,.lbrow .lbd{grid-row:2;font-size:12px;opacity:.8}.lbrow .lbk{grid-column:2;justify-self:start}.lbrow .lbb{grid-column:2;justify-self:center}.lbrow .lbd{grid-column:2;justify-self:end}.lbrow .lbac{grid-row:1/span 2;grid-column:3}}`;document.head.append(st);
+ if(window.djHELP)djHELP.push(['.libtab,#mtabs [data-t="l"]','Library','Your tracks copied into this browser (offline). Search, sort, and filter by rating, crate or “Hide played” (tracks already in your History). 🎧 pre-listens 30 s in the headphones only (needs a headphones output, Split on a phone). A / B load the track on a deck. ⋯ gives star ratings, crates (your own tags such as Warm-up or Peak), NEXT A / B, + Automix and Remove.']);
+})();
+</script>
 </body>
+
 
 
 
