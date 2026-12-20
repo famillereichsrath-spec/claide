@@ -14,6 +14,7 @@ https://famillereichsrath-spec.github.io/claide/dj-mixer/
 `netlify.toml` sert si le dossier est aussi relié à Netlify.
 
 ## Versions
+- **3.2** : **split cue** pour le téléphone (Setup › Outputs & headphones › Headphones output = Split) : une seule sortie, casque d'un côté (pré-écoute 🎧) et enceintes de l'autre, en mono, avec un câble Y ; côté gauche ou droit au choix ; réglage gardé au redémarrage. L'enregistrement du mix reste en stéréo.
 - **3.1** : **éditeur de beat grid** (bouton Grid à côté de Tap beat) : zoom sur les temps autour de la tête de lecture numérotés 1 2 3 4, ◀ 5 ms / 5 ms ▶, BPM − / + (maintenir pour répéter), Beat here, 1 here, ♪ Click pour vérifier à l'oreille, Reset ; la correction est gardée pour chaque morceau. Copie stable de la V3 (3.0.1) sur /dj-mixer/v3/.
 - **3.0.1** : visualisation en plein écran : le téléphone passe en paysage automatiquement, et revient à la normale en sortant.
 - **3.0** : **visualisation** sur la bande du haut : bouton **✦ Viz** pour remplacer les deux waveforms par une image qui suit la musique (sortie principale + chaque platine, couleurs selon le crossfader), **〰 Waves** pour revenir. Styles : **Fractal** façon Winamp/MilkDrop (traînées qui zooment et tourbillonnent, waveform lumineuse, fractale de Julia), **Tunnel** (un anneau par temps de chaque platine), **Flower**, **Spectrum**. Tap = plein écran. Les waveforms reviennent quelques secondes quand on touche un pitch ou qu'une transition démarre.
