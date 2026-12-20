@@ -14,6 +14,7 @@ https://famillereichsrath-spec.github.io/claide/dj-mixer/
 `netlify.toml` sert si le dossier est aussi relié à Netlify.
 
 ## Versions
+- **2.9.6** : téléphone en portrait : boutons rotatifs plus gros (égaliseur 76 px en 2 × 2 par platine avec 💀 dans le coin, Gain/Filter/Master/Phones 54 px, Beat/Mic/Smp/Keys 58 px).
 - **2.9.5** : boucle manuelle : repères IN / OUT jaunes sur la waveform, **🔍 Zoom** sur la boucle avec poignées IN / OUT à glisser (tap ailleurs = aller à ce point), **♩ Snap** pour caler IN et OUT sur le temps le plus proche (boucle en nombre entier de temps, aussi pendant le glissement).
 - **2.9.4** : boucle manuelle **Loop IN / OUT / Exit loop (Reloop)** sous le beat jump de chaque platine (aussi assignable en MIDI) ; vinyles sans sillons et dessinés en 480 px pour une rotation plus légère.
 - **2.9.3** : vinyles dessinés en 640 px maximum (au lieu de la pleine définition de l'écran, ~1000 px) pour une rotation plus légère ; lissage du mouvement plus réactif (plus de retard au play/stop/scratch).
