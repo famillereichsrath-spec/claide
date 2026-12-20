@@ -14,6 +14,7 @@ https://famillereichsrath-spec.github.io/claide/dj-mixer/
 `netlify.toml` sert si le dossier est aussi relié à Netlify.
 
 ## Versions
+- **2.6.1** : icône de l'appli (écran d'accueil, onglet) avec le loup All Intelligent.
 - **2.6** : fenêtre Load plus rapide
   - Boutons **A**, **B** et **NEXT** sur chaque morceau (plus besoin de choisir la platine avant d'ouvrir).
   - Filtres **Match** : BPM à ±6 % (demi et double tempo compris) et tonalité compatible (Camelot) par rapport à l'autre platine.
