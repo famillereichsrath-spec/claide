@@ -14,6 +14,7 @@ https://famillereichsrath-spec.github.io/claide/dj-mixer/
 `netlify.toml` sert si le dossier est aussi relié à Netlify.
 
 ## Versions
+- **3.0.1** : visualisation en plein écran : le téléphone passe en paysage automatiquement, et revient à la normale en sortant.
 - **3.0** : **visualisation** sur la bande du haut : bouton **✦ Viz** pour remplacer les deux waveforms par une image qui suit la musique (sortie principale + chaque platine, couleurs selon le crossfader), **〰 Waves** pour revenir. Styles : **Fractal** façon Winamp/MilkDrop (traînées qui zooment et tourbillonnent, waveform lumineuse, fractale de Julia), **Tunnel** (un anneau par temps de chaque platine), **Flower**, **Spectrum**. Tap = plein écran. Les waveforms reviennent quelques secondes quand on touche un pitch ou qu'une transition démarre.
 - **2.9.6** : téléphone en portrait : boutons rotatifs plus gros (égaliseur 76 px en 2 × 2 par platine avec 💀 dans le coin, Gain/Filter/Master/Phones 54 px, Beat/Mic/Smp/Keys 58 px).
 - **2.9.5** : boucle manuelle : repères IN / OUT jaunes sur la waveform, **🔍 Zoom** sur la boucle avec poignées IN / OUT à glisser (tap ailleurs = aller à ce point), **♩ Snap** pour caler IN et OUT sur le temps le plus proche (boucle en nombre entier de temps, aussi pendant le glissement).
