@@ -14,6 +14,7 @@ https://famillereichsrath-spec.github.io/claide/dj-mixer/
 `netlify.toml` sert si le dossier est aussi relié à Netlify.
 
 ## Versions
+- **3.3.1** : visualisation plein écran qui remplit vraiment l'écran, en portrait comme en paysage (plus de rotation forcée) ; **économiseur d'écran** (Setup › App, 2 min par défaut) : pendant la lecture, sans toucher l'écran, la visualisation prend tout l'écran ; un tap revient à l'appli sans déclencher de bouton. L'écran reste allumé grâce à « Keep the screen awake ».
 - **3.3** : onglet **Library** : recherche, tri, notes ★ 1-5, **crates** (tags perso, ex. Warm-up / Peak), marque **✓ played** (d'après l'Historique) et filtre « Hide played », **🎧 pré-écoute** 30 s dans le casque seulement (sortie casque ou Split), A / B, NEXT A / B, + Automix, suppression, + Add files.
 - **3.2.1** : platines plus compactes : Clear cues en bouton vertical à côté des hot cues 1-4, Range à côté des boucles 1-8 (une ligne de moins). Barre NEXT : appuyer sur « Next » ouvre l'onglet Load ; appuyer sur le titre montre seulement la playlist.
 - **3.2** : **split cue** pour le téléphone (Setup › Outputs & headphones › Headphones output = Split) : une seule sortie, casque d'un côté (pré-écoute 🎧) et enceintes de l'autre, en mono, avec un câble Y ; côté gauche ou droit au choix ; réglage gardé au redémarrage. L'enregistrement du mix reste en stéréo.
