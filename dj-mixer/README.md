@@ -14,6 +14,7 @@ https://famillereichsrath-spec.github.io/claide/dj-mixer/
 `netlify.toml` sert si le dossier est aussi relié à Netlify.
 
 ## Versions
+- **3.5** : **sauvegarde** (Setup › App › Backup) : ⬇ Export backup = un fichier avec réglages, cues, beat grids, crates et notes, Historique, playlists enregistrées et liste de la bibliothèque ; option « Include the tracks » (audio inclus, gros fichier) ; identifiants serveur et clés API exclus sauf si coché. ⬆ Import backup restaure tout (pistes déjà présentes ignorées, notes et crates réattribuées) puis redémarre.
 - **3.4** : platine simplifiée : hot cues 1 2 3 4 + Clear sur une ligne, boucles 1 2 4 8 + Range sur une ligne, Beat / Arp / Seq derrière le bouton ⋯ (au bout de la ligne Scratch).
 - **3.3.3** : lecture et Automix continuent écran éteint : le fondu enchaîné (⇄, ◀, ▶ et Automix) ne dépend plus de l'affichage ; réglage « Let the screen turn off after … without a touch » (Setup › App, 10 min par défaut) : l'écran peut s'éteindre, la musique continue.
 - **3.3.2** : option « Show the visualisation as screensaver » (Setup › App) : décochée, l'économiseur affiche un écran noir (économie de batterie) ; vérification de « Keep the screen awake » (actif par défaut, redemandé à chaque toucher).
