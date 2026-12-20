@@ -58,7 +58,7 @@ async def page(br, w=412, h=890):
     errs = []
     p.on('pageerror', lambda e: errs.append(str(e)))
     await p.goto(URL)
-    await p.evaluate("localStorage.setItem('djmix.btask','1');localStorage.setItem('djmix.saver','0')")
+    await p.evaluate("localStorage.setItem('djmix.btask','1');localStorage.setItem('djmix.saver','0');localStorage.setItem('djmix.tour','1')")
     await p.reload()
     await p.wait_for_timeout(2500)
     await p.mouse.click(5, 5)
