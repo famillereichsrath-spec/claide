@@ -14,6 +14,10 @@ https://famillereichsrath-spec.github.io/claide/dj-mixer/
 `netlify.toml` sert si le dossier est aussi relié à Netlify.
 
 ## Versions
+- **2.7** : musique et sons gratuits
+  - Fenêtre Load : sources **🎧 Audius** (gratuit, sans clé) et **🆓 Jamendo** (Creative Commons, Client ID gratuit à coller une fois). Recherche, bouton *Popular*, boutons A / B / NEXT, ajout à l'Automix, rechargement depuis l'Historique.
+  - **🌐 Freesound** pour le sampler (bouton à côté de Reset, choix du pad) et le beatbox (« Find on Freesound… » dans le menu de chaque ligne). Écoute avant chargement, filtres *sons courts* et *CC0 seulement*, raccourcis Kick / Snare / Clap…, bouton *Copy credits*. Clé API Freesound gratuite.
+  - Tableau *Transition by tempo* : 2 cases par ligne en portrait, une seule ligne en paysage.
 - **2.6.1** : icône de l'appli (écran d'accueil, onglet) avec le loup All Intelligent.
 - **2.6** : fenêtre Load plus rapide
   - Boutons **A**, **B** et **NEXT** sur chaque morceau (plus besoin de choisir la platine avant d'ouvrir).

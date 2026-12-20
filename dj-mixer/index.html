@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DJ mixer v2.6.1</title>
+<title>DJ mixer v2.7</title>
 <meta name="djv" content="__DJV__">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#021b47">
@@ -68,7 +68,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--print);outline-
 .sdbox{width:min(680px,100%);max-height:88vh;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:6px;background:var(--body);border-radius:16px;padding:18px;border-top:5px solid var(--gold);box-shadow:0 30px 60px -20px #000}
 .sdh{display:flex;align-items:center;gap:10px}.sdh h2{margin:0;flex:1;font-size:24px}
 #sdl{max-height:none;overflow:auto}.sdfoot{display:none!important}
-.sdsrc{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sdsrc button{min-height:36px;font-size:14px;padding:0 12px}.sdsrc [data-src].on{background:var(--gold);color:#002776;border-color:transparent;font-weight:700}.sdsrc .sdsp{flex:1}
+.sdsrc{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sdsrc button{min-height:36px;font-size:14px;padding:0 12px}.sdsrc [data-src].on{background:var(--gold);color:#002776;border-color:transparent;font-weight:700}#fsdlg{position:fixed;inset:0;z-index:61;background:rgba(1,10,30,.72);display:grid;place-items:center;padding:12px}#fsdlg[hidden]{display:none}.fsbox{background:#0b1730;border:1px solid #2a3d66;border-radius:14px;padding:14px;width:min(720px,100%);max-height:92vh;display:grid;grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto;gap:8px;box-sizing:border-box}.fstags{display:flex;flex-wrap:wrap;gap:5px}.fstags button{min-height:30px;font-size:13px;padding:0 9px}.fsopt{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:13px}.fslist{overflow:auto;min-height:120px}.fsr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #1d2c4d}.fsr small{display:block;opacity:.75}.fsr b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fsp{min-height:36px}#fsinfo a{color:var(--gold)}.sdsrc .sdsp{flex:1}#sdsrv a{color:var(--gold)}.fkrow{display:flex;gap:6px;margin-top:6px}.fkrow input{flex:1;min-width:0;min-height:34px}
 .amld.pick{animation:qblink .6s steps(2,start) infinite;box-shadow:0 0 0 2px var(--pc)}
 .libdel{min-height:22px!important;padding:0 6px!important;font-size:11px;margin-left:6px;vertical-align:middle;background:transparent;border-color:var(--line)}.libdel.warn{background:#e53935;color:#fff;border-color:transparent}
 #srvdlg .sdbox{grid-template-rows:auto auto auto auto minmax(0,1fr) auto!important}
@@ -105,7 +105,7 @@ body.edit>[data-pid]{margin-top:14px}
 @media(max-width:900px){.rig{grid-template-columns:minmax(0,1fr)}.mixer{order:3}}
 </style>
 <header class="top">
-  <div><h1>DJ mixer <small style="font-size:.4em;vertical-align:middle;-webkit-text-fill-color:#ffdf00">v2.6.1</small></h1>
+  <div><h1>DJ mixer <small style="font-size:.4em;vertical-align:middle;-webkit-text-fill-color:#ffdf00">v2.7</small></h1>
   <p>Drop an audio file on each deck (MP3, AAC, OGG, and lossless WAV, FLAC, AIFF, Apple Lossless), or stream from your own music server. Two demo loops made by the page are already loaded so you can try it. Play the <b>Keys</b> synth with its arpeggiator and sequencer, or let <b>Automix</b> (in More on a phone) play a whole playlist, beat-matched, or mix yourself with Sync A / Sync B, the beatbox, the sampler and the effects. Lost? Press the yellow <b>?</b> button, then click any control to see what it does. Microphone, headphones output, streaming and MIDI are at the bottom: they work in the HTML file version only.</p></div>
   <div style="display:flex;align-items:center;gap:16px"><svg class="flag" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true" style="flex:none;border-radius:8px;box-shadow:0 8px 20px -8px #000"><rect width="96" height="68" fill="#00a650"/><path d="M48 7 89 34 48 61 7 34Z" fill="#ffdf00"/><circle cx="48" cy="34" r="16" fill="#002776"/><path d="M33 30c10-4 21-3 31 4" stroke="#fff" stroke-width="3" fill="none"/><g fill="#fff"><circle cx="42" cy="39" r="1.2"/><circle cx="50" cy="42" r="1.2"/><circle cx="55" cy="38" r="1"/><circle cx="45" cy="44" r="1"/></g></svg><svg class="emb emb-wolf" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><defs><linearGradient id="wsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2a52"/><stop offset="1" stop-color="#3a5288"/></linearGradient></defs><rect width="96" height="68" fill="url(#wsky)"/><circle cx="64" cy="24" r="16" fill="#eef3fb"/><circle cx="58" cy="19" r="2.5" fill="#cfd9ea"/><circle cx="70" cy="30" r="1.8" fill="#cfd9ea"/><g fill="#eef3fb"><circle cx="12" cy="10" r="1"/><circle cx="28" cy="18" r="1"/><circle cx="88" cy="8" r="1"/><circle cx="20" cy="30" r=".8"/></g><path d="M0 68V58c8-3 18-4 26-3l6-6 2-9 3-5 1-6 3 3 3-1 5-6 9-6-3 6 3 1-6 5-1 6 2 8 3 7 7 3 1 3c10 2 18 6 26 11Z" fill="#05080f"/></svg><svg class="emb emb-hero" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#1a2350"/><path d="M48 6 76 14v18c0 15-12 25-28 30C32 57 20 47 20 32V14Z" fill="#ff4040" stroke="#ffc531" stroke-width="3"/><path d="m48 20 4.6 9.4 10.4 1.5-7.5 7.3 1.8 10.3L48 43.6l-9.3 4.9 1.8-10.3-7.5-7.3 10.4-1.5Z" fill="#ffc531"/></svg><svg class="emb emb-lightning" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#2a0d0d"/><g stroke="#ff7a2e" stroke-width="3" stroke-linecap="round" opacity=".8"><path d="M8 22h22M4 34h24M10 46h18"/></g><path d="M58 4 34 38h14l-8 26 28-38H54l10-22Z" fill="#ffd21f" stroke="#d81e1e" stroke-width="2" stroke-linejoin="round"/></svg><svg class="emb emb-neon" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#120630"/><defs><linearGradient id="nsun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe14d"/><stop offset="1" stop-color="#ff3fd2"/></linearGradient></defs><circle cx="48" cy="34" r="20" fill="url(#nsun)"/><g fill="#120630"><rect x="26" y="34" width="44" height="2"/><rect x="26" y="40" width="44" height="3"/><rect x="26" y="47" width="44" height="4"/></g><path d="M0 54h96M0 60h96M48 54 20 68M48 54 76 68M48 54v14" stroke="#22e3ff" stroke-width="1.5"/></svg><svg class="emb emb-ocean" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#063845"/><circle cx="70" cy="18" r="9" fill="#ffd38a"/><path d="M0 40c12-8 24-8 36 0s24 8 36 0 18-6 24-4v32H0Z" fill="#2ee6c5"/><path d="M0 50c12-7 24-7 36 0s24 7 36 0 18-5 24-3v21H0Z" fill="#0f8f9c"/></svg><svg class="emb emb-sunset" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><defs><linearGradient id="ssky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b1f6b"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs><rect width="96" height="68" fill="url(#ssky)"/><circle cx="48" cy="44" r="16" fill="#ffc857"/><rect y="44" width="96" height="24" fill="#33143e"/><path d="M14 52h20M58 56h24M30 62h36" stroke="#ff8a3d" stroke-width="2" stroke-linecap="round"/></svg><svg class="emb emb-forest" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#14301d"/><circle cx="76" cy="16" r="7" fill="#ffd27a"/><g fill="#8ee05a"><path d="M20 62 32 18l12 44Z"/><path d="M44 62 54 28l10 34Z" opacity=".8"/></g><g fill="#2f6a3d"><path d="M60 62 72 24l12 38Z"/><path d="M2 62 12 32l10 30Z"/></g><rect y="60" width="96" height="8" fill="#0b1a10"/></svg>
   <label class="thm"><span class="lbl">Theme</span><select id="skin" aria-label="Color theme"><option value="brazil">Brazil</option><option value="dark">Dark</option><option value="wolf">Wolf (moonlit night)</option><option value="hero">Hero (red &amp; gold)</option><option value="lightning">Lightning (speed)</option><option value="neon">Neon</option><option value="ocean">Ocean</option><option value="sunset">Sunset</option><option value="forest">Forest</option></select></label>
@@ -377,7 +377,7 @@ body.edit>[data-pid]{margin-top:14px}
     <div class="smprec"><button class="ldm" id="srec" aria-pressed="false" title="Sample your own sound onto a pad">● Sample</button><label class="srcsel"><span class="lbl">From</span><select id="srcsrc" aria-label="Recording source"><option value="mix">The mix</option><option value="mic">Microphone</option></select></label></div>
     <p class="srmsg" id="srmsg" hidden></p>
     <div class="pads8" id="pads"></div>
-    <div class="smpbar"><button id="sreset" title="Reset pads: put the original sounds back on all 9 pads">↺ Reset</button><div class="sl"><span class="lbl">Volume</span><input type="range" id="svol" min="0" max="100" value="80" aria-label="Sampler volume"><output class="mono" id="svolv">80</output></div></div>
+    <div class="smpbar"><button id="fsopen" title="Find free drum hits, loops and effects on Freesound and put them on a pad">🌐 Freesound</button><button id="sreset" title="Reset pads: put the original sounds back on all 9 pads">↺ Reset</button><div class="sl"><span class="lbl">Volume</span><input type="range" id="svol" min="0" max="100" value="80" aria-label="Sampler volume"><output class="mono" id="svolv">80</output></div></div>
     <p class="empty">Keys 1 to 9 play the pads. To put your own sound on a pad, drop an audio file on it, or turn on “Load sounds” and click the pad.</p>
     <input type="file" id="pfile" accept="audio/*,.aif,.aiff,.aifc,.m4a,.caf,.flac,.wav" hidden>
   </div>
@@ -967,6 +967,13 @@ body.v-tabs:not(.v-land) .amrow>:nth-child(7){display:block!important;white-spac
 .amttc input,.amttc select{min-height:28px;font-size:13px;background:var(--well);color:var(--print);border:1px solid var(--line);border-radius:6px;padding:0 4px}
 .amttc input{width:52px}.amttc b{font-size:13px;text-align:center}.amttc select{grid-column:1/-1}.amttc small{grid-column:1/-1;font-size:11px;color:var(--dim);text-align:center}
 #amttrs{min-height:28px;padding:0 8px}
+/* 2.7 tempo table: 2 per row in portrait, one line in landscape */
+body #amtt{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px}body #amtt[hidden]{display:none!important}
+body #amtt>.amttl{grid-column:1;align-self:center}body #amtt>#amttrs{grid-column:2;grid-row:1}
+body #amtt>#amttr{grid-column:1/-1;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+body #amttr>.amttc{grid-template-columns:auto minmax(0,1fr) auto;min-width:0}body #amttr>.amttc input{width:100%;min-width:0;box-sizing:border-box}
+body #amttr>.amttc:last-child:nth-child(odd){grid-column:1/-1}
+@media (orientation:landscape){body #amtt>#amttr{grid-template-columns:repeat(5,minmax(0,1fr))}body #amttr>.amttc:last-child:nth-child(odd){grid-column:auto}}
 .amflt{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:8px 0 6px}
 .amflt input,.amflt select{min-height:32px;font-size:13px;background:var(--well);color:var(--print);border:1px solid var(--line);border-radius:6px;padding:0 6px}
 #amfq{width:170px}.amfb{display:flex;gap:4px;align-items:center}.amfb input{width:62px}#amfx{min-height:32px;font-size:13px;padding:0 8px}#amfk{max-width:220px}
@@ -2715,11 +2722,12 @@ preList();
 function sndOptions(r){const cur=bb.snd[r],grp={};LIB.forEach(x=>(grp[x.g]=grp[x.g]||[]).push(`<option value="${x.id}"${x.id===cur?' selected':''}>${x.n}</option>`));
   const padO=pads.map((p,k)=>`<option value="pad${k}"${'pad'+k===cur?' selected':''}>${k+1}: ${esc(p.name)}</option>`).join('');
   const fid='file'+r,fo=bbCustom[fid]?`<option value="${fid}"${fid===cur?' selected':''}>${esc(bbCustom[fid].n)}</option>`:'';
-  return Object.entries(grp).map(([g,o])=>`<optgroup label="${g}">${o.join('')}</optgroup>`).join('')+`<optgroup label="Sampler pads">${padO}</optgroup><optgroup label="Your file">${fo}<option value="load">Load an audio file…</option></optgroup>`}
+  return Object.entries(grp).map(([g,o])=>`<optgroup label="${g}">${o.join('')}</optgroup>`).join('')+`<optgroup label="Sampler pads">${padO}</optgroup><optgroup label="Your file">${fo}<option value="load">Load an audio file…</option><option value="fs">🌐 Find on Freesound…</option></optgroup>`}
 function bbRender(){$('#bbgrid').innerHTML=ROWC.map((c,r)=>`<div class="rh" style="--rc:${c}"><button class="mt${bb.mute[r]?' on':''}" data-m="${r}" aria-pressed="${bb.mute[r]}" aria-label="Mute row ${r+1}" title="Mute">M</button><select data-snd="${r}" aria-label="Sound for row ${r+1}">${sndOptions(r)}</select></div>`+bb.pat[r].map((on,s)=>`<button class="st${s%4===0?' q':''}${on?' on':''}" data-r="${r}" data-s="${s}" style="--rc:${c}" aria-label="Row ${r+1} step ${s+1}" aria-pressed="${on}"></button>`).join('')).join('')}
 let bbLoadRow=-1;
 $('#bbgrid').addEventListener('change',async e=>{const sel=e.target.closest('select[data-snd]');if(!sel)return;const r=+sel.dataset.snd;
   if(sel.value==='load'){bbLoadRow=r;sel.value=bb.snd[r];$('#bbfile').click();return}
+  if(sel.value==='fs'){sel.value=bb.snd[r];fsOpen({row:r});return}
   bb.snd[r]=sel.value;bbSave();bbHit(r,ctx.currentTime)});
 $('#bbfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||bbLoadRow<0)return;const r=bbLoadRow,fid='file'+r;
   try{const b=await ctx.decodeAudioData(await f.arrayBuffer());bbCustom[fid]={n:f.name.replace(/\.[^.]+$/,'').slice(0,22),b};bb.snd[r]=fid;bbRender();bbHit(r,ctx.currentTime)}catch(err){$('#bbinfo').textContent='That audio format could not be read'}};
@@ -2982,7 +2990,7 @@ const subQ=(extra)=>{const q=new URLSearchParams({u:SS.user,t:SS.t,s:SS.s,v:'1.1
 const sBase=()=>SS.url.replace(/\/+$/,'');
 /* address of a track on the server: the original file, or (Fast load) a 320 kbps MP3 made by the server, about 4x smaller than a FLAC */
 const sFast=()=>{try{return localStorage.getItem('djmix.fast')==='1'}catch(e){return false}};
-const sURL=x=>SS.type==='sub'?sBase()+'/rest/stream.view?'+subQ(sFast()?{id:x.id,format:'mp3',maxBitRate:'320'}:{id:x.id,format:'raw'})
+const sURL=x=>x.url?x.url:SS.type==='sub'?sBase()+'/rest/stream.view?'+subQ(sFast()?{id:x.id,format:'mp3',maxBitRate:'320'}:{id:x.id,format:'raw'})
   :sBase()+'/Audio/'+encodeURIComponent(x.id)+(sFast()?'/stream.mp3?audioCodec=mp3&audioBitRate=320000&static=false':'/stream?static=true')+'&api_key='+encodeURIComponent(SS.tok);
 window.djSURL=sURL;
 function sErr(t){$('#smsg').textContent=t;$('#smsg').classList.add('show')}
@@ -3039,7 +3047,7 @@ async function loadTrack(x,i,toNext){
     const total=+r.headers.get('Content-Length')||0,rd=r.body.getReader(),parts=[];let got=0;
     for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;const pc=total?Math.round(got/total*100)+'%':(got/1048576).toFixed(1)+' MB';nm.textContent='Downloading… '+pc;ldBar(i,'Downloading '+pc+' · '+lab,total?got/total:null,true)}
     const all=new Uint8Array(got);let o=0;for(const p of parts){all.set(p,o);o+=p.length}
-    nm.textContent='Decoding…';ldBar(i,'Decoding · '+lab,1,false);const buf=await ctx.decodeAudioData(all.buffer),nmx=(x.ar?x.ar+' — ':'')+x.t;ldBar(i,'Measuring BPM · '+lab,1,false);const pp=await Deck.prepA(buf,nmx);pp.src={srv:{id:x.id,t:x.t,ar:x.ar,al:x.al,d:x.d,bpm:x.bpm,g:x.g}};ldBar(i,null);if(ldAb[i]===ac)ldAb[i]=null;bpmKeep(x.id,pp.bpm);if(window.analyze)analyze(buf,pp.bpm).then(r=>{bpmKeep(x.id,0,r.key);x.cam=r.key?r.key.cam:''});x.bpm=Math.round(pp.bpm*10)/10;x.bm=true;if(toNext)setNext(i,pp);else decks[i].loadPrepared(pp);
+    nm.textContent='Decoding…';ldBar(i,'Decoding · '+lab,1,false);const buf=await ctx.decodeAudioData(all.buffer),nmx=(x.ar?x.ar+' — ':'')+x.t;ldBar(i,'Measuring BPM · '+lab,1,false);const pp=await Deck.prepA(buf,nmx);pp.src={srv:{id:x.id,t:x.t,ar:x.ar,al:x.al,d:x.d,bpm:x.bpm,g:x.g,url:x.url,fr:x.fr,lic:x.lic}};ldBar(i,null);if(ldAb[i]===ac)ldAb[i]=null;bpmKeep(x.id,pp.bpm);if(window.analyze)analyze(buf,pp.bpm).then(r=>{bpmKeep(x.id,0,r.key);x.cam=r.key?r.key.cam:''});x.bpm=Math.round(pp.bpm*10)/10;x.bm=true;if(toNext)setNext(i,pp);else decks[i].loadPrepared(pp);
   }catch(err){ldBar(i,null);if(ldAb[i]===ac)ldAb[i]=null;if(toNext)setNext(i,nextT[i]);else nm.textContent=decks[i].name||'No track';if(err.name==='AbortError')return;sErr(err.name==='EncodingError'?'This browser cannot decode that file format.':netErr(err))}}
 $('#tracks').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)loadTrack(sList[+b.dataset.k],+b.dataset.d)});
 
@@ -3048,7 +3056,7 @@ const sOn=()=>!!(SS.t||SS.tok);window.djSOn=sOn;window.djSFind=sFind;
 let dlgDeck=0,dlgList=[];
 document.body.insertAdjacentHTML('beforeend',`<div id="srvdlg" hidden><div class="sdbox" role="dialog" aria-modal="true" aria-labelledby="sdt">
   <div class="sdh"><h2 id="sdt">Load on deck A</h2><button id="sdx" aria-label="Close">✕</button></div>
-  <div class="sdsrc"><button type="button" data-src="pl">📋 Playlist</button><button type="button" data-src="lib">🎵 Library <span id="libn"></span></button><button type="button" data-src="srv">☁ Server</button><button type="button" data-src="hist">🕘 History</button><button type="button" id="sdfile">📁 Local file</button><span class="sdsp"></span><button type="button" id="sdall" class="topbtn" hidden>+ Add all listed</button><button type="button" id="libadd" class="topbtn">+ Add to library</button><input type="file" id="libf" accept="audio/*,.aif,.aiff,.aifc,.m4a,.caf,.flac,.wav" multiple hidden></div>
+  <div class="sdsrc"><button type="button" data-src="pl">📋 Playlist</button><button type="button" data-src="lib">🎵 Library <span id="libn"></span></button><button type="button" data-src="srv">☁ Server</button><button type="button" data-src="hist">🕘 History</button><button type="button" data-src="au" title="Free tracks from independent artists on Audius">🎧 Audius</button><button type="button" data-src="ja" title="Free Creative Commons music from Jamendo">🆓 Jamendo</button><button type="button" id="sdfile">📁 Local file</button><span class="sdsp"></span><button type="button" id="sdall" class="topbtn" hidden>+ Add all listed</button><button type="button" id="libadd" class="topbtn">+ Add to library</button><input type="file" id="libf" accept="audio/*,.aif,.aiff,.aifc,.m4a,.caf,.flac,.wav" multiple hidden></div>
   <p class="empty" id="sdsrv"></p>
   <form class="sq" id="sdf"><input id="sdq" type="search" placeholder="Search title, artist or album" aria-label="Search the music server"><button type="submit">Search</button><button type="button" id="sdr">Random</button></form>
   <div class="sdmatch" id="sdm"><span class="lbl">Match</span><button type="button" data-m="bpm" aria-pressed="false" title="Show only tracks within 6 % of the other deck's tempo (half and double tempo count too)">BPM ±6 %</button><button type="button" data-m="key" aria-pressed="false" title="Show only tracks in a key that mixes well with the other deck (Camelot: same number, or one step around the wheel)">Key</button><span class="lbl" id="sdmi"></span></div>
@@ -3062,9 +3070,10 @@ function openLoad(i,toNext,classic){if(!classic&&toNext&&window.djGoLoad){djGoLo
   $('#srvdlg').hidden=false;srcUI();dlgSearch($('#sdq').value.trim())}
 function srcUI(){document.querySelectorAll('.sdsrc [data-src]').forEach(b=>{b.classList.toggle('on',b.dataset.src===dlgSrc);b.hidden=(b.dataset.src==='srv'&&!sOn())||(b.dataset.src==='pl'&&(dlgMode==='am'||!(window.djPlOn&&djPlOn())))});
   $('#libadd').hidden=dlgSrc!=='lib';$('#sdr').hidden=dlgSrc==='lib';$('#libn').textContent=LIBT.length?'('+LIBT.length+')':'';
-  $('#sdq').placeholder=dlgSrc==='lib'?'Search your library (title or artist)':'Search title, artist or album';
+  $('#sdr').textContent=dlgSrc==='au'||dlgSrc==='ja'?'Popular':'Random';$('#sdq').placeholder=dlgSrc==='au'?'Search Audius: title, artist, genre (techno, house…)':dlgSrc==='ja'?'Search Jamendo: title, artist, genre, mood':dlgSrc==='lib'?'Search your library (title or artist)':'Search title, artist or album';
   mUI();if(dlgSrc==='hist'){const n=histGet().length;$('#sdsrv').innerHTML=n?'<span>Played in this browser: '+n+' track'+(n>1?'s':'')+' (newest first). </span><button type="button" id="hcopy">Copy tracklist</button> <button type="button" id="hclr">Clear</button>':'<span>Nothing played yet: tracks appear here after 30 seconds of play.</span>';
     const c=$('#hcopy');if(c)c.onclick=histCopy;const x=$('#hclr');if(x)x.onclick=()=>{if(x.dataset.ok){try{localStorage.removeItem('djmix.hist')}catch(e){}srcUI();dlgSearch('')}else{x.dataset.ok=1;x.textContent='Clear? tap again'}};$('#sdr').hidden=true}
+  else if(dlgSrc==='au'||dlgSrc==='ja')freeInfo();
   else if(dlgSrc==='srv')$('#sdsrv').textContent='From '+SS.user+' @ '+sBase().replace(/^https?:\/\//,'');else if(dlgSrc==='pl'){const n=window.djPlList?djPlList().length:0;$('#sdsrv').textContent=n?'From the playlist: '+n+' track'+(n>1?'s':'')+' not played yet':'The playlist has no track left: add some in the Load tab, or pick another source.'}else libInfo()}
 window.djOpenClassic=i=>openLoad(i,true,true);
 const dlgSort={k:'',up:true};
@@ -3090,6 +3099,7 @@ function mUI(){document.querySelectorAll('#sdm [data-m]').forEach(b=>{b.classLis
 /* History: tracks that played at least 30 s, newest first (kept in this browser) */
 const histGet=()=>{try{return JSON.parse(localStorage.getItem('djmix.hist')||'[]')||[]}catch(e){return[]}};
 function histLoad(h,deck,nx){const s=h.src||{},nm=(h.n||'').toLowerCase();
+  if(s.srv&&s.srv.url){loadTrack(s.srv,deck,nx);return}
   if(s.srv&&sOn()){loadTrack(s.srv,deck,nx);return}
   const L=LIBT.find(x=>s.lib===x.id)||LIBT.find(x=>((x.ar?x.ar+' — ':'')+x.t).toLowerCase()===nm||(x.nm||'').replace(/\.[^.]+$/,'').toLowerCase()===nm||(x.t||'').toLowerCase()===nm);
   if(L){libLoad({lib:L.id,t:L.t},deck,nx);return}
@@ -3097,7 +3107,7 @@ function histLoad(h,deck,nx){const s=h.src||{},nm=(h.n||'').toLowerCase();
   (nx?$('#nx'+deck):$('#nm'+deck)).textContent='That was a file from the tablet: open it again with 📁';}
 function histCopy(){const H=histGet().slice().reverse(),t=H.map(h=>{const d=new Date(h.at);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'  '+h.n}).join('\n');
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$('#sdsrv').firstChild.textContent='Tracklist copied ('+H.length+' tracks). '},()=>{prompt('Copy the tracklist:',t)})}
-async function dlgSearch(q){if(dlgSrc==='hist'){q=(q||'').toLowerCase();const H=histGet();dlgList=H.filter(h=>!q||(h.n||'').toLowerCase().includes(q)).map(h=>{const d=new Date(h.at),m=/^(.*?) — (.*)$/.exec(h.n||'');return{t:m?m[2]:h.n,ar:(m?m[1]+' · ':'')+'played '+d.toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'}),al:'',bpm:h.bpm||0,bm:true,cam:h.cam||'',d:h.d||0,hist:h}});dlgSort.k='';dlgDraw();return}if(dlgSrc==='pl'){q=(q||'').toLowerCase();dlgList=(window.djPlList?djPlList():[]).filter(x=>!q||x.t.toLowerCase().includes(q)).map(x=>({t:x.t,ar:x.next?'already in a NEXT slot':'',al:'',bpm:x.bpm,bm:true,cam:x.cam,d:x.d,pl:x.k}));dlgSort.k='';dlgDraw();return}if(dlgSrc==='lib'){libSearch(q);return}$('#sdl').innerHTML='<p class="empty">Loading…</p>';
+async function dlgSearch(q){if(dlgSrc==='hist'){q=(q||'').toLowerCase();const H=histGet();dlgList=H.filter(h=>!q||(h.n||'').toLowerCase().includes(q)).map(h=>{const d=new Date(h.at),m=/^(.*?) — (.*)$/.exec(h.n||'');return{t:m?m[2]:h.n,ar:(m?m[1]+' · ':'')+'played '+d.toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'}),al:'',bpm:h.bpm||0,bm:true,cam:h.cam||'',d:h.d||0,hist:h}});dlgSort.k='';dlgDraw();return}if(dlgSrc==='pl'){q=(q||'').toLowerCase();dlgList=(window.djPlList?djPlList():[]).filter(x=>!q||x.t.toLowerCase().includes(q)).map(x=>({t:x.t,ar:x.next?'already in a NEXT slot':'',al:'',bpm:x.bpm,bm:true,cam:x.cam,d:x.d,pl:x.k}));dlgSort.k='';dlgDraw();return}if(dlgSrc==='lib'){libSearch(q);return}if(dlgSrc==='au'||dlgSrc==='ja'){freeSearch(q);return}$('#sdl').innerHTML='<p class="empty">Loading…</p>';
   try{dlgList=await sFind(q);dlgSort.k='';dlgDraw()}
   catch(err){$('#sdl').innerHTML='<p class="empty"></p>';$('#sdl').firstChild.textContent=netErr(err)}}
 $('#sdf').addEventListener('submit',e=>{e.preventDefault();dlgSearch($('#sdq').value.trim())});
@@ -3155,6 +3165,74 @@ $('#libf').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(
 libRefresh();
 async function amPick(xs){const out=[];for(const x of xs){if(x.lib){try{const r=await ltx('readonly',st=>st.get(x.lib));if(r&&r.blob)out.push({file:new File([r.blob],r.name||x.t),name:(r.ar?r.ar+' — ':'')+r.t,libId:r.id,ar:r.ar,ti:r.t})}catch(e){}}else out.push({srv:x})}return window.djAmAdd?djAmAdd(out):0}
 window.djOpenPick=src=>{dlgMode='am';if(src)dlgSrc=src;if(dlgSrc==='srv'&&!sOn())dlgSrc='lib';$('#sdt').textContent='Add tracks to Automix';$('#sdt').style.color='#b388ff';$('#srvdlg').hidden=false;$('#sdall').hidden=false;srcUI();dlgSearch($('#sdq').value.trim())};
+
+/* 2.7 Free music: Audius (free, no key) and Jamendo (free client ID), streamed like server tracks */
+const FK=(()=>{let k={};try{k=JSON.parse(localStorage.getItem('djmix.keys')||'{}')||{}}catch(e){}return k})();
+const fkSave=()=>{try{localStorage.setItem('djmix.keys',JSON.stringify(FK))}catch(e){}};window.djFK=FK;window.djFKSave=fkSave;
+const AU='https://api.audius.co/v1',AUN='LRE-DJ-Mixer';
+const auQ=o=>{const u=new URLSearchParams(Object.assign({app_name:AUN},o));if(FK.au)u.set('api_key',FK.au);return u.toString()};
+function keyBox(id,label,how,link){return `<span>${how} </span><a href="${link}" target="_blank" rel="noopener">${link.replace(/^https:\/\//,'')}</a><span class="fkrow"><input id="${id}" type="text" autocomplete="off" spellcheck="false" placeholder="${label}" aria-label="${label}"><button type="button" class="topbtn" data-fksave="${id}">Save</button></span>`}
+function freeInfo(){const e=$('#sdsrv');
+  if(dlgSrc==='au')e.innerHTML='<span>Free tracks from independent artists on Audius. Credit the artist when you play their track in public. </span><button type="button" id="aukey">'+(FK.au?'API key ✓':'API key (optional)')+'</button>';
+  else e.innerHTML=FK.ja?'<span>Creative Commons music from Jamendo: free for personal listening; playing it at a public or paid event needs a Jamendo commercial licence. </span><button type="button" id="jakey">Change client ID</button>':keyBox('jak','Jamendo client ID','Jamendo needs a free client ID: create a free developer account, make an app, then paste its Client ID here (once).','https://devportal.jamendo.com');
+  const a=$('#aukey');if(a)a.onclick=()=>{e.innerHTML=keyBox('auk','Audius API key','Only needed if Audius refuses to search. Get a free key at','https://api.audius.co/plans');$('#auk').value=FK.au||''};
+  const j=$('#jakey');if(j)j.onclick=()=>{e.innerHTML=keyBox('jak','Jamendo client ID','Paste the Client ID of your Jamendo app:','https://devportal.jamendo.com');$('#jak').value=FK.ja||''}}
+$('#sdsrv').addEventListener('click',e=>{const b=e.target.closest('[data-fksave]');if(!b)return;const id=b.dataset.fksave,v=($('#'+id).value||'').trim();FK[id==='jak'?'ja':'au']=v;fkSave();srcUI();dlgSearch($('#sdq').value.trim())});
+const lic=u=>{u=String(u||'');if(!u)return'';const m=/licenses\/([a-z-]+)/i.exec(u);return m?'CC '+m[1].toUpperCase():/publicdomain|zero/i.test(u)?'CC0':''};
+async function freeFind(src,q){
+  if(src==='au'){const r=await fetch(AU+(q?'/tracks/search?'+auQ({query:q,limit:50}):'/tracks/trending?'+auQ({limit:50})),FK.au?{headers:{'x-api-key':FK.au}}:{});
+    if(!r.ok)throw new Error(r.status===401||r.status===403?'Audius asks for an API key: tap “API key” above.':'Audius answered '+r.status);
+    const j=await r.json();return (j.data||[]).filter(t=>t&&t.is_streamable!==false&&!t.is_stream_gated&&!t.is_premium).map(t=>({id:'au:'+t.id,t:t.title||'?',ar:(t.user&&(t.user.name||t.user.handle))||'',al:[t.genre,t.mood].filter(Boolean).join(' · '),d:t.duration||0,bpm:t.bpm?+t.bpm:0,bm:false,url:AU+'/tracks/'+encodeURIComponent(t.id)+'/stream?'+auQ({}),fr:'Audius',lic:t.license||''}))}
+  if(!FK.ja)return null;
+  const u=new URLSearchParams({client_id:FK.ja,format:'json',limit:'50',audioformat:'mp32',include:'musicinfo licenses'});if(q)u.set('search',q);else u.set('order','popularity_week');
+  const r=await fetch('https://api.jamendo.com/v3.0/tracks/?'+u);if(!r.ok)throw new Error('Jamendo answered '+r.status);const j=await r.json();
+  if(j.headers&&j.headers.status==='failed')throw new Error('Jamendo: '+(j.headers.error_message||'check the client ID'));
+  return (j.results||[]).filter(t=>t.audio&&t.audiodownload_allowed!==false||t.audio).map(t=>{const g=t.musicinfo&&t.musicinfo.tags&&t.musicinfo.tags.genres||[];return{id:'ja:'+t.id,t:t.name||'?',ar:t.artist_name||'',al:[t.album_name,g.slice(0,2).join(', '),lic(t.license_ccurl)].filter(Boolean).join(' · '),d:+t.duration||0,bpm:0,url:t.audio,fr:'Jamendo',lic:t.license_ccurl||''}})}
+async function freeSearch(q){const src=dlgSrc;if(src==='ja'&&!FK.ja){dlgList=[];$('#sdl').innerHTML='<p class="empty">Paste your free Jamendo client ID above to search Jamendo.</p>';return}
+  $('#sdl').innerHTML='<p class="empty">Searching '+(src==='au'?'Audius':'Jamendo')+'…</p>';
+  try{const L=await freeFind(src,q);if(dlgSrc!==src)return;dlgList=L||[];try{const bm=bpmMem(),km=keyMem();dlgList.forEach(x=>{const z=SS.type+':'+x.id;if(bm[z]){x.bpm=bm[z];x.bm=true}if(km[z])x.cam=km[z]})}catch(e){}dlgSort.k='';dlgDraw()}
+  catch(err){if(dlgSrc!==src)return;$('#sdl').innerHTML='<p class="empty"></p>';$('#sdl').firstChild.textContent=err instanceof TypeError?(src==='au'?'Audius':'Jamendo')+' could not be reached from this page (no connection, or it blocks this site).':err.message}}
+/* 2.7 Freesound: free sounds (CC licences) for the sampler pads and the beatbox rows */
+document.body.insertAdjacentHTML('beforeend',`<div id="fsdlg" hidden><div class="fsbox" role="dialog" aria-modal="true" aria-labelledby="fst">
+ <div class="sdh"><h2 id="fst">Freesound</h2><button id="fsx" aria-label="Close">✕</button></div>
+ <p class="empty" id="fsinfo"></p>
+ <div class="fstags" id="fstags">${['Kick','Snare','Clap','Hi-hat','Open hat','Rim','Tom','Cymbal','808','Shaker','Perc','Riser','Impact','Vocal shot','Horn','Scratch','Laser','Air horn'].map(t=>`<button type="button" data-fst="${t}">${t}</button>`).join('')}</div>
+ <form class="sq" id="fsf"><input id="fsq" type="search" placeholder="Search sounds: kick, snare, vocal hey…" aria-label="Search Freesound"><button type="submit">Search</button></form>
+ <div class="fsopt"><label><input type="checkbox" id="fsshort" checked> Short sounds only (under 6 s)</label><label><input type="checkbox" id="fscc0"> CC0 only (no credit needed)</label><label id="fspadl"><span class="lbl">Put on</span><select id="fspad" aria-label="Pad to load">${[1,2,3,4,5,6,7,8,9].map(n=>`<option value="${n-1}">Pad ${n}</option>`).join('')}</select></label></div>
+ <div class="fslist" id="fsl"></div>
+ <div class="sdfoot"><button type="button" id="fscred">Copy credits of the sounds used</button></div></div></div>`);
+let fsT={pad:0},fsList=[],fsAud=null;
+const fsCred=()=>{try{return JSON.parse(localStorage.getItem('djmix.fscred')||'[]')||[]}catch(e){return[]}};
+function fsOpen(t){fsT=t||{pad:0};$('#fsdlg').hidden=false;$('#fspadl').hidden=fsT.row!=null;if(fsT.pad!=null)$('#fspad').value=String(fsT.pad);
+  $('#fst').textContent=fsT.row!=null?'Freesound → beatbox row '+(fsT.row+1):'Freesound → sampler';fsInfo();if(FK.fs&&!fsList.length)fsSearch($('#fsq').value.trim()||(fsT.row!=null?'drum hit':'dj'))}
+window.djFsOpen=fsOpen;
+function fsInfo(){const e=$('#fsinfo');if(FK.fs){e.innerHTML='<span>Free sounds from Freesound. Each sound has its own licence: CC0 needs no credit, “BY” needs the author credited (use “Copy credits”), “NC” means no commercial use. </span><button type="button" id="fskey">Change key</button>';$('#fskey').onclick=()=>{FK.fs='';fsInfo()}}
+  else{e.innerHTML=keyBox('fsk','Freesound API key','Freesound needs a free API key: create a free account, then ask for a key at','https://freesound.org/apiv2/apply')+'<span> (copy the long “Client secret / API key”).</span>'}}
+$('#fsinfo').addEventListener('click',e=>{const b=e.target.closest('[data-fksave]');if(!b)return;FK.fs=($('#fsk').value||'').trim();fkSave();fsInfo();if(FK.fs)fsSearch($('#fsq').value.trim()||'drum hit')});
+const fsLic=l=>/zero|publicdomain/i.test(l)?'CC0':/by-nc/i.test(l)?'CC BY-NC':/sampling/i.test(l)?'Sampling+':/by/i.test(l)?'CC BY':'';
+async function fsSearch(q){if(!FK.fs){fsInfo();return}$('#fsl').innerHTML='<p class="empty">Searching Freesound…</p>';
+  const f=[];if($('#fsshort').checked)f.push('duration:[0 TO 6]');if($('#fscc0').checked)f.push('license:"Creative Commons 0"');
+  const u=new URLSearchParams({query:q||'drum',fields:'id,name,username,license,duration,previews,url',page_size:'40',sort:'score',token:FK.fs});if(f.length)u.set('filter',f.join(' '));
+  try{const r=await fetch('https://freesound.org/apiv2/search/?'+u);if(r.status===401||r.status===403)throw new Error('Freesound refused the API key: check it (tap “Change key”).');if(!r.ok)throw new Error('Freesound answered '+r.status);
+    const j=await r.json();fsList=(j.results||[]).filter(x=>x.previews);fsDraw()}
+  catch(err){$('#fsl').innerHTML='<p class="empty"></p>';$('#fsl').firstChild.textContent=err instanceof TypeError?'Freesound could not be reached from this page.':err.message}}
+function fsDraw(){$('#fsl').innerHTML=fsList.length?fsList.map((x,k)=>`<div class="fsr"><button type="button" class="fsp" data-fsp="${k}" aria-label="Listen to ${esc(x.name)}">▶</button><div><b>${esc(x.name)}</b><small>${esc(x.username)} · ${(+x.duration||0).toFixed(1)} s · ${fsLic(x.license)}</small></div><button type="button" class="topbtn" data-fsu="${k}">${fsT.row!=null?'Use on row '+(fsT.row+1):'Put on pad'}</button></div>`).join(''):'<p class="empty">No sounds found.</p>'}
+async function fsUse(x,btn){const url=x.previews['preview-hq-mp3']||x.previews['preview-hq-ogg']||x.previews['preview-lq-mp3'];btn.disabled=true;btn.textContent='Loading…';
+  try{const r=await fetch(url);if(!r.ok)throw new Error(r.status);const b=await ctx.decodeAudioData(await r.arrayBuffer()),nm=String(x.name).replace(/\.[^.]+$/,'');
+    if(fsT.row!=null){const r0=fsT.row,fid='file'+r0;bbCustom[fid]={n:nm.slice(0,22),b};bb.snd[r0]=fid;bbRender();bbHit(r0,ctx.currentTime)}
+    else{const k=+$('#fspad').value;pads[k].buf=b;pads[k].name=nm.slice(0,18);renderPads();if(typeof bbRender==='function')bbRender();if(k<8)$('#fspad').value=String(k+1)}
+    const C=fsCred();if(!C.some(c=>c.id===x.id)){C.unshift({id:x.id,n:x.name,u:x.username,l:fsLic(x.license),url:x.url||('https://freesound.org/s/'+x.id+'/')});try{localStorage.setItem('djmix.fscred',JSON.stringify(C.slice(0,300)))}catch(e){}}
+    btn.textContent='✓ Loaded';setTimeout(()=>{btn.disabled=false;btn.textContent=fsT.row!=null?'Use on row '+(fsT.row+1):'Put on pad'},1500);if(fsT.row!=null)setTimeout(()=>{$('#fsdlg').hidden=true},500)}
+  catch(e){btn.disabled=false;btn.textContent='Could not load'}}
+$('#fsl').addEventListener('click',e=>{const p=e.target.closest('[data-fsp]');if(p){const x=fsList[+p.dataset.fsp];if(fsAud){fsAud.pause();if(fsAud._k===p.dataset.fsp){fsAud=null;p.textContent='▶';return}}document.querySelectorAll('#fsl .fsp').forEach(b=>b.textContent='▶');fsAud=new Audio(x.previews['preview-hq-mp3']||x.previews['preview-lq-mp3']);fsAud._k=p.dataset.fsp;fsAud.onended=()=>{p.textContent='▶';fsAud=null};fsAud.play().catch(()=>{});p.textContent='■';return}
+  const u=e.target.closest('[data-fsu]');if(u)fsUse(fsList[+u.dataset.fsu],u)});
+$('#fsf').addEventListener('submit',e=>{e.preventDefault();fsSearch($('#fsq').value.trim())});
+$('#fstags').addEventListener('click',e=>{const b=e.target.closest('[data-fst]');if(!b)return;$('#fsq').value=b.dataset.fst.toLowerCase();fsSearch($('#fsq').value)});
+['fsshort','fscc0'].forEach(id=>$('#'+id).onchange=()=>{if(fsList.length||$('#fsq').value)fsSearch($('#fsq').value.trim())});
+const fsClose=()=>{$('#fsdlg').hidden=true;if(fsAud){fsAud.pause();fsAud=null}};$('#fsx').onclick=fsClose;$('#fsdlg').addEventListener('click',e=>{if(e.target.id==='fsdlg')fsClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#fsdlg').hidden)fsClose()});
+$('#fsopen').onclick=()=>fsOpen({pad:loadPad>=0?loadPad:0});
+$('#fscred').onclick=()=>{const t=fsCred().map(c=>'“'+c.n+'” by '+c.u+' ('+c.l+') '+c.url).join('\n')||'No Freesound sound used yet.';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$('#fscred').textContent='✓ Credits copied'},()=>prompt('Credits:',t))};
 $('#sdall').onclick=async()=>{const n=await amPick(dlgList.slice());$('#sdsrv').textContent=n?'Added '+n+' track'+(n>1?'s':'')+' to Automix.':'These tracks are already in the Automix list.';document.querySelectorAll('#sdl button[data-k]').forEach(b=>{b.textContent='✓ Added';b.disabled=true})};
 window.djLibAll=async()=>{try{return await ltx('readonly',st=>st.getAll())}catch(e){return []}};
 
