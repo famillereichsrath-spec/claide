@@ -14,6 +14,7 @@ https://famillereichsrath-spec.github.io/claide/dj-mixer/
 `netlify.toml` sert si le dossier est aussi relié à Netlify.
 
 ## Versions
+- **2.8** : bouton **⏩ 30 s** sur les waveforms comparées du haut : les deux platines sur les 30 prochaines secondes en défilement (tête de lecture à gauche, repères +10 s / +20 s, mesures, fin du morceau en rouge, tempo réel de chaque platine). **◀ Beats** revient à la vue par temps.
 - **2.7.3** : la fenêtre Load défile entièrement (barre de titre fixe), en portrait comme en paysage ; boutons A / B aussi dans « Add tracks to Automix » ; en portrait, le titre du morceau a sa propre ligne.
 - **2.7.2** : le bouton 🌐 Freesound du sampler est visible (à côté de Load sounds et Sample).
 - **2.7.1** : cases Setup › App pour masquer les boutons flottants ? et Voice ; icônes renommées (icon-wolf-*.png) pour forcer Android et le navigateur à prendre le nouveau logo.
