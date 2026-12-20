@@ -18,6 +18,7 @@ https://famillereichsrath-spec.github.io/claide/dj-mixer/
 `dj-mixer/tests/smoke.py` vérifie 15 points (chargement, BPM, lecture, boucle IN/OUT + Snap, grille, split cue, visualisation, bibliothèque, sauvegarde aller-retour, fondu écran éteint, aucune erreur JavaScript). GitHub les lance avant chaque publication : si un test échoue, la nouvelle version n'est pas publiée et l'ancienne reste en ligne. À la main : servir le dossier puis `python3 dj-mixer/tests/smoke.py http://localhost:8765/dj-mixer/`.
 
 ## Versions
+- **3.9.2** : zoom de boucle : poignées IN / OUT plus grandes (ligne plus épaisse, onglets plus grands en bas, petit onglet en haut) et zone de prise plus large.
 - **3.9.1** : correctif : la ligne blanche de la platine B restait sur le loup (taille calculée avant l'affichage) ; elle est maintenant toujours sur le disque.
 - **3.9** : **visite guidée** (7 étapes, ~30 s) : musique, lecture, scratch, mix, Automix, visualisation ; elle démarre seule au premier lancement d'un nouvel utilisateur, à revoir via Setup › Display › ▶ Guided tour.
 - **3.8** : vinyles : le loup reste fixe (plus petit, au centre), seuls la ligne blanche et les reflets du disque tournent (plus fluide, loup toujours lisible).
