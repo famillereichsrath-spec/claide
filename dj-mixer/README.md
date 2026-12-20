@@ -14,6 +14,7 @@ https://famillereichsrath-spec.github.io/claide/dj-mixer/
 `netlify.toml` sert si le dossier est aussi relié à Netlify.
 
 ## Versions
+- **3.4** : platine simplifiée : hot cues 1 2 3 4 + Clear sur une ligne, boucles 1 2 4 8 + Range sur une ligne, Beat / Arp / Seq derrière le bouton ⋯ (au bout de la ligne Scratch).
 - **3.3.3** : lecture et Automix continuent écran éteint : le fondu enchaîné (⇄, ◀, ▶ et Automix) ne dépend plus de l'affichage ; réglage « Let the screen turn off after … without a touch » (Setup › App, 10 min par défaut) : l'écran peut s'éteindre, la musique continue.
 - **3.3.2** : option « Show the visualisation as screensaver » (Setup › App) : décochée, l'économiseur affiche un écran noir (économie de batterie) ; vérification de « Keep the screen awake » (actif par défaut, redemandé à chaque toucher).
 - **3.3.1** : visualisation plein écran qui remplit vraiment l'écran, en portrait comme en paysage (plus de rotation forcée) ; **économiseur d'écran** (Setup › App, 2 min par défaut) : pendant la lecture, sans toucher l'écran, la visualisation prend tout l'écran ; un tap revient à l'appli sans déclencher de bouton. L'écran reste allumé grâce à « Keep the screen awake ».
