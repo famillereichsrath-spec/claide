@@ -14,6 +14,12 @@ https://famillereichsrath-spec.github.io/claide/dj-mixer/
 `netlify.toml` sert si le dossier est aussi relié à Netlify.
 
 ## Versions
+- **2.6** : fenêtre Load plus rapide
+  - Boutons **A**, **B** et **NEXT** sur chaque morceau (plus besoin de choisir la platine avant d'ouvrir).
+  - Filtres **Match** : BPM à ±6 % (demi et double tempo compris) et tonalité compatible (Camelot) par rapport à l'autre platine.
+  - Badge **◆ cues** sur les morceaux qui ont des cue points enregistrés.
+  - Barre de chargement sur la forme d'onde (téléchargement, décodage, mesure du BPM) avec **✕ Cancel**.
+  - Onglet **🕘 History** : morceaux joués au moins 30 s, rechargeables, et tracklist à copier.
 - **2.5** : chargement plus léger
   - Le moteur audio garde une copie 16 bits (qualité CD) du morceau au lieu de 32 bits : environ 60 Mo de moins pour deux morceaux de 6 min.
   - Option « Fast load » du serveur : MP3 320 kbit/s fourni par le serveur au lieu du fichier d'origine (environ 4× plus rapide pour un FLAC / WAV).
