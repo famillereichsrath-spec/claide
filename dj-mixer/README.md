@@ -18,6 +18,7 @@ https://famillereichsrath-spec.github.io/claide/dj-mixer/
 `dj-mixer/tests/smoke.py` vérifie 15 points (chargement, BPM, lecture, boucle IN/OUT + Snap, grille, split cue, visualisation, bibliothèque, sauvegarde aller-retour, fondu écran éteint, aucune erreur JavaScript). GitHub les lance avant chaque publication : si un test échoue, la nouvelle version n'est pas publiée et l'ancienne reste en ligne. À la main : servir le dossier puis `python3 dj-mixer/tests/smoke.py http://localhost:8765/dj-mixer/`.
 
 ## Versions
+- **3.8** : vinyles : le loup reste fixe (plus petit, au centre), seuls la ligne blanche et les reflets du disque tournent (plus fluide, loup toujours lisible).
 - **3.7** : Setup en sections : 🔊 Audio (sorties et casque, Split, mode Bluetooth, moteur son), 🎨 Display (apparence, écran allumé, économiseur, boutons flottants), 🎵 Music (serveur, enregistrements, sauvegarde), ⚙ Advanced (installation, mise à jour, raccourcis clavier, MIDI), All.
 - **3.6.2** : le mode expert (⋯) montre aussi « BPM fix » (Tap beat, ÷2, ×2) et l'éditeur de grille ; en repassant en simple, l'éditeur se ferme. Doublon supprimé : sur téléphone, un seul bouton Exit (barre du bas).
 - **3.6.1** : la ligne beat jump (◀ 4 b ▶ Slip) passe aussi derrière ⋯ (mode expert).
