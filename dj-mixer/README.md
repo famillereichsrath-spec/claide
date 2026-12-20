@@ -14,6 +14,7 @@ https://famillereichsrath-spec.github.io/claide/dj-mixer/
 `netlify.toml` sert si le dossier est aussi relié à Netlify.
 
 ## Versions
+- **3.2.1** : platines plus compactes : Clear cues en bouton vertical à côté des hot cues 1-4, Range à côté des boucles 1-8 (une ligne de moins). Barre NEXT : appuyer sur « Next » ouvre l'onglet Load ; appuyer sur le titre montre seulement la playlist.
 - **3.2** : **split cue** pour le téléphone (Setup › Outputs & headphones › Headphones output = Split) : une seule sortie, casque d'un côté (pré-écoute 🎧) et enceintes de l'autre, en mono, avec un câble Y ; côté gauche ou droit au choix ; réglage gardé au redémarrage. L'enregistrement du mix reste en stéréo.
 - **3.1** : **éditeur de beat grid** (bouton Grid à côté de Tap beat) : zoom sur les temps autour de la tête de lecture numérotés 1 2 3 4, ◀ 5 ms / 5 ms ▶, BPM − / + (maintenir pour répéter), Beat here, 1 here, ♪ Click pour vérifier à l'oreille, Reset ; la correction est gardée pour chaque morceau. Copie stable de la V3 (3.0.1) sur /dj-mixer/v3/.
 - **3.0.1** : visualisation en plein écran : le téléphone passe en paysage automatiquement, et revient à la normale en sortant.
