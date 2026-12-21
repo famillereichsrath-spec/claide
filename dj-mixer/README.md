@@ -18,6 +18,7 @@ https://famillereichsrath-spec.github.io/claide/dj-mixer/
 `dj-mixer/tests/smoke.py` vérifie 15 points (chargement, BPM, lecture, boucle IN/OUT + Snap, grille, split cue, visualisation, bibliothèque, sauvegarde aller-retour, fondu écran éteint, aucune erreur JavaScript). GitHub les lance avant chaque publication : si un test échoue, la nouvelle version n'est pas publiée et l'ancienne reste en ligne. À la main : servir le dossier puis `python3 dj-mixer/tests/smoke.py http://localhost:8765/dj-mixer/`.
 
 ## Versions
+- **3.11.1** : ⋯ › Exit quitte directement (le menu sert déjà de confirmation ; avant, il fallait rouvrir le menu et retaper Exit en 3 s).
 - **3.11** : 5 onglets au lieu de 13 — Decks (A, Mixer, B ; en paysage A⫼B / All), Music (Load, Library), Studio (Beats, Keys, Mic, Stems), Setup et ⋯ (plein écran, aide, masquer la barre, mise à jour, visite guidée, Exit). Un sélecteur en haut (portrait) ou dans la barre latérale (paysage) choisit l'écran ; chaque groupe retient le dernier écran utilisé.
 - **3.10.4** : l'onglet Load remplit tout l'écran (tablettes comprises) ; la playlist utilise la place libre.
 - **3.10.3** : le bouton « + From server / free music » de l'Automix s'ouvre même sans serveur Navidrome connecté : il montre alors la musique gratuite (Audius, Jamendo).
