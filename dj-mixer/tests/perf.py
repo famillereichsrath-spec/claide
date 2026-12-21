@@ -3,8 +3,8 @@
     python3 dj-mixer/tests/perf.py http://localhost:8765/dj-mixer/
 
 A heavy live set is played twice, once with each sound engine: the audio thread (default), then the
-main-thread "compatibility" engine with the 4096 buffer that phones and tablets use (with the 2048 desktop
-buffer that engine has a few audio gaps under this load: choose 4096 in Setup if you use it on a computer): track changes while playing, effects, three effects at once,
+main-thread "compatibility" engine with its default 4096 buffer (with 2048 that engine has a few audio
+gaps under this load, which is why 4096 is the default everywhere since 3.13.1): track changes while playing, effects, three effects at once,
 filter sweeps, Keys arpeggiator and sequencer, beatbox, transitions, Panic. The app's own resource monitor
 (window.djMon) measures it. Any limit exceeded fails the test, which stops the publish.
 """
@@ -55,7 +55,7 @@ async def run(br, engine):
     p = await c.new_page(); errs = []
     p.on('pageerror', lambda e: errs.append(str(e)))
     await p.goto(URL)
-    await p.evaluate("localStorage.setItem('djmix.btask','1');localStorage.setItem('djmix.saver','0');localStorage.setItem('djmix.tour','1');localStorage.setItem('djmix.engine',%s);localStorage.setItem('djmix.buf','4096')" % json.dumps(engine))
+    await p.evaluate("localStorage.setItem('djmix.btask','1');localStorage.setItem('djmix.saver','0');localStorage.setItem('djmix.tour','1');localStorage.setItem('djmix.engine',%s)" % json.dumps(engine))
     await p.reload(); await p.wait_for_timeout(3000); await p.mouse.click(5, 5)
     E = p.evaluate
     eng = await E('djEngine')
