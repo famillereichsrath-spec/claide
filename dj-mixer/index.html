@@ -3,8 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DJ mixer v3.12</title>
+<title>DJ mixer v3.13</title>
 <meta name="djv" content="__DJV__">
+<script>
+/* ===== 3.13 log: errors and unusual behaviour, collected from the very first line (Setup › Advanced › Monitor & log) ===== */
+(function(){const L=window.djLogQ=[];
+ window.djLogAdd=(k,m,x)=>{try{const e={t:Date.now(),k,m:String(m==null?'':m).slice(0,400)};if(x)e.x=String(x).slice(0,1200);const z=L[L.length-1];
+   if(z&&z.k===k&&z.m===e.m&&e.t-z.t<60000){z.n=(z.n||1)+1;z.t=e.t}else{L.push(e);if(L.length>500)L.shift()}if(window.djLogUI)djLogUI()}catch(_){}};
+ addEventListener('error',e=>{const t=e.target;if(t&&t!==window&&(t.src||t.href)){djLogAdd('warning','Could not load '+String(t.src||t.href).split('?')[0].slice(-120));return}
+   djLogAdd('error',e.message||'Script error',(String(e.filename||'').split('/').pop()||'page')+':'+e.lineno+':'+e.colno+(e.error&&e.error.stack?'\n'+e.error.stack:''))},true);
+ addEventListener('unhandledrejection',e=>{const r=e.reason;djLogAdd('error','Unhandled promise: '+(r&&r.message||r),r&&r.stack)});
+ const str=x=>{if(x&&x.message)return x.message;if(typeof x==='object'){try{return JSON.stringify(x)}catch(_){}}return String(x)};
+ ['warn','error'].forEach(k=>{const o=console[k];console[k]=function(){try{djLogAdd(k==='warn'?'warning':'error',[...arguments].map(str).join(' '))}catch(_){}return o.apply(this,arguments)}});
+})();
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#021b47">
 <link rel="icon" href="icon-wolf-192.png">
@@ -105,7 +117,7 @@ body.edit>[data-pid]{margin-top:14px}
 @media(max-width:900px){.rig{grid-template-columns:minmax(0,1fr)}.mixer{order:3}}
 </style>
 <header class="top">
-  <div><h1>DJ mixer <small style="font-size:.4em;vertical-align:middle;-webkit-text-fill-color:#ffdf00">v3.12</small></h1>
+  <div><h1>DJ mixer <small style="font-size:.4em;vertical-align:middle;-webkit-text-fill-color:#ffdf00">v3.13</small></h1>
   <p>Drop an audio file on each deck (MP3, AAC, OGG, and lossless WAV, FLAC, AIFF, Apple Lossless), or stream from your own music server. Two demo loops made by the page are already loaded so you can try it. Play the <b>Keys</b> synth with its arpeggiator and sequencer, or let <b>Automix</b> (in More on a phone) play a whole playlist, beat-matched, or mix yourself with Sync A / Sync B, the beatbox, the sampler and the effects. Lost? Press the yellow <b>?</b> button, then click any control to see what it does. Microphone, headphones output, streaming and MIDI are at the bottom: they work in the HTML file version only.</p></div>
   <div style="display:flex;align-items:center;gap:16px"><svg class="flag" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true" style="flex:none;border-radius:8px;box-shadow:0 8px 20px -8px #000"><rect width="96" height="68" fill="#00a650"/><path d="M48 7 89 34 48 61 7 34Z" fill="#ffdf00"/><circle cx="48" cy="34" r="16" fill="#002776"/><path d="M33 30c10-4 21-3 31 4" stroke="#fff" stroke-width="3" fill="none"/><g fill="#fff"><circle cx="42" cy="39" r="1.2"/><circle cx="50" cy="42" r="1.2"/><circle cx="55" cy="38" r="1"/><circle cx="45" cy="44" r="1"/></g></svg><svg class="emb emb-wolf" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><defs><linearGradient id="wsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2a52"/><stop offset="1" stop-color="#3a5288"/></linearGradient></defs><rect width="96" height="68" fill="url(#wsky)"/><circle cx="64" cy="24" r="16" fill="#eef3fb"/><circle cx="58" cy="19" r="2.5" fill="#cfd9ea"/><circle cx="70" cy="30" r="1.8" fill="#cfd9ea"/><g fill="#eef3fb"><circle cx="12" cy="10" r="1"/><circle cx="28" cy="18" r="1"/><circle cx="88" cy="8" r="1"/><circle cx="20" cy="30" r=".8"/></g><path d="M0 68V58c8-3 18-4 26-3l6-6 2-9 3-5 1-6 3 3 3-1 5-6 9-6-3 6 3 1-6 5-1 6 2 8 3 7 7 3 1 3c10 2 18 6 26 11Z" fill="#05080f"/></svg><svg class="emb emb-hero" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#1a2350"/><path d="M48 6 76 14v18c0 15-12 25-28 30C32 57 20 47 20 32V14Z" fill="#ff4040" stroke="#ffc531" stroke-width="3"/><path d="m48 20 4.6 9.4 10.4 1.5-7.5 7.3 1.8 10.3L48 43.6l-9.3 4.9 1.8-10.3-7.5-7.3 10.4-1.5Z" fill="#ffc531"/></svg><svg class="emb emb-lightning" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#2a0d0d"/><g stroke="#ff7a2e" stroke-width="3" stroke-linecap="round" opacity=".8"><path d="M8 22h22M4 34h24M10 46h18"/></g><path d="M58 4 34 38h14l-8 26 28-38H54l10-22Z" fill="#ffd21f" stroke="#d81e1e" stroke-width="2" stroke-linejoin="round"/></svg><svg class="emb emb-neon" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#120630"/><defs><linearGradient id="nsun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe14d"/><stop offset="1" stop-color="#ff3fd2"/></linearGradient></defs><circle cx="48" cy="34" r="20" fill="url(#nsun)"/><g fill="#120630"><rect x="26" y="34" width="44" height="2"/><rect x="26" y="40" width="44" height="3"/><rect x="26" y="47" width="44" height="4"/></g><path d="M0 54h96M0 60h96M48 54 20 68M48 54 76 68M48 54v14" stroke="#22e3ff" stroke-width="1.5"/></svg><svg class="emb emb-ocean" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#063845"/><circle cx="70" cy="18" r="9" fill="#ffd38a"/><path d="M0 40c12-8 24-8 36 0s24 8 36 0 18-6 24-4v32H0Z" fill="#2ee6c5"/><path d="M0 50c12-7 24-7 36 0s24 7 36 0 18-5 24-3v21H0Z" fill="#0f8f9c"/></svg><svg class="emb emb-sunset" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><defs><linearGradient id="ssky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b1f6b"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs><rect width="96" height="68" fill="url(#ssky)"/><circle cx="48" cy="44" r="16" fill="#ffc857"/><rect y="44" width="96" height="24" fill="#33143e"/><path d="M14 52h20M58 56h24M30 62h36" stroke="#ff8a3d" stroke-width="2" stroke-linecap="round"/></svg><svg class="emb emb-forest" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#14301d"/><circle cx="76" cy="16" r="7" fill="#ffd27a"/><g fill="#8ee05a"><path d="M20 62 32 18l12 44Z"/><path d="M44 62 54 28l10 34Z" opacity=".8"/></g><g fill="#2f6a3d"><path d="M60 62 72 24l12 38Z"/><path d="M2 62 12 32l10 30Z"/></g><rect y="60" width="96" height="8" fill="#0b1a10"/></svg>
   <label class="thm"><span class="lbl">Theme</span><select id="skin" aria-label="Color theme"><option value="brazil">Brazil</option><option value="dark">Dark</option><option value="wolf">Wolf (moonlit night)</option><option value="hero">Hero (red &amp; gold)</option><option value="lightning">Lightning (speed)</option><option value="neon">Neon</option><option value="ocean">Ocean</option><option value="sunset">Sunset</option><option value="forest">Forest</option></select></label>
@@ -6250,6 +6262,97 @@ body.v-tabs:not(.v-cmp) .vfs .knob.kbal>svg{width:50px!important;height:50px!imp
  new MutationObserver(paint).observe(B,{attributes:true,attributeFilter:['data-tab','class']});addEventListener('resize',()=>setTimeout(paint,60));paint();
  window.djGroup=go;
  if(window.djHELP)djHELP.push(['#ng-decks','Decks','Deck A, the Mixer and deck B (in landscape: both decks, or All). The switch at the top picks one.'],['#ng-music','Music','Load & playlist (Automix, your files, server and free music) and your Library.'],['#ng-studio','Studio','Beats, Keys, Mic and Stems.'],['#ng-more','More','Full screen, Help, hide the tab bar, check for an update, the guided tour and Exit.'])})();
+</script>
+<script>
+/* ===== 3.13 Resource monitor, Panic (kill switch) and the log ===== */
+(function(){const G=id=>document.getElementById(id),decks=window.djDecks;if(!decks)return;const ctx=window.djCtx||decks[0].norm.context,say=(t,ms)=>window.djSay&&djSay(t,ms||1800),log=(k,m,x)=>window.djLogAdd&&djLogAdd(k,m,x);
+ const ver=(document.querySelector('meta[name=djv]')||{}).content||'';
+ /* ---- measurements: cheap, always on, so the log catches problems even with the monitor hidden ---- */
+ const M={long:[],freezes:0,longMax:0,lagMax:0,drop:0,dropT:[],fps:0,t0:performance.now()};
+ const winSum=(a,ms)=>{const now=performance.now();while(a.length&&a[0].t<now-ms)a.shift();return a.reduce((s,x)=>s+(x.d||1),0)};
+ try{new PerformanceObserver(l=>{for(const e of l.getEntries()){M.long.push({t:performance.now(),d:e.duration});if(e.duration>M.longMax)M.longMax=e.duration;
+}}).observe({type:'longtask',buffered:false})}catch(e){}
+ const hasLT=!!(window.PerformanceObserver&&(PerformanceObserver.supportedEntryTypes||[]).includes('longtask'));
+ let last=performance.now(),lagWin=[];
+ setInterval(()=>{const now=performance.now(),lag=Math.max(0,now-last-250);last=now;if(document.hidden)return;lagWin.push({t:now,d:lag});if(lag>M.lagMax)M.lagMax=lag;if(!hasLT&&lag>=50){M.long.push({t:now,d:lag});if(lag>M.longMax)M.longMax=lag}
+   if(lag>=200){M.freezes++;log('freeze','The app froze for about '+Math.round(lag)+' ms')}},250);
+ /* audio dropouts: with the main-thread engine a late audio callback means a gap in the sound */
+ let mon=null,lastPb=0;const startDrop=()=>{if(mon||window.djEngine!=='main thread')return;try{const n=window.djBuf||2048;mon=ctx.createScriptProcessor(n,1,1);const z=ctx.createGain();z.gain.value=0;mon.connect(z);z.connect(ctx.destination);
+   mon.onaudioprocess=e=>{const pb=e.playbackTime,dur=n/ctx.sampleRate;if(ctx.state!=='running'||document.hidden){lastPb=0;return}
+     if(lastPb&&(pb-lastPb>dur*1.5||ctx.currentTime>pb+dur*0.25)&&decks.some(d=>d.playing)){M.drop++;M.dropT.push({t:performance.now()});log('dropout','Audio dropout (sound gap)')}lastPb=pb}}catch(e){}};
+ const stopDrop=()=>{if(mon){try{mon.disconnect()}catch(e){}mon=null}};
+ setInterval(()=>{window.djEngine==='main thread'?startDrop():stopDrop()},1000);
+ /* sound stopping by itself, memory */
+ try{ctx.addEventListener('statechange',()=>{if(ctx.state!=='running'&&decks.some(d=>d.playing))log('audio','Sound was '+ctx.state+' by the browser while a deck was playing')})}catch(e){}
+ let memWarn=0;const mem=()=>{const m=performance.memory;return m?{u:m.usedJSHeapSize/1048576,l:m.jsHeapSizeLimit/1048576}:null};
+ setInterval(()=>{const m=mem();if(m&&m.u>m.l*0.8&&Date.now()-memWarn>600000){memWarn=Date.now();log('memory','Memory almost full: '+Math.round(m.u)+' of '+Math.round(m.l)+' MB')}},5000);
+ {let prevEng=window.djEngine;setInterval(()=>{if(window.djEngine!==prevEng){log('audio','Sound engine changed to '+window.djEngine+(window.djEngineWhy?' ('+window.djEngineWhy+')':''));prevEng=window.djEngine}},1000)}
+ /* frames per second, only counted while the monitor is shown or a test asks for it */
+ let fpsOn=0,fr=0,frT=performance.now();const tick=()=>{if(!fpsOn)return;fr++;const now=performance.now();if(now-frT>=1000){M.fps=fr*1000/(now-frT);fr=0;frT=now}requestAnimationFrame(tick)};
+ const fpsStart=()=>{if(!fpsOn++){fr=0;frT=performance.now();requestAnimationFrame(tick)}},fpsStop=()=>{fpsOn=Math.max(0,fpsOn-1)};
+ const stats=()=>{const m=mem();return{busy:Math.min(100,Math.max(winSum(M.long,5000),winSum(lagWin.slice(),5000))/50),lag:lagWin.length?Math.max(...lagWin.filter(x=>x.t>performance.now()-5000).map(x=>x.d),0):0,
+   drops5:winSum(M.dropT,60000),drops:M.drop,freezes:M.freezes,longMax:M.longMax,lagMax:M.lagMax,fps:M.fps,heapMB:m?m.u:null,heapLimitMB:m?m.l:null,engine:window.djEngine,
+   errors:(window.djLogQ||[]).filter(e=>e.k==='error').reduce((s,e)=>s+(e.n||1),0)}};
+ /* for the automatic performance test */
+ window.djMon={stats,reset(){M.long=[];M.freezes=0;M.longMax=0;M.lagMax=0;M.drop=0;M.dropT=[];lagWin=[]},fps:on=>on?fpsStart():fpsStop()};
+
+ /* ---- the monitor strip ---- */
+ const bar=document.createElement('button');bar.type='button';bar.id='djmon';bar.hidden=true;bar.title='Resource monitor: main-thread load, worst delay, audio dropouts in the last minute, memory, frames per second. Tap: open the log';document.body.append(bar);
+ let monOn=false;try{monOn=localStorage.getItem('djmix.mon')==='1'}catch(e){}
+ const lvl=s=>s.busy>50||s.lag>150||s.drops5>0?2:s.busy>25||s.lag>60?1:0;
+ const draw=()=>{if(!monOn)return;const s=stats(),l=lvl(s);bar.dataset.l=l;
+   bar.textContent=`● CPU ${Math.round(s.busy)}% · delay ${Math.round(s.lag)} ms · ${s.engine==='audio thread'?'audio ✓':'gaps '+s.drops5}${s.heapMB?' · '+Math.round(s.heapMB)+' MB':''} · ${Math.round(s.fps)} fps`};
+ setInterval(draw,1000);
+ const setMon=on=>{monOn=on;bar.hidden=!on;try{localStorage.setItem('djmix.mon',on?'1':'0')}catch(e){}on?fpsStart():fpsStop();draw();const c=G('monchk');if(c)c.checked=on};
+ bar.onclick=()=>{if(window.djSetupShow)djSetupShow('advanced');setTimeout(()=>{const b=G('monbox');if(b)b.scrollIntoView({block:'center'})},100)};
+
+ /* ---- Panic: clean sound, music keeps playing; a second press within 2 s stops everything ---- */
+ let lastPanic=0;
+ function clean(){const n=[];
+   decks.forEach((d,i)=>{try{const f=window.djFxs&&djFxs[i];if(f&&f.on){f.on=false;f.apply();if(typeof fxUI==='function')fxUI(i);n.push('effect '+'AB'[i])}}catch(e){}
+     try{['hi','mid','lo','flt','voc'].forEach(k=>{if((window.djKv[i][k]||0)!==0)applyKnob(i,k,0)});['hi','mid','lo'].forEach(k=>{if(window.djKills[i][k])act(i,'kill',{k})})}catch(e){}
+     try{if(d.loop)d.toggleLoop(0)}catch(e){}
+     try{if(d.rev)act(i,'rev')}catch(e){}
+     try{if(d.brk||d.brkOn||d.spin){d.brk=null;d.brkOn=false;d.spin=null;if(d.playing&&d.buf)d.vel=d.rate*(d.buf.sampleRate/ctx.sampleRate);ui(i)}}catch(e){}
+     try{if(window.stemDeck&&d.stems&&d.sm)Object.keys(d.sm).forEach(k=>{if(d.sm[k])stemDeck(i,k,true)})}catch(e){}});
+   try{if(window.djTrans)djTrans.end()}catch(e){}
+   {const b=G('bbplay');if(b&&b.getAttribute('aria-pressed')==='true'){b.click();n.push('beatbox')}}
+   ['kyarp','kylat','kysq','kyrec'].forEach(id=>{const b=G(id);if(b&&b.getAttribute('aria-pressed')==='true'){b.click();n.push({kyarp:'arp',kylat:'latch',kysq:'sequencer',kyrec:'record'}[id])}});
+   return n}
+ function stopAll(){decks.forEach((d,i)=>{try{d.armAt=0;d.brk=null;d.brkOn=false;d.spin=null;if(d.playing)d.stop();ui(i)}catch(e){}});
+   const am=G('amgo');if(am&&am.classList.contains('on'))am.click();['afade','afa','afbb'].forEach(id=>{const b=G(id);if(b&&b.classList.contains('on'))b.click()})}
+ window.djPanic=()=>{const now=Date.now();if(now-lastPanic<2000){stopAll();lastPanic=0;log('panic','Panic ×2: everything stopped');say('■ Everything stopped',2000);pb.classList.remove('armed');return}
+   lastPanic=now;const n=clean();log('panic','Panic: sound cleaned'+(n.length?' ('+n.join(', ')+')':''));say('Panic: effects, filters, loops, Keys and beatbox off. Press again within 2 s to stop everything.',2600);
+   pb.classList.add('armed');setTimeout(()=>pb.classList.remove('armed'),2000)};
+ const pb=document.createElement('button');pb.type='button';pb.id='panicb';pb.textContent='⚠ Panic';pb.title='Panic: turns off every effect, filter, EQ, kill, loop, reverse, brake, arp, sequencer and the beatbox; the music keeps playing. Press again within 2 s: stops everything.';pb.onclick=()=>djPanic();
+ {const l2=document.querySelector('.xrst')||document.querySelector('.xl2');if(l2)l2.after(pb);else{const m=document.querySelector('.mixer');if(m)m.append(pb)}}
+ if(typeof T!=='undefined'&&T.push)T.push({id:'panic',g:'Mixer',l:'Panic (clean sound, twice: stop all)',kind:'btn',fn:()=>djPanic()});
+
+ /* ---- Setup › Advanced: Monitor & log ---- */
+ const host=G('sgApp2');
+ if(host){const box=document.createElement('div');box.className='bkbox';box.id='monbox';
+   box.innerHTML=`<b>Monitor &amp; log</b><label class="amchk"><input type="checkbox" id="monchk"> Show the resource monitor</label><p class="lbl" id="monnow"></p>
+    <div class="monbtns"><button type="button" id="logex">⬇ Export log</button><button type="button" id="logclr">Clear</button><button type="button" id="logpanic">⚠ Panic</button></div><ol class="monlog" id="monlog" reversed></ol>`;host.append(box);
+   G('monchk').checked=monOn;G('monchk').onchange=e=>setMon(e.target.checked);G('logpanic').onclick=()=>djPanic();
+   G('logclr').onclick=()=>{(window.djLogQ||[]).length=0;djLogUI()};
+   G('logex').onclick=()=>{const s=stats(),L=window.djLogQ||[],f=t=>new Date(t).toLocaleString();
+     const txt=['DJ mixer log','Version: '+(document.title.replace('DJ mixer ',''))+' ('+ver+')','Exported: '+f(Date.now()),'Browser: '+navigator.userAgent,'Sound engine: '+s.engine+', '+ctx.sampleRate+' Hz, buffer '+(window.djBuf||2048),
+       'Now: CPU '+Math.round(s.busy)+'%, worst delay '+Math.round(s.lagMax)+' ms, freezes '+s.freezes+', audio dropouts '+s.drops+(s.heapMB?', memory '+Math.round(s.heapMB)+' / '+Math.round(s.heapLimitMB)+' MB':''),'',
+       ...L.map(e=>f(e.t)+'  ['+e.k+']  '+e.m+(e.n>1?'  (×'+e.n+')':'')+(e.x?'\n    '+e.x.replace(/\n/g,'\n    '):''))].join('\n');
+     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='DJ mixer log '+new Date().toISOString().slice(0,16).replace(/[T:]/g,'-')+'.txt';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)};
+   const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+   window.djLogUI=()=>{const ol=G('monlog');if(!ol)return;const L=(window.djLogQ||[]).slice(-60).reverse();ol.innerHTML=L.length?L.map(e=>`<li data-k="${e.k}"><span class="mono">${new Date(e.t).toLocaleTimeString()}</span> <b>${e.k}</b> ${esc(e.m)}${e.n>1?' ×'+e.n:''}</li>`).join(''):'<li class="lbl">Nothing unusual so far.</li>'};
+   djLogUI();setInterval(()=>{const s=stats(),e=G('monnow');if(e&&box.offsetParent)e.textContent='CPU '+Math.round(s.busy)+'% · worst delay '+Math.round(s.lagMax)+' ms · freezes '+s.freezes+' · dropouts '+s.drops+(s.heapMB?' · '+Math.round(s.heapMB)+' MB':'')+' · '+s.engine},1000)}
+ setMon(monOn);
+ log('info','App started: '+document.title+' · '+(window.djEngine||'')+' · '+ctx.sampleRate+' Hz');
+ const st=document.createElement('style');st.textContent=`#djmon{position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);right:6px;z-index:9990;min-height:0!important;padding:3px 8px!important;border-radius:12px;font:600 11px/1.3 ui-monospace,monospace;background:rgba(0,0,0,.72)!important;color:#cfe;border:1px solid rgba(255,255,255,.18);pointer-events:auto;max-width:calc(100vw - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #djmon[data-l="1"]{color:#ffcc33}#djmon[data-l="2"]{color:#ff5a5a;border-color:#ff5a5a}
+ #panicb{display:block;width:100%;margin:6px 0 0;min-height:34px!important;background:#7a0010;color:#fff;border-color:#ff4a4a;font-weight:700}#panicb.armed{background:#ff1744;box-shadow:0 0 12px #ff1744}#logpanic{background:#7a0010;color:#fff}
+ .monbtns{display:flex;gap:6px;flex-wrap:wrap}.monlog{max-height:240px;overflow:auto;margin:6px 0 0;padding-left:0;list-style:none;font-size:12px}.monlog li{padding:3px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+ .monlog li[data-k=error] b,.monlog li[data-k=dropout] b,.monlog li[data-k=freeze] b{color:#ff5a5a}.monlog li[data-k=warning] b,.monlog li[data-k=memory] b,.monlog li[data-k=audio] b{color:#ffcc33}.monlog li[data-k=panic] b{color:#ff80ab}`;document.head.append(st);
+ if(window.djHELP)djHELP.push(['#panicb,#logpanic','Panic','Kill switch. One press: every effect, filter, EQ and kill, loop, reverse, brake, the Keys arpeggiator and sequencer and the beatbox are turned off, the music keeps playing (Gain stays). Press again within 2 s: both decks and Automix stop.'],
+   ['#djmon,#monbox','Monitor & log','Show the resource monitor (Setup › Advanced) puts a small strip at the top: CPU = how busy the app is (5 s), delay = worst wait for the app to react, gaps = audio dropouts in the last minute with the compatibility sound engine (audio ✓ means the decks play on their own audio thread), memory, and frames per second. Green is fine, yellow is getting busy, red means sound or controls may stutter. The log lists errors, freezes, dropouts, sound and memory problems and every Panic since the app started; ⬇ Export log saves it as a text file you can send.']);
+})();
 </script>
 </body>
 

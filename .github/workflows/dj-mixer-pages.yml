@@ -57,6 +57,9 @@ jobs:
           (cd _site && python -m http.server 8765 >/dev/null 2>&1 &)
           sleep 2
           python dj-mixer/tests/smoke.py http://localhost:8765/dj-mixer/
+      - name: Test de performance (changements de morceau, effets, 3 effets, filtres, arp, séquenceur, beatbox, transitions, Panic)
+        timeout-minutes: 15
+        run: python dj-mixer/tests/perf.py http://localhost:8765/dj-mixer/
 
       - id: pages
         uses: actions/configure-pages@v5
