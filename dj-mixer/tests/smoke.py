@@ -79,6 +79,9 @@ async def main():
         bpm = await E("[djDecks[0].bpm,djDecks[1].bpm]")
         check('BPM detected on both decks (124)', all(x and abs(x - 124) < 1.5 for x in bpm), bpm)
 
+        fb = await E("djFirstBeatAsync(djDecks[0]).then(f=>f&&+f.t.toFixed(3))")
+        check('first beat found on the first kick', fb is not None and abs(fb - 0.125) < 0.03, fb)
+
         await E("djTab('a');djDecks[0].start()")
         p0 = await E("djDecks[0].pos()")
         await p.wait_for_timeout(1500)
