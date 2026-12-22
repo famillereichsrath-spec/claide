@@ -123,9 +123,14 @@ class Prefs(ctx: Context) {
         e.putBoolean("migrated_03", true).apply()
     }
 
+    /** Heure de la dernière notification Slack reçue (0 = jamais). */
+    var lastSlackSeen: Long
+        get() = sp.getLong("last_slack_seen", 0L)
+        set(v) = sp.edit().putLong("last_slack_seen", v).apply()
+
     /** Petit journal visible dans l'appli, pour régler les filtres sans logcat. */
     fun log(line: String) {
-        val stamp = SimpleDateFormat("HH:mm", Locale.FRANCE).format(Date())
+        val stamp = SimpleDateFormat("dd/MM HH:mm", Locale.FRANCE).format(Date())
         val lines = (listOf("$stamp  $line") + journal()).take(15)
         sp.edit().putString("journal", lines.joinToString("\n")).apply()
     }

@@ -28,6 +28,10 @@ Lit tes notifications Slack dans tes lunettes, en synthèse vocale française.
 6. Envoie-toi un DM Slack de test depuis un autre compte.
 
 ## Si rien ne se passe
+- Le statut affiche « ⚠️ Écoute coupée » ou une « Dernière notif Slack reçue » trop ancienne :
+  Android (souvent HyperOS / Xiaomi) a coupé l'écoute. L'appli la relance à chaque ouverture.
+  Si ça persiste : bouton 1, désactive puis réactive Slack Ray-Ban, active le démarrage automatique
+  et verrouille l'appli dans les applis récentes.
 - Statut « Slack introuvable dans ce profil » : Slack est sans doute dans ton profil pro.
   Dans ce cas, l'appli doit être installée dans ce même profil, si ta boîte le permet.
 - Rien dans le journal : vérifie l'accès aux notifications et l'optimisation batterie.

@@ -128,7 +128,14 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        // HyperOS & co. coupent parfois l'écoute (après une mise à jour, un nettoyage…) : on la relance
+        if (NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)) {
+            android.service.notification.NotificationListenerService.requestRebind(
+                android.content.ComponentName(this, SlackNotificationListener::class.java))
+        }
+        // l'écoute met un instant à se reconnecter : on rafraîchit tout de suite, puis une seconde après
         refresh()
+        android.os.Handler(mainLooper).postDelayed({ refresh() }, 1200)
     }
 
     private fun refresh() {
@@ -138,7 +145,15 @@ class MainActivity : Activity() {
         status.text = buildString {
             append(if (access) "✓ Accès aux notifications accordé\n" else "✗ Accès aux notifications à accorder\n")
             append(if (slack) "✓ Slack installé\n" else "✗ Slack introuvable dans ce profil (profil pro ?)\n")
-            append(if (Speaker.glassesConnected(this@MainActivity)) "✓ Lunettes connectées" else "✗ Lunettes non détectées")
+            append(if (Speaker.glassesConnected(this@MainActivity)) "✓ Lunettes connectées\n" else "✗ Lunettes non détectées\n")
+            append(when {
+                !access -> "✗ Écoute impossible sans l'accès aux notifications"
+                SlackNotificationListener.connected -> "✓ Écoute des notifications active"
+                else -> "⚠️ Écoute coupée : désactive puis réactive l'accès (bouton 1)"
+            })
+            val last = prefs.lastSlackSeen
+            append("\nDernière notif Slack reçue : " + if (last == 0L) "aucune"
+                   else java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.FRANCE).format(java.util.Date(last)))
         }
         renderChannels()
         if (::replyState.isInitialized) refreshReply()

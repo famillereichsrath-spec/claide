@@ -10,6 +10,8 @@ class SlackNotificationListener : NotificationListenerService() {
 
     companion object {
         const val SLACK_PACKAGE = "com.Slack"
+        /** true tant qu'Android maintient l'écoute des notifications (même processus que l'écran). */
+        @Volatile var connected = false
         private const val DEDUP_MS = 60_000L
     }
 
@@ -17,6 +19,7 @@ class SlackNotificationListener : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         if (sbn.packageName != SLACK_PACKAGE) return
+        Prefs(this).lastSlackSeen = System.currentTimeMillis()
         val n = sbn.notification
         // Les notifications « résumé » de groupe répètent le contenu des autres
         if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
@@ -50,6 +53,8 @@ class SlackNotificationListener : NotificationListenerService() {
     }
 
     override fun onListenerConnected() {
+        connected = true
+        Prefs(this).log("Écoute des notifications active")
         Speaker.warmUp(this)  // synthèse vocale prête avant le premier message
     }
 
@@ -58,6 +63,8 @@ class SlackNotificationListener : NotificationListenerService() {
     }
 
     override fun onListenerDisconnected() {
+        connected = false
+        Prefs(this).log("Écoute coupée par Android : relance demandée")
         // Le système (ou l'optimisation batterie) a coupé le service : on redemande la connexion
         requestRebind(ComponentName(this, SlackNotificationListener::class.java))
     }
