@@ -140,6 +140,41 @@ with sync_playwright() as pw:
     vals = pg.evaluate("[...document.querySelectorAll('.knob')].map(k=>k.querySelector('.nm').value+'='+k.querySelector('.val').textContent)")
     check('Bluetooth : le volume du FM-1 bouge le potentiomètre', 'Volume=33' in vals, vals)
 
+    # algorithm diagram, sound generator
+    pg.evaluate("document.getElementById('edalg').value=16;document.getElementById('edalg').dispatchEvent(new Event('input'))"); pg.wait_for_timeout(50)
+    lab = pg.get_attribute('#algsvg', 'aria-label') or ''
+    check('Éditeur : schéma de l\'algorithme 16 (on entend l\'opérateur 1)', "l'opérateur 1" in lab and pg.evaluate("document.querySelectorAll('#algsvg rect').length") == 6, lab)
+    pg.evaluate("__ble.length=0")
+    pg.click('#edrnd'); pg.wait_for_timeout(400)
+    v1 = pg.evaluate("JSON.parse(localStorage.getItem('fm1c.voice'))")
+    check('Générateur : nouveau son créé et envoyé', v1[145:148] == [83, 79, 78] and len(pg.evaluate('__ble')) > 20, v1[145:155])
+    pg.click('#edmut'); pg.wait_for_timeout(300)
+    v2 = pg.evaluate("JSON.parse(localStorage.getItem('fm1c.voice'))")
+    check('Générateur : « Muter » change le son', v2 != v1 and all(0 <= x <= 127 for x in v2))
+    pg.click('#edundo'); pg.wait_for_timeout(300)
+    check('Générateur : « Annuler » revient au son d\'avant', pg.evaluate("JSON.parse(localStorage.getItem('fm1c.voice'))") == v1)
+
+    # scale-locked keyboard and chords
+    pg.select_option('#scale', 'maj'); pg.select_option('#root', '0')
+    pg.select_option('#kblock', 'scale'); pg.select_option('#kbchord', 'tri')
+    pg.evaluate("__ble.length=0")
+    pg.locator('#kb').scroll_into_view_if_needed(); pg.wait_for_timeout(100)
+    kb = pg.locator('#kb [data-i="1"]').bounding_box()
+    pg.mouse.move(kb['x'] + kb['width'] / 2, kb['y'] + kb['height'] / 2); pg.mouse.down(); pg.wait_for_timeout(150)
+    rw = [x for p_ in pg.evaluate('__ble') for x in p_]
+    on = sorted(rw[i + 1] for i in range(len(rw) - 2) if rw[i] == 0x90 and rw[i + 2] > 0)
+    check('Clavier : Do# hors gamme joue l\'accord Do-Mi-Sol de la gamme', on == [60, 64, 67], (on, rw[:40]))
+    pg.mouse.up(); pg.wait_for_timeout(80)
+    pg.select_option('#kbchord', 'none'); pg.select_option('#kblock', 'all')
+
+    # sequencer knob lane
+    pg.click('#pats button[data-p="0"]')
+    for _ in range(5): pg.click('#grid [data-x="c"][data-s="0"]')
+    pg.evaluate("__ble.length=0"); pg.click('#play'); pg.wait_for_timeout(500); pg.click('#play'); pg.wait_for_timeout(80)
+    raw = [x for p_ in pg.evaluate('__ble') for x in p_]
+    hit = any(raw[i] == 0xB0 and raw[i + 1] == 74 and raw[i + 2] == 127 for i in range(len(raw) - 2))
+    check('Séquenceur : la ligne « Potar » envoie CC 74 = 127 au pas 1', hit)
+
     # installable app
     check('Appli : manifeste présent', pg.evaluate("!!document.querySelector('link[rel=manifest]')"))
     check('Aucune erreur JavaScript', not errors, errors[:3])

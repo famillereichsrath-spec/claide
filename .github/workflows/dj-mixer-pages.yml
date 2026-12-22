@@ -63,7 +63,10 @@ jobs:
           (cd _site && python -m http.server 8765 >/dev/null 2>&1 &)
           sleep 2
           python dj-mixer/tests/smoke.py http://localhost:8765/dj-mixer/
-      - name: Tests du contrôleur FM-1 (USB, Bluetooth, synchro, horloge MIDI, séquenceur, enregistreur, éditeur de son)
+      - name: Test de l'horloge MIDI envoyée par le DJ mixer
+        timeout-minutes: 3
+        run: python dj-mixer/tests/clock.py http://localhost:8765/dj-mixer/
+      - name: Tests du contrôleur FM-1 (USB, Bluetooth, synchro, horloge MIDI, séquenceur, enregistreur, éditeur de son, générateur, clavier en gamme)
         timeout-minutes: 5
         run: python fm1-controller/tests/smoke.py http://localhost:8765/fm1-controller/
       - name: Test de performance (changements de morceau, effets, 3 effets, filtres, arp, séquenceur, beatbox, transitions, Panic)

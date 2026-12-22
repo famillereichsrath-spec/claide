@@ -1482,6 +1482,11 @@ body.v-land[data-tab=x]{padding-bottom:12px!important}
   <div class="mbar"><button id="mconn" style="background:#f4f8ff;color:#111;font-weight:600;border:0">Connect</button><button id="mble" title="Connect a Bluetooth MIDI controller, such as the M-VAVE FM-1 (Chrome or Edge on Android or a computer)">Bluetooth</button><span class="led" id="mled"><i></i><span id="mstat">Not connected</span></span>
     <select id="min" aria-label="MIDI input"><option value="">—</option></select>
     <span id="mlast" class="mono lbl"></span><button id="mclr" style="margin-left:auto">Clear all</button></div>
+  <div class="mbar" id="clkbar"><span class="lbl" style="font-size:14px">MIDI clock out</span>
+    <select id="mclk" aria-label="Send the MIDI clock to"><option value="">Off</option></select>
+    <label style="display:flex;gap:6px;align-items:center">Tempo from <select id="mclksrc" aria-label="Which deck gives the tempo"><option value="auto">the deck you hear</option><option value="0">deck A</option><option value="1">deck B</option></select></label>
+    <label style="display:flex;gap:6px;align-items:center" title="Moves the clock earlier (−) or later (+) if the synth sounds late or early against the music">Offset <input id="mclkoff" type="number" min="-150" max="150" step="5" value="0" style="width:76px"> ms</label>
+    <span id="mclkst" class="mono lbl"></span></div>
   <p id="mmsg"></p>
   <div class="maps" id="maps"></div>
 </div></section>
@@ -3354,6 +3359,41 @@ $('#mconn').onclick=async()=>{$('#mmsg').classList.remove('show');
   try{macc=await navigator.requestMIDIAccess();macc.onstatechange=fillIns;fillIns()}
   catch(e){$('#mled').className='led err';$('#mstat').textContent='Access denied';mErr('MIDI access was denied or blocked ('+e.name+'). If the page is shown inside Claude, open it in its own tab, or use the HTML file version in Chrome.')}};
 $('#min').onchange=pickIn;renderMaps();
+/* MIDI clock out: an external synth (for example the M-VAVE FM-1) follows the tempo and the beats of the deck you hear.
+   24 clock ticks per beat, Start on the next bar when the deck starts, Stop when it stops. USB (needs “Connect”) or Bluetooth. */
+{let port=null,run=false,lastTick=-1e9,src=-1,timer=0,nextT=null,aoff=null;
+ const st=t=>{$('#mclkst').textContent=t};
+ window.djClockPorts=()=>{const sel=$('#mclk'),was=sel.value||(()=>{try{return localStorage.getItem('djmix.clk')||''}catch(e){return''}})(),outs=macc?[...macc.outputs.values()]:[];
+   sel.innerHTML='<option value="">Off</option>'+outs.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')+(window.djBleOut?`<option value="ble">${esc(djBleOut.name)}</option>`:'');
+   sel.value=[...sel.options].some(o=>o.value===was)?was:'';pick()};
+ const pick=()=>{const v=$('#mclk').value;try{localStorage.setItem('djmix.clk',v)}catch(e){}
+   const np=v==='ble'?window.djBleOut:(v&&macc?macc.outputs.get(v):null);if(port&&run&&np!==port){try{port.send([0xFC])}catch(e){}}run=false;port=np||null;
+   clearInterval(timer);if(port){timer=setInterval(tick,20);st('waiting for a deck to play')}else st(v?'not available: press Connect or Bluetooth':'')};
+ $('#mclk').onchange=pick;$('#mclksrc').onchange=()=>{src=-1};
+ // the deck that gives the tempo: the one chosen, or the one you hear (the only one playing, or the crossfader side)
+ const lead=()=>{const m=$('#mclksrc').value;if(m!=='auto'){const d=decks[+m];return d.playing&&d.buf&&d.bpm?+m:-1}
+   const pl=[0,1].filter(i=>decks[i].playing&&decks[i].buf&&decks[i].bpm);if(pl.length<2)return pl.length?pl[0]:-1;return +$('#xf').value>500?1:0};
+ function tick(){if(!port)return;const i=lead(),now=ctx.currentTime,pnow=performance.now(),off=+$('#mclkoff').value||0;
+   // audio time → MIDI time: the pair the browser gives for the sound leaving the speakers, smoothed so it does not wobble
+   let o;const ts=ctx.getOutputTimestamp&&ctx.getOutputTimestamp();if(ts&&ts.performanceTime>0)o=ts.performanceTime-ts.contextTime*1000;else o=pnow-now*1000+((ctx.outputLatency||ctx.baseLatency||0)*1000);
+   aoff=aoff===null||Math.abs(o-aoff)>40?o:aoff+(o-aoff)*0.05;const toP=t=>t*1000+aoff+off;
+   if(i<0){if(run){try{port.send([0xFC])}catch(e){}run=false;nextT=null;st('stopped (no deck playing)')}return}
+   const d=decks[i],bl=60/d.bpm,sr=d.buf.sampleRate;if(!(d.pVel>0.05)||d.pt===undefined)return;
+   const bNow=((d.pIdx/sr+(now-d.pt)*d.pVel)-(d.grid||0))/bl,bps=d.pVel/bl,horizon=0.12;
+   if(i!==src){src=i;lastTick=Math.floor(bNow*24);nextT=null}
+   if(!run){// start on the next bar (4 beats from the deck's first beat)
+     const bar=Math.ceil(bNow/4+0.02)*4;const tStart=now+(bar-bNow)/bps;if(tStart-now>horizon+0.02)return;
+     try{port.send([0xFA],toP(tStart)-1)}catch(e){}run=true;lastTick=bar*24-1;nextT=null;st('playing: deck '+'AB'[i]+' · '+(d.eff?d.eff():d.bpm).toFixed(1)+' BPM')}
+   // the deck's position comes back from the audio thread in small jumps: the ticks follow it through a smoothed clock,
+   // so they stay evenly spaced (a big jump, like a seek or another deck, re-locks at once)
+   const per=1/(bps*24),want=now+((lastTick+1)/24-bNow)/bps;
+   if(nextT===null||Math.abs(want-nextT)>0.05){if(Math.abs(want-nextT)>0.05&&nextT!==null)lastTick=Math.floor(bNow*24),nextT=now+((lastTick+1)/24-bNow)/bps;else nextT=want}
+   else nextT+=Math.max(-0.002,Math.min(0.002,(want-nextT)*0.1));
+   while(nextT<now+horizon){if(nextT>=now-0.01){try{port.send([0xF8],toP(nextT))}catch(e){}}lastTick++;nextT+=per}
+   if(Math.random()<0.05)st('playing: deck '+'AB'[i]+' · '+(d.eff?d.eff():d.bpm).toFixed(1)+' BPM')}
+ // refresh the list when USB access is granted
+ const oldFill=fillIns;fillIns=function(){oldFill();djClockPorts()};
+ djClockPorts()}
 /* Bluetooth MIDI controllers (BLE MIDI through Web Bluetooth): their notes and knobs go through the same mappings as USB; unmapped keys play the Keys synth */
 {const SVC='03b80e5a-ede8-4b33-a751-6ce34ec4c700',CHR='7772e5db-3868-4112-a1a9-f2669d106bf3';
  const len=s=>{const t=s&0xF0;if(s>=0xF8||s===0xF6)return 0;if(t===0xC0||t===0xD0||s===0xF1||s===0xF3)return 1;if(s===0xF2)return 2;return s>=0xF0?0:2};
@@ -3363,10 +3403,16 @@ $('#min').onchange=pickIn;renderMaps();
  async function open(d){const g=await d.gatt.connect(),sv=await g.getPrimaryService(SVC),c=await sv.getCharacteristic(CHR);await c.startNotifications();
    c.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value;parse(new Uint8Array(v.buffer,v.byteOffset,v.byteLength),m=>onMidi({data:Uint8Array.from(m)}))});
    dev=d;$('#mled').className='led on';$('#mstat').textContent='Connected over Bluetooth: '+(d.name||'controller');$('#mble').textContent='Bluetooth ✓';
+   // the radio takes one write at a time: messages queue up and leave grouped in small BLE MIDI packets
+   const q=[];let busy=false;const fl=async()=>{if(busy||!q.length)return;busy=true;const ms=q.splice(0),t=Math.floor(performance.now())%8192,hd=0x80|((t>>7)&0x3F),ts=0x80|(t&0x7F);let pk=[hd];const pkts=[];
+     for(const m of ms){if(pk.length+1+m.length>20){pkts.push(pk);pk=[hd]}pk.push(ts,...m)}if(pk.length>1)pkts.push(pk);
+     try{for(const x of pkts){const b=Uint8Array.from(x);if(c.writeValueWithoutResponse)await c.writeValueWithoutResponse(b);else await c.writeValue(b)}}catch(e){}busy=false;if(q.length)fl()};
+   window.djBleOut={name:(d.name||'Bluetooth controller')+' (Bluetooth)',send(m,at){const w=(at||0)-performance.now();if(w>2)setTimeout(()=>{q.push([...m]);fl()},w);else{q.push([...m]);fl()}}};
+   if(window.djClockPorts)djClockPorts();
    d.addEventListener('gattserverdisconnected',lost,{once:true})}
  async function lost(){$('#mled').className='led err';$('#mstat').textContent='Bluetooth lost: reconnecting…';$('#mble').textContent='Bluetooth';
    for(let k=0;k<3&&dev;k++){await new Promise(r=>setTimeout(r,1500*(k+1)));try{await open(dev);return}catch(e){}}
-   $('#mstat').textContent='Bluetooth disconnected';mErr('The Bluetooth controller disconnected. Bring it closer and press “Bluetooth” again.')}
+   window.djBleOut=null;if(window.djClockPorts)djClockPorts();$('#mstat').textContent='Bluetooth disconnected';mErr('The Bluetooth controller disconnected. Bring it closer and press “Bluetooth” again.')}
  $('#mble').onclick=async()=>{$('#mmsg').classList.remove('show');
    if(!navigator.bluetooth){mErr('This browser cannot use Bluetooth from a web page. Use Chrome or Edge on Android, Windows, Mac or Linux (not iPhone, not Firefox). Inside Claude the frame blocks Bluetooth: open the app from its web address.');return}
    try{const d=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]}],optionalServices:[SVC]});$('#mstat').textContent='Connecting to '+(d.name||'the controller')+'…';await open(d)}
@@ -3534,6 +3580,7 @@ const HELP=[
  ['.trk button','→ A / → B','Downloads the track from your server and loads it on deck A or B.'],
  ['.tbpm','BPM','The track’s tempo: from its tag when your server has one, or as measured by the mixer the last time you loaded it (remembered in this browser). — means not known yet. In the load window, press the BPM title to sort.'],
  ['#sout','Disconnect','Signs out and forgets the saved login.'],
+ ['#mclk','MIDI clock out','Sends the MIDI clock to a synth (for example the M-VAVE FM-1), over USB (after Connect) or Bluetooth: its arpeggiator and sequencer follow the tempo and the beats of the deck you hear, through crossfades too. The synth gets Start on the next bar when a deck plays, and Stop when the music stops. If the synth sounds a little late or early, change Offset.'],
  ['#mble','Bluetooth (MIDI)','Connects a Bluetooth MIDI controller, such as the M-VAVE FM-1 (long-press HOME on the FM-1 to turn its Bluetooth on). Keys you have not mapped play the Keys synth; mapped buttons and knobs work as over USB. Chrome or Edge on Android or a computer.'],
  ['#mconn','Connect (MIDI)','Asks the browser for access to your MIDI controller and lists the devices found.'],
  ['#min','MIDI input','Picks which plugged-in controller this page listens to.'],
