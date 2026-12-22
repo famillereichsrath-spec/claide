@@ -1,5 +1,5 @@
-# Publie dj-mixer/ sur GitHub Pages à chaque modification sur main (ou via Actions › Run workflow).
-# Adresse : https://famillereichsrath-spec.github.io/claide/dj-mixer/
+# Publie dj-mixer/ et fm1-controller/ sur GitHub Pages à chaque modification sur main (ou via Actions › Run workflow).
+# Adresses : https://famillereichsrath-spec.github.io/claide/dj-mixer/ et .../claide/fm1-controller/
 # La version (date et heure de Paris) est écrite dans index.html et sw.js au moment de la publication :
 # le bouton ⟳ Update de l'appli installée, et le fichier téléchargé, s'en servent pour proposer la mise à jour.
 name: dj-mixer pages
@@ -7,7 +7,7 @@ name: dj-mixer pages
 on:
   push:
     branches: [main]
-    paths: ["dj-mixer/**", ".github/workflows/dj-mixer-pages.yml"]
+    paths: ["dj-mixer/**", "fm1-controller/**", ".github/workflows/dj-mixer-pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -38,6 +38,12 @@ jobs:
           sed -i "s/__DJV__/$V/g" _site/dj-mixer/index.html _site/dj-mixer/sw.js
           grep -q "content=\"$V\"" _site/dj-mixer/index.html
           grep -q "'$V'" _site/dj-mixer/sw.js
+          # le contrôleur FM-1, avec la même version
+          mkdir -p _site/fm1-controller
+          cp fm1-controller/index.html fm1-controller/sw.js fm1-controller/manifest.webmanifest fm1-controller/*.png _site/fm1-controller/
+          sed -i "s/__FMV__/$V/g" _site/fm1-controller/index.html _site/fm1-controller/sw.js
+          grep -q "content=\"$V\"" _site/fm1-controller/index.html
+          grep -q "'$V'" _site/fm1-controller/sw.js
           # la racine du site renvoie vers l'appli
           printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=dj-mixer/"><title>claide</title><a href="dj-mixer/">DJ mixer</a>\n' > _site/index.html
           touch _site/.nojekyll
@@ -57,6 +63,9 @@ jobs:
           (cd _site && python -m http.server 8765 >/dev/null 2>&1 &)
           sleep 2
           python dj-mixer/tests/smoke.py http://localhost:8765/dj-mixer/
+      - name: Tests du contrôleur FM-1 (USB, Bluetooth, synchro, horloge MIDI, séquenceur, enregistreur, éditeur de son)
+        timeout-minutes: 5
+        run: python fm1-controller/tests/smoke.py http://localhost:8765/fm1-controller/
       - name: Test de performance (changements de morceau, effets, 3 effets, filtres, arp, séquenceur, beatbox, transitions, Panic)
         timeout-minutes: 15
         run: python dj-mixer/tests/perf.py http://localhost:8765/dj-mixer/

@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contrôleur FM-1</title>
+<meta name="fmv" content="__FMV__">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3b2c24">
+<link rel="icon" href="icon-wolf-192.png">
+<link rel="apple-touch-icon" href="icon-wolf-192.png">
+<meta name="claude:search" content="Contrôleur Web MIDI pour un petit synthétiseur FM de poche : clavier jouable à la souris ou au clavier d'ordinateur, pitch bend, molette de modulation, sustain, notation Do Ré Mi ou C D E, huit potentiomètres MIDI CC assignables, changement de preset, connexion USB ou Bluetooth, séquenceur 16 pas à 4 motifs avec horloge MIDI, enregistreur et export .mid, éditeur de son 6 opérateurs avec bibliothèque .syx, lecteur de fichiers MIDI (.mid) et page de gestion des firmwares (liens d'installation, liste de vérification, carnet) avec choix des canaux, transposition et vitesse. Ressemble à une façade de synthé des années 80, brun sombre avec touches vertes. Aussi appelé télécommande MIDI, contrôleur de synthé, séquenceur web.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Narrow:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: instrument panel, terse labels, playful but precise
+   IDEA: the faceplate of an 80s FM synth (DX-style brown body, green membrane keys)
+   PICTURE: the playable keyboard + knob row is the picture, at the top
+   COLOUR and TYPE: walnut-brown panel, cream print, teal-green accent; Archivo / Archivo Narrow
+   LAYOUT: connection strip, keyboard with wheels, knobs, sequencer, monitor; stacks under 600px */
+:root{color-scheme:light dark;--bg:light-dark(#efe9df,#16110e);--panel:light-dark(#3b2c24,#2a201b);--panel2:light-dark(#4a382e,#35281f);--print:#efe6d4;--dim:#b8a994;--ink:light-dark(#241a15,#efe6d4);--acc:#3fb39a;--acc2:#e05a3c;--line:rgba(239,230,212,.16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,40px) max(4vw,14px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Archivo Narrow",Archivo,sans-serif;font-weight:600;margin:0}
+button,select,input{font:inherit;font-size:16px}
+button{min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--print);padding:0 14px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lbl{font-family:"Archivo Narrow",sans-serif;font-size:13px;color:var(--dim)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.head h1{font-size:clamp(32px,5vw,48px);line-height:1.05}
+.head p{margin:4px 0 0;max-width:60ch;font-size:16px}
+.panel{background:var(--panel);color:var(--print);border-radius:14px;box-shadow:0 18px 40px -20px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08);padding:clamp(14px,2.4vw,26px)}
+.conn{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end}
+.conn label{display:grid;gap:2px}
+.conn select,.conn input[type=number]{min-height:44px;background:#1d1511;color:var(--print);border:1px solid var(--line);border-radius:6px;padding:0 10px}
+.conn select{max-width:240px}
+.conn input[type=number]{width:76px}
+.led{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-family:"Archivo Narrow",sans-serif}
+.led i{width:12px;height:12px;border-radius:50%;background:#6b5a4c;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+.led.on i{background:var(--acc);box-shadow:0 0 10px var(--acc)}
+.led.err i{background:var(--acc2);box-shadow:0 0 8px var(--acc2)}
+#msg{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:rgba(224,90,60,.16);border:1px solid rgba(224,90,60,.5);display:none}
+#msg.show{display:block}
+#msg.okmsg{background:rgba(63,179,154,.14);border-color:rgba(63,179,154,.5)}
+#msg button{min-height:36px;margin-left:8px}
+.btn-acc{background:var(--acc);color:#0f2620;border-color:transparent;font-weight:600}
+.btn-red{background:var(--acc2);color:#fff;border-color:transparent;font-weight:600}
+</style>
+<section class="band"><div class="wrap">
+  <div class="head">
+    <div>
+      <h1>Contrôleur FM-1</h1>
+      <p>USB : branche le FM-1, puis « Connecter en USB ». Bluetooth : active-le sur le FM-1 (appui long sur HOME), puis « Bluetooth ». Dans Chrome ou Edge, sur Android ou ordinateur.</p>
+    </div>
+    <div class="appbtns"><button id="inst" hidden title="Installer le contrôleur comme une appli (icône sur l'écran d'accueil, marche hors ligne)">⤓ Installer</button><button id="upd" title="Chercher une nouvelle version de l'appli">⟳ Mise à jour</button></div>
+  </div>
+  <div class="panel">
+    <div class="conn">
+      <button id="connect" class="btn-acc">Connecter en USB</button><button id="bt" class="btn-acc" title="Se connecter au FM-1 sans fil (MIDI Bluetooth)">Bluetooth</button>
+      <span id="led" class="led"><i></i><span id="ledtxt">Non connecté</span></span>
+      <label><span class="lbl">Sortie (vers le synthé)</span><select id="out"><option>—</option></select></label>
+      <label><span class="lbl">Entrée (depuis le synthé)</span><select id="in"><option value="">Aucune</option></select></label>
+      <label><span class="lbl">Canal</span><input id="ch" type="number" min="1" max="16" value="1"></label>
+      <label><span class="lbl">Vélocité <b id="velv">100</b></span><input id="vel" type="range" min="1" max="127" value="100" style="width:140px;min-height:44px"></label>
+      <button id="panic" class="btn-red">Panique</button>
+    </div>
+    <div id="msg"></div>
+  </div>
+</div></section>
+
+<style>
+.play{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:stretch}
+.wheels{display:flex;gap:12px}
+.wheel{display:grid;justify-items:center;gap:6px}
+.wheel .trk{position:relative;width:46px;height:190px;border-radius:10px;background:#1a1310;box-shadow:inset 0 2px 6px rgba(0,0,0,.7);touch-action:none;cursor:ns-resize}
+.wheel .cap{position:absolute;left:4px;right:4px;height:28px;border-radius:6px;background:linear-gradient(#5d4a3d,#3a2d25);border:1px solid var(--line)}
+.wheel .cap::after{content:"";position:absolute;left:6px;right:6px;top:13px;height:2px;background:var(--acc)}
+.kb{position:relative;height:190px;display:flex;border-radius:8px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.kb .w{flex:1;background:linear-gradient(#f5efe2,#ddd3c0);border-right:1px solid #9f9483;display:flex;align-items:end;justify-content:center;padding-bottom:8px;font:500 13px "Archivo Narrow",sans-serif;color:#6c6253}
+.kb .w.c{color:#3b2c24;font-weight:600}
+@media(max-width:600px){.kb .w:not(.c){font-size:0}}
+.kb .w.on{background:linear-gradient(#9fe2d2,var(--acc))}
+.kb .b{position:absolute;top:0;height:60%;background:linear-gradient(#2c221c,#120d0a);border-radius:0 0 4px 4px;z-index:2;box-shadow:0 3px 4px rgba(0,0,0,.5)}
+.kb .b.on{background:linear-gradient(#2c6e60,var(--acc))}
+.kbbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.kbbar .oct{font-family:"Archivo Narrow",sans-serif;min-width:6em;text-align:center}
+.sus.on{background:var(--acc);color:#0f2620}
+.hint{font-size:13px;color:var(--dim)}
+@media(max-width:600px){.play{grid-template-columns:1fr}.wheels{order:2;justify-content:center}.wheel .trk{height:130px}.kb{height:150px}}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap panel">
+  <div class="play">
+    <div class="wheels">
+      <div class="wheel"><div class="trk" id="pb"><div class="cap"></div></div><span class="lbl">Pitch</span></div>
+      <div class="wheel"><div class="trk" id="mw"><div class="cap"></div></div><span class="lbl">Mod (CC1)</span></div>
+    </div>
+    <div>
+      <div class="kb" id="kb"></div>
+      <div class="kbbar">
+        <button id="octd" aria-label="Octave plus bas">Oct −</button>
+        <span class="oct" id="octv">Octave 4</span>
+        <button id="octu" aria-label="Octave plus haut">Oct +</button>
+        <button id="sus" class="sus" aria-pressed="false">Sustain (CC64)</button>
+        <button id="notat" title="Changer la notation des notes">Do Ré Mi</button>
+        <span class="hint">Clavier d'ordinateur : rangée du milieu (Q S D F… en AZERTY) pour les blanches, rangée du haut pour les noires.</span>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.sect{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.sect h2{font-size:24px;line-height:1.1}
+.knobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.knob{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;justify-items:center;gap:6px}
+.knob svg{width:84px;height:84px;touch-action:none;cursor:ns-resize}
+.knob .nm{width:100%;background:transparent;border:0;border-bottom:1px dashed var(--line);color:var(--print);text-align:center;font:600 14px "Archivo Narrow",sans-serif;min-height:32px}
+.knob .cc{display:flex;align-items:center;gap:6px}
+.knob .cc input{width:64px;min-height:36px;background:#1d1511;color:var(--print);border:1px solid var(--line);border-radius:6px;text-align:center}
+.knob .val{font:600 18px Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.knob.hit{border-color:var(--acc)}
+.prog{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.prog output{font:800 28px Archivo,sans-serif;min-width:3ch;text-align:center;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--dim);margin:0}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap panel">
+  <div class="sect"><h2>Potentiomètres MIDI CC</h2><button id="reset">Rétablir les réglages par défaut</button></div>
+  <p class="note" style="margin-bottom:12px">Tourne un potentiomètre en glissant vers le haut ou le bas, ou avec la molette de la souris. Le nom et le numéro de CC sont modifiables. Les CC par défaut sont les numéros MIDI courants : à vérifier dans le document « FM-1 MIDI Control » de M-VAVE, la correspondance dépend du firmware installé.</p>
+  <div class="knobs" id="knobs"></div>
+  <div class="prog">
+    <span class="lbl">Changement de programme</span>
+    <button id="pgd" aria-label="Programme précédent">−</button>
+    <output id="pgv">1</output>
+    <button id="pgu" aria-label="Programme suivant">+</button>
+    <span class="note">Peut ne pas être pris en compte selon le firmware.</span>
+  </div>
+</div></section>
+
+<style>
+.seqbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seqbar label{display:flex;gap:8px;align-items:center}
+.seqbar input[type=number]{width:80px;min-height:44px;background:#1d1511;color:var(--print);border:1px solid var(--line);border-radius:6px;padding:0 8px}
+.grid{display:grid;grid-template-columns:44px repeat(16,minmax(0,1fr));gap:3px;margin-top:14px}
+.grid .rl{font:500 13px "Archivo Narrow",sans-serif;color:var(--dim);display:flex;align-items:center}
+.grid button{min-height:28px;padding:0;border-radius:4px;background:#241a15;border:1px solid rgba(239,230,212,.08)}
+.grid button.beat{background:#2e221c}
+.grid button.on{background:var(--acc);border-color:transparent}
+.grid button.cur{box-shadow:inset 0 0 0 2px var(--print)}
+.seqwrap{overflow-x:auto}
+.ck{display:flex;gap:8px;align-items:center;min-height:44px}
+.ck input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+#swing,#vel{accent-color:var(--acc)}
+.seqbar select{min-height:44px;background:#1d1511;color:var(--print);border:1px solid var(--line);border-radius:6px;padding:0 8px}
+.pats{display:inline-flex;gap:6px}
+.pats button{min-width:44px;font-weight:800}
+.pats button.sel{background:var(--acc);color:#0f2620;border-color:transparent}
+.pats button.play{box-shadow:0 0 0 2px var(--print)}
+.grid button.vel{position:relative;background:#1a1310;overflow:hidden}
+.grid button.vel i{position:absolute;left:2px;right:2px;bottom:2px;background:var(--acc);opacity:.7;border-radius:2px}
+.grid button.len{font:600 13px "Archivo Narrow",sans-serif;color:var(--print);background:#1a1310}
+.appbtns{display:flex;gap:8px}
+.btn-like{display:inline-flex;align-items:center;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--print);padding:0 14px;cursor:pointer}
+.edtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);gap:12px;margin:12px 0}
+.edtop label{display:grid;gap:4px}
+.edtop input[type=text],#edname{min-height:44px;background:#1d1511;color:var(--print);border:1px solid var(--line);border-radius:6px;padding:0 10px;font:600 16px ui-monospace,Menlo,monospace;text-transform:uppercase}
+.edtop input[type=range],.edr input[type=range]{width:100%;min-height:36px;accent-color:var(--acc)}
+.edtabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.edtabs button.sel{background:var(--acc);color:#0f2620;border-color:transparent;font-weight:700}
+.edtabs button.muted{opacity:.5;text-decoration:line-through}
+.edgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 16px}
+.edr{display:grid;grid-template-columns:minmax(0,1fr) 3.2ch;grid-template-areas:"l v" "s s";gap:0 8px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.edr span{grid-area:l;font-size:14px}.edr b{grid-area:v;text-align:right;font-variant-numeric:tabular-nums}.edr input[type=range]{grid-area:s}
+.edr.edon{grid-template-areas:"l v";grid-template-columns:minmax(0,1fr) auto}
+.edr.edon input{width:22px;height:22px;accent-color:var(--acc)}
+.edadv{margin-top:12px}.edadv summary{cursor:pointer;min-height:36px;display:flex;align-items:center;color:var(--dim)}
+.edadv select{min-height:44px;background:#1d1511;color:var(--print);border:1px solid var(--line);border-radius:6px;padding:0 8px;margin-top:6px}
+.lib{display:grid;gap:8px;margin-top:10px;max-height:340px;overflow:auto}
+@media(max-width:600px){.edtop{grid-template-columns:1fr}}
+.seqwrap .grid{min-width:560px}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap panel">
+  <div class="sect"><h2>Séquenceur 16 pas</h2>
+    <div class="seqbar">
+      <button id="play" class="btn-acc" aria-pressed="false">▶ Lecture</button>
+      <label><span class="lbl">Tempo</span><input id="bpm" type="number" min="40" max="240" value="112"></label>
+      <label title="Décale un pas sur deux pour donner du groove"><span class="lbl">Swing <b id="swv">0</b> %</span><input id="swing" type="range" min="0" max="60" value="0" style="width:110px;min-height:44px"></label>
+      <label class="ck" title="Envoie l'horloge MIDI (24 tops par temps, Start, Stop) : l'arpégiateur et le séquenceur du FM-1 suivent ce tempo"><input type="checkbox" id="clk"> Horloge MIDI</label>
+    </div>
+  </div>
+  <div class="seqbar">
+    <span class="lbl">Motif</span><span class="pats" id="pats"></span>
+    <label class="ck" title="Joue les motifs non vides à la suite : A, B, C, D, puis recommence"><input type="checkbox" id="chain"> Enchaîner</label>
+    <button id="dup" title="Copie ce motif dans le motif suivant">Copier → suivant</button>
+    <button id="clear">Effacer</button>
+    <button id="rnd">Aléatoire</button>
+  </div>
+  <div class="seqbar" style="margin-top:8px">
+    <label><span class="lbl">Gamme</span><select id="scale"></select></label>
+    <label><span class="lbl">Tonique</span><select id="root"></select></label>
+    <span class="lbl">Octave</span><button id="sod" aria-label="Octave du séquenceur plus bas">−</button><span id="sov" class="lbl" style="min-width:2ch;text-align:center"></span><button id="sou" aria-label="Octave du séquenceur plus haut">+</button>
+  </div>
+  <p class="note" style="margin-top:8px">Clique une case pour poser une note. Ligne « Vél. » : force de chaque pas (clique pour changer). Ligne « Durée » : longueur des notes du pas, ¼ à 2 pas. La ligne du bas est la plus grave.</p>
+  <div class="seqwrap"><div class="grid" id="grid"></div></div>
+</div></section>
+
+<style>
+.drop{display:grid;place-items:center;text-align:center;gap:8px;min-height:120px;border:2px dashed rgba(239,230,212,.25);border-radius:10px;padding:16px;cursor:pointer}
+.drop.over{border-color:var(--acc);background:rgba(63,179,154,.08)}
+.drop b{font-size:18px}
+.fileinfo{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin:14px 0 6px}
+.fileinfo strong{font:800 22px Archivo,sans-serif;overflow-wrap:anywhere}
+.transport{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.transport .time{font-variant-numeric:tabular-nums;font-family:"Archivo Narrow",sans-serif;white-space:nowrap}
+#seek{flex:1 1 220px;min-height:44px;accent-color:var(--acc)}
+.opts{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-top:14px}
+.opts label{display:flex;gap:8px;align-items:center;min-height:44px}
+.opts input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.opts input[type=number]{width:76px;min-height:44px;background:#1d1511;color:var(--print);border:1px solid var(--line);border-radius:6px;padding:0 8px}
+.chans{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:14px}
+.chans label{display:flex;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:52px}
+.chans input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.chans small{display:block;color:var(--dim);font-size:13px}
+.chans .act{width:8px;height:8px;border-radius:50%;background:#5a473b;margin-left:auto;flex:none}
+.chans .act.on{background:var(--acc);box-shadow:0 0 6px var(--acc)}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap panel">
+  <div class="sect"><h2>Lecteur de fichiers MIDI</h2><span class="note">Le fichier est lu dans ton navigateur et n'est envoyé nulle part, sauf au synthé.</span></div>
+  <label class="drop" id="drop"><input id="file" type="file" accept=".mid,.midi,audio/midi" hidden><b>Dépose un fichier .mid ici</b><span class="note">ou clique pour en choisir un</span></label>
+  <div id="player" hidden>
+    <div class="fileinfo"><strong id="fname"></strong><span class="note" id="fmeta"></span></div>
+    <div class="transport">
+      <button id="fplay" class="btn-acc">▶ Lecture</button>
+      <button id="fstop">■ Retour au début</button>
+      <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position dans le morceau">
+      <span class="time" id="ftime">0:00 / 0:00</span>
+    </div>
+    <div class="opts">
+      <label><input type="checkbox" id="remap" checked> Tout jouer sur le canal du contrôleur</label>
+      <label><input type="checkbox" id="nopc" checked> Ignorer les changements de preset du fichier</label>
+      <label><span class="lbl">Transposition</span><input id="ftr" type="number" min="-24" max="24" value="0"></label>
+      <label><span class="lbl">Vitesse %</span><input id="frate" type="number" min="25" max="200" step="5" value="100"></label>
+    </div>
+    <p class="note" style="margin-top:10px">Décoche le canal 10 (souvent la batterie) et les parties trop chargées : le FM-1 a 20 voix au maximum. Décoche « Tout jouer sur le canal du contrôleur » si tu as réglé le FM-1 en multitimbral, pour garder les canaux d'origine.</p>
+    <div class="chans" id="chans"></div>
+  </div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap panel">
+  <div class="sect"><h2>Enregistreur</h2><span class="note">Enregistre ce que tu joues, puis télécharge-le en fichier .mid (pour un logiciel de musique) ou réécoute-le dans le lecteur.</span></div>
+  <div class="seqbar">
+    <button id="rec" class="btn-red" aria-pressed="false">● Enregistrer</button>
+    <span class="time" id="rect" style="font-variant-numeric:tabular-nums;min-width:4ch">0:00</span>
+    <label class="ck"><input type="checkbox" id="recin" checked> Ce que joue le FM-1</label>
+    <label class="ck"><input type="checkbox" id="recout" checked> Ce qui part de cette page (clavier, séquenceur, potentiomètres)</label>
+  </div>
+  <div class="seqbar" style="margin-top:10px">
+    <button id="recdl" disabled>Télécharger le .mid</button>
+    <button id="recplay" disabled>Ouvrir dans le lecteur</button>
+    <button id="recclr" disabled>Effacer</button>
+    <span class="note" id="recinfo">Rien d'enregistré pour l'instant. L'enregistrement commence à la première note.</span>
+  </div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap panel">
+  <div class="sect"><h2>Éditeur de son <small class="lbl">expérimental</small></h2>
+    <div class="seqbar"><button id="edsend" class="btn-acc" title="Envoie tous les réglages de ce son au FM-1">Envoyer tout au FM-1</button><button id="edinit" title="Revenir au son de départ (INIT VOICE)">Son vierge</button></div></div>
+  <p class="note">Règle les 6 opérateurs du moteur FM. Chaque réglage part aussitôt vers le FM-1 en message SysEx au format DX7 (F0 43 1n…), que le firmware d'usine accepte d'après les essais de la communauté. Un autre firmware peut l'ignorer. En USB, accepte l'accès « SysEx » quand le navigateur le demande.</p>
+  <div class="edtop">
+    <label><span class="lbl">Nom (10 lettres)</span><input id="edname" maxlength="10" spellcheck="false"></label>
+    <label><span class="lbl">Algorithme <b id="algv"></b></span><input id="edalg" type="range" min="1" max="32"></label>
+    <label><span class="lbl">Feedback <b id="fbv"></b></span><input id="edfb" type="range" min="0" max="7"></label>
+  </div>
+  <div class="edtabs" id="edtabs" role="tablist"></div>
+  <div class="edgrid" id="edgrid"></div>
+  <details class="edadv"><summary>Réglage fin et compatibilité</summary>
+    <p class="note">Si l'algorithme ou le feedback ne correspondent pas à l'écran du FM-1 (le schéma de l'algorithme s'affiche quand il change), essaie un décalage : un utilisateur a signalé que les réglages globaux sont décalés de 2 sur le FM-1.</p>
+    <label><span class="lbl">Décalage des réglages globaux</span><select id="edoff"><option value="0">Aucun (format DX7)</option><option value="2">+2</option><option value="-2">−2</option></select></label>
+  </details>
+  <h3 style="margin:18px 0 8px;font:600 18px 'Archivo Narrow',sans-serif">Mes sons</h3>
+  <div class="seqbar"><button id="edsave" class="btn-acc">Enregistrer ce son</button><button id="edexp">Exporter en .syx</button>
+    <label class="btn-like"><input id="edimp" type="file" accept=".syx,application/octet-stream" hidden>Importer un .syx (1 son ou banque de 32)</label></div>
+  <div class="lib" id="edlib"></div>
+</div></section>
+
+<style>
+.fw{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
+@media(max-width:820px){.fw{grid-template-columns:1fr}}
+.fw h3{font:600 18px "Archivo Narrow",sans-serif;margin:0 0 8px}
+.cur{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:8px}
+.cur .nm{font:800 24px Archivo,sans-serif;line-height:1.1;overflow-wrap:anywhere}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.chip input,.chk input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.warn{background:rgba(224,90,60,.14);border:1px solid rgba(224,90,60,.45);border-radius:8px;padding:10px 12px;font-size:15px;margin:0}
+.ok{background:rgba(63,179,154,.12);border:1px solid rgba(63,179,154,.45);border-radius:8px;padding:10px 12px;font-size:15px;margin:0}
+.src{display:grid;gap:8px}
+.src a{display:block;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--print);text-decoration:none}
+.src a:hover,.src a:focus-visible{border-color:var(--acc)}
+.src a b{display:block;font-size:16px}.src a span{font-size:13px;color:var(--dim)}
+.chk{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.chk label{display:flex;gap:10px;align-items:flex-start;min-height:40px;padding:6px 0;font-size:15px;cursor:pointer}
+.chk .done{color:var(--dim);text-decoration:line-through}
+.log{display:grid;gap:8px;margin-top:8px}
+.ent{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;background:#241a15;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.ent.act{border-color:var(--acc)}
+.ent b{overflow-wrap:anywhere}.ent small{color:var(--dim);font-size:13px;display:block}
+.ent .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ent .btns button{min-height:36px;font-size:14px;padding:0 10px}
+.addf{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;margin-top:10px}
+.addf input{min-height:44px;background:#1d1511;color:var(--print);border:1px solid var(--line);border-radius:6px;padding:0 10px}
+.addf .full{grid-column:1/-1}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap panel">
+  <div class="sect"><h2>Firmwares</h2><span class="note">L'installation se fait avec les outils officiels ou The Firmware Hub ; cette page t'aide à préparer, choisir et garder la trace.</span></div>
+  <div class="fw">
+    <div style="display:grid;gap:16px;align-content:start">
+      <div class="cur">
+        <span class="lbl">Firmware installé actuellement</span>
+        <div class="nm" id="fwcur">—</div>
+        <span class="note" id="fwcurn"></span>
+        <label class="chip"><input type="checkbox" id="newchip"> Mon FM-1 a le logo M-VAVE sous l'écran (nouvelle puce mémoire)</label>
+        <p id="chipmsg"></p>
+      </div>
+      <div>
+        <h3>Avant d'installer</h3>
+        <ul class="chk" id="chk"></ul>
+        <button id="chkr" style="margin-top:6px">Décocher tout</button>
+      </div>
+      <div>
+        <h3>En cas de problème</h3>
+        <p class="note" style="font-size:15px;color:var(--print)">Si le FM-1 reste bloqué après une installation, des outils de la communauté permettent de le restaurer par USB : <b>FM-1 Transporter</b> (sauvegarde et restauration de la mémoire), <b>MvaveFM1Unbricker</b> (déblocage) et <b>jl-uboot-tool</b>. Ils sont présentés et liés dans le guide Adafruit ci-contre.</p>
+      </div>
+    </div>
+    <div style="display:grid;gap:16px;align-content:start">
+      <div>
+        <h3>Où installer</h3>
+        <div class="src">
+          <a href="https://www.m-vave.com/download.html" target="_blank" rel="noopener"><b>M-VAVE : firmware officiel</b><span>Fichier FM-1.fwsc (V16 du 21/10/2026) et sa note de version, plus le document des CC MIDI.</span></a>
+          <a href="https://open.m-vave.com/fm1-workbench" target="_blank" rel="noopener"><b>FM-1 Open (M-VAVE)</b><span>Le firmware alternatif officiel et l'atelier dans le navigateur.</span></a>
+          <a href="https://thefirmwarehub.com/" target="_blank" rel="noopener"><b>The Firmware Hub</b><span>Près de 200 firmwares de la communauté, installables en un clic. Active le filtre « Newer flash chip » si ton FM-1 a le logo.</span></a>
+          <a href="https://learn.adafruit.com/fm-1-firmware-flasher" target="_blank" rel="noopener"><b>Guide Adafruit</b><span>Explications sur les puces mémoire et liens vers les outils de secours.</span></a>
+        </div>
+      </div>
+      <div>
+        <h3>Carnet des firmwares</h3>
+        <p class="note">Note chaque firmware essayé. « Activer » le marque comme installé et charge les potentiomètres que tu lui as associés ; « Mémoriser » enregistre les potentiomètres actuels pour ce firmware.</p>
+        <div class="log" id="fwlog"></div>
+        <form class="addf" id="fwadd">
+          <input id="fwn" placeholder="Nom du firmware (ex. GR!MM)" aria-label="Nom du firmware" required maxlength="40">
+          <input id="fwv" placeholder="Version" aria-label="Version" maxlength="16">
+          <input id="fwo" class="full" placeholder="Note : source, ce qui marche, ce qui ne marche pas…" aria-label="Note" maxlength="140">
+          <button class="full btn-acc" type="submit">Ajouter au carnet</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.mon{font:13px/1.5 ui-monospace,Menlo,monospace;max-height:180px;overflow:auto;background:#1a1310;border-radius:8px;padding:10px 12px;color:var(--dim);margin:0}
+.mon b{color:var(--acc);font-weight:500}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap panel">
+  <div class="sect"><h2>Moniteur MIDI</h2><span class="note">Messages envoyés (→) et reçus du synthé (←)</span></div>
+  <pre class="mon" id="mon">En attente de connexion…</pre>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('fm1c.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('fm1c.'+k,JSON.stringify(v))}catch(e){}}};
+let access=null,out=null,inp=null,sysexOK=false;
+const NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],NE=['Do','Do#','Ré','Ré#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
+let euro=store.get('euro',true);
+const nname=n=>euro?NE[n%12]+(Math.floor(n/12)-2):NN[n%12]+(Math.floor(n/12)-1);
+const octLabel=()=>'Octave '+(euro?oct-1:oct);
+const ch=()=>Math.min(16,Math.max(1,+$('ch').value||1))-1;
+const monLines=[];
+function log(dir,t){monLines.unshift((dir==='in'?'<b>←</b> ':'→ ')+t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])));monLines.length=Math.min(monLines.length,60);$('mon').innerHTML=monLines.join('\n')}
+function send(bytes,desc){if(!out)return;try{out.send(bytes);recAdd&&recAdd(bytes,performance.now(),'out');if(desc)log('out',desc)}catch(e){showMsg("Envoi impossible : "+e.message)}}
+// send at an exact time (the sequencer plans its notes a little ahead)
+function sendAt(bytes,at){if(!out)return;try{out.send(bytes,at);recAdd&&recAdd(bytes,at,'out')}catch(e){}}
+function showMsg(t){$('msg').classList.remove('okmsg');$('msg').textContent=t;$('msg').classList.add('show')}
+function setLed(state,t){const l=$('led');l.className='led '+state;$('ledtxt').textContent=t}
+function noteOn(n,v){send([0x90|ch(),n,v??+$('vel').value],'Note on '+nname(n)+' vél '+(v??$('vel').value)+' · canal '+(ch()+1))}
+function noteOff(n){send([0x80|ch(),n,0],'Note off '+nname(n))}
+function cc(num,val,quiet){send([0xB0|ch(),num&127,val&127],quiet?null:'CC '+num+' = '+val)}
+
+/* ---- connexion ---- */
+function fillPorts(){
+  const o=$('out'),i=$('in'),po=store.get('out',''),pi=store.get('in','');
+  const outs=access?[...access.outputs.values()]:[],ins=access?[...access.inputs.values()]:[];
+  o.innerHTML=outs.length?outs.map(p=>`<option value="${p.id.replace(/"/g,'')}">${p.name.replace(/[<&]/g,'')}</option>`).join(''):'<option value="">Aucun appareil</option>';
+  i.innerHTML='<option value="">Aucune</option>'+ins.map(p=>`<option value="${p.id.replace(/"/g,'')}">${p.name.replace(/[<&]/g,'')}</option>`).join('');
+  if(bleOut){const bn=bleOut.name.replace(/[<&]/g,'');o.insertAdjacentHTML('afterbegin',`<option value="ble">${bn}</option>`);i.insertAdjacentHTML('beforeend',`<option value="ble">${bn}</option>`)}
+  const guess=a=>(a.find(p=>/fm-?1|m-?vave/i.test(p.name))||{}).id;
+  o.value=bleOut&&(po==='ble'||bleFresh)?'ble':outs.some(p=>p.id===po)?po:(guess(outs)||(outs[0]||{}).id||(bleOut?'ble':''));
+  i.value=bleOut&&(pi==='ble'||bleFresh)?'ble':ins.some(p=>p.id===pi)?pi:(guess(ins)||'');bleFresh=false;
+  pickOut();pickIn();
+}
+let midiInH=null,bleInOn=false;
+function pickOut(){const v=$('out').value;out=v==='ble'?bleOut:(access&&v?access.outputs.get(v):null);store.set('out',$('out').value);
+  if(out)setLed('on','Connecté : '+out.name);else setLed('err','Aucune sortie MIDI trouvée');}
+function pickIn(){if(inp)inp.onmidimessage=null;inp=access&&$('in').value?access.inputs.get($('in').value):null;store.set('in',$('in').value);
+  midiInH=e=>{const[s,a,b]=e.data,t=s&0xF0;if(s>=0xF8)return;recAdd(e.data,performance.now(),'in');
+    if(s===0xF0){if(!sysIn([...e.data]))log('in','SysEx '+e.data.length+' octets');return}
+    if(t===0xB0){K.forEach((k,i)=>{if(k.c===a)knobFromSynth(i,b)});if(a===1)mwSet(b/127);if(a===64){sus=b>=64;$('sus').classList.toggle('on',sus);$('sus').setAttribute('aria-pressed',sus)}}
+    if(t===0xC0){pg=a;store.set('pg',pg);showPg()}
+    if(t===0x90&&b>0)log('in','Note on '+nname(a)+' vél '+b+' · canal '+((s&15)+1));
+    else if(t===0x80||(t===0x90&&b===0))log('in','Note off '+nname(a));
+    else if(t===0xB0)log('in','CC '+a+' = '+b);
+    else if(t===0xE0)log('in','Pitch bend '+((b<<7|a)-8192));
+    else log('in',[...e.data].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join(' '));};
+  bleInOn=$('in').value==='ble';if(inp)inp.onmidimessage=midiInH;}
+$('connect').onclick=async()=>{
+  $('msg').classList.remove('show');
+  if(!navigator.requestMIDIAccess){setLed('err','Web MIDI indisponible');showMsg("Ce navigateur ne gère pas le MIDI par USB. Ouvre la page dans Chrome ou Edge sur ordinateur ou Android (Safari et Firefox sur iPhone ne le gèrent pas), ou essaie le bouton « Bluetooth ».");return}
+  try{try{access=await navigator.requestMIDIAccess({sysex:true});sysexOK=true}catch(e1){access=await navigator.requestMIDIAccess({sysex:false});sysexOK=false}access.onstatechange=fillPorts;fillPorts();log('out','Accès MIDI accordé');}
+  catch(e){setLed('err','Accès refusé');showMsg("L'accès MIDI a été refusé ou bloqué ("+e.name+"). Si la page est affichée dans Claude, le cadre peut bloquer le MIDI : ouvre-la dans un onglet à part, ou utilise la version fichier HTML ouverte directement dans Chrome.");}
+};
+$('out').onchange=pickOut;$('in').onchange=pickIn;
+$('vel').oninput=()=>$('velv').textContent=$('vel').value;
+$('panic').onclick=()=>{for(let c=0;c<16;c++){try{out&&out.send([0xB0|c,123,0]);out&&out.send([0xB0|c,120,0])}catch(e){}}held.clear();renderKeys();log('out','Panique : All Notes Off sur les 16 canaux')};
+
+let bleOut=null,bleFresh=false;
+/* ---- Bluetooth (BLE MIDI over Web Bluetooth) ---- */
+const BLE_SVC='03b80e5a-ede8-4b33-a751-6ce34ec4c700',BLE_CHR='7772e5db-3868-4112-a1a9-f2669d106bf3';
+const midiLen=s=>{const t=s&0xF0;if(s>=0xF8||s===0xF6)return 0;if(t===0xC0||t===0xD0||s===0xF1||s===0xF3)return 1;if(s===0xF2)return 2;return s>=0xF0?0:2};
+// BLE MIDI packets: [header, ts, status, data…, ts, status, data…], at most 20 bytes (the usual BLE size)
+function blePackets(msgs,now){const t=Math.floor(now)%8192,hd=0x80|((t>>7)&0x3F),ts=0x80|(t&0x7F),out=[],MAX=20;let cur=[hd];
+  const fl=()=>{if(cur.length>1)out.push(cur);cur=[hd]};
+  for(const m of msgs){
+    if(m[0]===0xF0){const body=m[m.length-1]===0xF7?m.slice(0,-1):m;if(cur.length+1+Math.min(body.length,6)>MAX)fl();cur.push(ts);
+      for(const x of body){if(cur.length>=MAX)fl();cur.push(x)}if(cur.length+2>MAX)fl();cur.push(ts,0xF7);continue}
+    if(cur.length+1+m.length>MAX&&cur.length>1)fl();cur.push(ts,...m)}
+  fl();return out}
+let bleSx=null;
+function bleParse(p,deliver){let i=1,rs=0;
+  while(i<p.length){let b=p[i];
+    if(bleSx){if(!(b&0x80)){bleSx.push(b);i++;continue}const nx=p[i+1];
+      if(nx===0xF7){bleSx.push(0xF7);deliver(bleSx);bleSx=null;i+=2;continue}
+      if(nx!==undefined&&nx>=0xF8){deliver([nx]);i+=2;continue}bleSx=null}
+    if(b&0x80){i++;if(i>=p.length)break;b=p[i];
+      if(b&0x80){if(b===0xF0){bleSx=[0xF0];i++;rs=0;continue}
+        if(b>=0xF8){deliver([b]);i++;continue}rs=b;i++}}
+    if(!rs){i++;continue}
+    const n=midiLen(rs);const m=[rs];for(let k=0;k<n&&i<p.length;k++)m.push(p[i++]&0x7F);
+    if(m.length===n+1)deliver(m);if(n===0)rs=0}}
+$('bt').onclick=async()=>{$('msg').classList.remove('show');
+  if(!navigator.bluetooth){setLed('err','Bluetooth web indisponible');showMsg("Ce navigateur ne permet pas le Bluetooth depuis une page web. Utilise Chrome ou Edge sur Android, Windows, Mac ou Linux (pas sur iPhone, ni dans Firefox). Dans Claude, le cadre de la page bloque le Bluetooth : ouvre la page depuis son adresse GitHub ou le fichier HTML.");return}
+  try{setLed('','Recherche Bluetooth…');const dev=await navigator.bluetooth.requestDevice({filters:[{services:[BLE_SVC]}],optionalServices:[BLE_SVC]});setLed('','Connexion à '+(dev.name||'l’appareil')+'…');await bleOpen(dev)}
+  catch(e){if(e.name==='NotFoundError'){setLed(out?'on':'',out?'Connecté : '+out.name:'Non connecté');showMsg("Aucun appareil choisi. Vérifie que le Bluetooth du FM-1 est activé (appui long sur HOME) et qu'il n'est pas déjà connecté à un autre téléphone ou ordinateur.")}
+    else{setLed('err','Bluetooth : échec');showMsg('Connexion Bluetooth impossible ('+e.name+') : '+e.message+(e.name==='SecurityError'?" Dans Claude, le cadre de la page bloque le Bluetooth : ouvre la page depuis son adresse GitHub ou le fichier HTML.":''))}}};
+async function bleOpen(dev){
+  const gatt=await dev.gatt.connect(),svc=await gatt.getPrimaryService(BLE_SVC),chr=await svc.getCharacteristic(BLE_CHR);
+  try{await chr.startNotifications();chr.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value;bleParse(new Uint8Array(v.buffer,v.byteOffset,v.byteLength),m=>{if(bleInOn&&midiInH)midiInH({data:Uint8Array.from(m)})})})}catch(e){log('out','Le FM-1 n’envoie rien en Bluetooth (réception indisponible)')}
+  // the radio takes one write at a time: messages wait in a queue and leave grouped in small packets
+  const q=[];let busy=false;
+  const flush=async()=>{if(busy||!q.length)return;busy=true;const msgs=q.splice(0);
+    try{for(const p of blePackets(msgs,performance.now())){const b=Uint8Array.from(p);if(chr.writeValueWithoutResponse)await chr.writeValueWithoutResponse(b);else await chr.writeValue(b)}}catch(e){log('out','Envoi Bluetooth impossible : '+e.message)}
+    busy=false;if(q.length)flush()};
+  const push=m=>{q.push([...m]);flush()};
+  bleOut={name:(dev.name||'Appareil')+' (Bluetooth)',dev,send(bytes,at){const d=at?at-performance.now():0;if(d>2)setTimeout(()=>push(bytes),d);else push(bytes)}};
+  dev.addEventListener('gattserverdisconnected',onBleLost,{once:true});
+  bleFresh=true;fillPorts();log('out','Bluetooth connecté : '+(dev.name||'appareil'));
+}
+async function onBleLost(){const dev=bleOut&&bleOut.dev;log('in','Bluetooth déconnecté');
+  if(out&&out===bleOut){out=null;setLed('err','Bluetooth perdu : reconnexion…')}
+  for(let k=0;k<3&&dev;k++){await new Promise(r=>setTimeout(r,1500*(k+1)));try{await bleOpen(dev);return}catch(e){}}
+  bleOut=null;fillPorts();setLed('err','Bluetooth déconnecté');showMsg("Le FM-1 s'est déconnecté. Rapproche-le et appuie sur « Bluetooth » pour le reconnecter.")}
+
+
+/* ---- clavier ---- */
+let oct=store.get('oct',4);const held=new Set();
+const KEYS=['KeyA','KeyW','KeyS','KeyE','KeyD','KeyF','KeyT','KeyG','KeyY','KeyH','KeyU','KeyJ','KeyK','KeyO','KeyL','KeyP','Semicolon'];
+const base=()=>12*(oct+1);
+function buildKb(){
+  const kb=$('kb'),whites=[],blacks=[];
+  for(let i=0;i<25;i++){const pc=i%12,isB=[1,3,6,8,10].includes(pc);(isB?blacks:whites).push(i)}
+  const wW=100/whites.length;
+  kb.innerHTML=whites.map(i=>`<div class="w${i%12===0?' c':''}" data-i="${i}">${i%12===0?nname(base()+i):(euro?NE:NN)[(base()+i)%12]}</div>`).join('')+
+    blacks.map(i=>{const left=whites.indexOf(i-1);return`<div class="b" data-i="${i}" style="left:${(left+1)*wW-wW*0.32}%;width:${wW*0.64}%"></div>`}).join('');
+}
+function renderKeys(){document.querySelectorAll('#kb [data-i]').forEach(k=>k.classList.toggle('on',held.has(base()+ +k.dataset.i)))}
+function press(n){if(held.has(n))return;held.add(n);noteOn(n);renderKeys()}
+function release(n){if(!held.has(n))return;held.delete(n);noteOff(n);renderKeys()}
+const ptrNote=new Map();
+$('kb').addEventListener('pointerdown',e=>{const k=e.target.closest('[data-i]');if(!k)return;e.preventDefault();$('kb').setPointerCapture(e.pointerId);const n=base()+ +k.dataset.i;ptrNote.set(e.pointerId,n);press(n)});
+$('kb').addEventListener('pointermove',e=>{if(!ptrNote.has(e.pointerId))return;const el=document.elementFromPoint(e.clientX,e.clientY),k=el&&el.closest('#kb [data-i]');if(!k)return;const n=base()+ +k.dataset.i,p=ptrNote.get(e.pointerId);if(n!==p){release(p);ptrNote.set(e.pointerId,n);press(n)}});
+const up=e=>{if(ptrNote.has(e.pointerId)){release(ptrNote.get(e.pointerId));ptrNote.delete(e.pointerId)}};
+$('kb').addEventListener('pointerup',up);$('kb').addEventListener('pointercancel',up);
+addEventListener('keydown',e=>{if(e.repeat||e.target.matches('input,select'))return;const i=KEYS.indexOf(e.code);if(i>=0){e.preventDefault();press(base()+i)}
+  if(e.code==='KeyZ')setOct(oct-1);if(e.code==='KeyX')setOct(oct+1)});
+addEventListener('keyup',e=>{const i=KEYS.indexOf(e.code);if(i>=0)release(base()+i)});
+function setOct(o){[...held].forEach(release);oct=Math.max(0,Math.min(7,o));store.set('oct',oct);$('octv').textContent=octLabel();buildKb();renderKeys()}
+$('octd').onclick=()=>setOct(oct-1);$('octu').onclick=()=>setOct(oct+1);
+let sus=false;$('sus').onclick=()=>{sus=!sus;$('sus').classList.toggle('on',sus);$('sus').setAttribute('aria-pressed',sus);cc(64,sus?127:0)};
+
+/* ---- molettes ---- */
+function wheel(id,onVal,spring){
+  const t=$(id),cap=t.querySelector('.cap');let v=spring?0.5:0;
+  const draw=()=>{cap.style.top=`calc(${(1-v)*100}% - ${(1-v)*28}px)`};draw();
+  const at=e=>{const r=t.getBoundingClientRect();v=Math.min(1,Math.max(0,1-(e.clientY-r.top)/r.height));draw();onVal(v)};
+  t.addEventListener('pointerdown',e=>{t.setPointerCapture(e.pointerId);at(e)});
+  t.addEventListener('pointermove',e=>{if(t.hasPointerCapture(e.pointerId))at(e)});
+  const end=()=>{if(spring){v=0.5;draw();onVal(v)}};t.addEventListener('pointerup',end);t.addEventListener('pointercancel',end);
+  return x=>{v=Math.min(1,Math.max(0,x));draw()};
+}
+let lastPB=-1;wheel('pb',v=>{const x=Math.round(v*16383);if(x===lastPB)return;lastPB=x;send([0xE0|ch(),x&127,x>>7],v===0.5?'Pitch bend centre':null)},true);
+let lastMW=-1;const mwSet=wheel('mw',v=>{const x=Math.round(v*127);if(x!==lastMW){lastMW=x;cc(1,x,true)}},false);
+
+/* ---- potentiomètres ---- */
+const DEF=[{n:'Volume',c:7,v:100},{n:'Panoramique',c:10,v:64},{n:'Expression',c:11,v:127},{n:'Glide',c:5,v:0},{n:'Brillance',c:74,v:64},{n:'Résonance',c:71,v:0},{n:'Réverb',c:91,v:20},{n:'Chorus',c:93,v:0}];
+let K=store.get('knobs',null)||DEF.map(o=>({...o}));
+const arc=v=>{const a0=-135,a=a0+270*v/127,r=34,cx=42,cy=42,p=d=>[cx+r*Math.sin(d*Math.PI/180),cy-r*Math.cos(d*Math.PI/180)];const[s1,s2]=p(a0),[e1,e2]=p(a);return`M${s1} ${s2}A${r} ${r} 0 ${a-a0>180?1:0} 1 ${e1} ${e2}`};
+function knobSvg(v){const ang=-135+270*v/127;return`<svg viewBox="0 0 84 84" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="127" aria-valuenow="${v}"><path d="${arc(127)}" fill="none" stroke="#1a1310" stroke-width="6" stroke-linecap="round"/>${v>0?`<path d="${arc(v)}" fill="none" stroke="var(--acc)" stroke-width="6" stroke-linecap="round"/>`:''}<circle cx="42" cy="44" r="25" fill="#1f1713"/><circle cx="42" cy="42" r="25" fill="#5a473b"/><circle cx="42" cy="42" r="21" fill="#463529"/><line x1="42" y1="42" x2="42" y2="24" stroke="var(--print)" stroke-width="3" stroke-linecap="round" transform="rotate(${ang} 42 42)"/></svg>`}
+function renderKnobs(){
+  $('knobs').innerHTML=K.map((k,i)=>`<div class="knob" data-k="${i}"><input class="nm" value="${String(k.n).replace(/[&"<]/g,'')}" aria-label="Nom du potentiomètre ${i+1}"><div class="kv">${knobSvg(k.v)}</div><span class="val">${k.v}</span><label class="cc"><span class="lbl">CC</span><input type="number" min="0" max="127" value="${k.c}" aria-label="Numéro de CC"></label></div>`).join('');
+}
+function setKnob(i,v,sendIt){v=Math.max(0,Math.min(127,Math.round(v)));if(v===K[i].v&&!sendIt)return;K[i].v=v;const el=document.querySelector(`.knob[data-k="${i}"]`);el.querySelector('.kv').innerHTML=knobSvg(v);el.querySelector('.val').textContent=v;cc(K[i].c,v,true);store.set('knobs',K)}
+// a knob turned on the FM-1 moves the same knob here (nothing is sent back)
+function knobFromSynth(i,v){K[i].v=v;const el=document.querySelector(`.knob[data-k="${i}"]`);if(!el)return;el.querySelector('.kv').innerHTML=knobSvg(v);el.querySelector('.val').textContent=v;el.classList.add('hit');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('hit'),200);store.set('knobs',K)}
+let drag=null;
+$('knobs').addEventListener('pointerdown',e=>{const s=e.target.closest('svg');if(!s)return;const i=+s.closest('.knob').dataset.k;drag={i,y:e.clientY,v:K[i].v,id:e.pointerId};s.setPointerCapture(e.pointerId);e.preventDefault()});
+$('knobs').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;setKnob(drag.i,drag.v+(drag.y-e.clientY)*0.9)});
+addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id){log('out','CC '+K[drag.i].c+' = '+K[drag.i].v+' ('+K[drag.i].n+')');drag=null}});
+$('knobs').addEventListener('wheel',e=>{const s=e.target.closest('svg');if(!s)return;e.preventDefault();const i=+s.closest('.knob').dataset.k;setKnob(i,K[i].v+(e.deltaY<0?2:-2))},{passive:false});
+$('knobs').addEventListener('keydown',e=>{const s=e.target.closest('svg');if(!s)return;const i=+s.closest('.knob').dataset.k,d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:10,PageDown:-10}[e.key];if(d){e.preventDefault();setKnob(i,K[i].v+d);requestAnimationFrame(()=>document.querySelector(`.knob[data-k="${i}"] svg`).focus())}});
+$('knobs').addEventListener('change',e=>{const kn=e.target.closest('.knob');if(!kn)return;const i=+kn.dataset.k;if(e.target.classList.contains('nm'))K[i].n=e.target.value.slice(0,24);else{K[i].c=Math.max(0,Math.min(127,+e.target.value||0));e.target.value=K[i].c}store.set('knobs',K)});
+$('reset').onclick=()=>{K=DEF.map(o=>({...o}));store.set('knobs',K);renderKnobs()};
+let pg=store.get('pg',0);const showPg=()=>$('pgv').textContent=pg+1;
+const sendPg=()=>{store.set('pg',pg);showPg();send([0xC0|ch(),pg],'Program change '+(pg+1))};
+$('pgd').onclick=()=>{pg=(pg+127)%128;sendPg()};$('pgu').onclick=()=>{pg=(pg+1)%128;sendPg()};
+
+/* ---- séquenceur : 4 motifs, gamme, vélocité et durée par pas, swing, enchaînement, horloge MIDI ---- */
+const SCALES={penta:['Pentatonique mineure',[0,3,5,7,10]],pentaM:['Pentatonique majeure',[0,2,4,7,9]],maj:['Majeure',[0,2,4,5,7,9,11]],min:['Mineure',[0,2,3,5,7,8,10]],dor:['Dorien',[0,2,3,5,7,9,10]],blues:['Blues',[0,3,5,6,7,10]],chrom:['Chromatique',[0,1,2,3,4,5,6,7,8,9,10,11]]};
+const NR=12,VELS=[100,127,40,70],LENS=[1,2,0.5,0.25],LENTXT={1:'1',2:'2',0.5:'½',0.25:'¼'};
+const emptyPat=()=>Array.from({length:16},()=>({n:Array(NR).fill(false),v:100,g:1}));
+let SQ=store.get('seq2',null);
+if(!SQ){const DEMO={0:[45,57],2:[64],3:[57],4:[60],6:[67],7:[64],8:[48,55],10:[62],11:[60],12:[57],13:[62],14:[64],15:[69]},R0=[72,69,67,64,62,60,57,55,52,50,48,45],old=store.get('pat',null);
+  const p0=Array.from({length:16},(_,s)=>({n:R0.map((n,r)=>old&&old[s]?!!old[s][r]:(DEMO[s]||[]).includes(n)),v:100,g:1}));
+  SQ={scale:'penta',root:9,oct:2,cur:0,chain:false,clock:false,swing:0,pats:[p0,emptyPat(),emptyPat(),emptyPat()]}}
+const saveSQ=()=>store.set('seq2',SQ);
+function rows(){const d=SCALES[SQ.scale][1],base=12*(SQ.oct+1)+SQ.root,out=[];for(let k=0;out.length<NR;k++)out.push(base+12*Math.floor(k/d.length)+d[k%d.length]);return out.filter(n=>n<=127).reverse()}
+let ROWS=rows();
+const P=()=>SQ.pats[SQ.cur],notEmpty=p=>p.some(s=>s.n.some(Boolean));
+$('scale').innerHTML=Object.entries(SCALES).map(([k,[l]])=>`<option value="${k}">${l}</option>`).join('');
+const fillRoot=()=>{$('root').innerHTML=(euro?NE:NN).map((n,i)=>`<option value="${i}">${n}</option>`).join('');$('root').value=SQ.root};
+function renderPats(){$('pats').innerHTML=SQ.pats.map((p,i)=>`<button data-p="${i}" class="${i===SQ.cur?'sel ':''}${i===playPat&&seqOn?'play ':''}" aria-pressed="${i===SQ.cur}" aria-label="Motif ${'ABCD'[i]}${notEmpty(p)?'':' (vide)'}">${'ABCD'[i]}${notEmpty(p)?'':'·'}</button>`).join('')}
+function renderGrid(){ROWS=rows();const p=P();
+  $('grid').innerHTML=ROWS.map((n,r)=>`<span class="rl">${nname(n)}</span>`+p.map((st,s)=>`<button class="${st.n[r]?'on ':''}${s%4===0?'beat':''}" data-s="${s}" data-r="${r}" aria-label="${nname(n)} pas ${s+1}" aria-pressed="${st.n[r]}"></button>`).join('')).join('')+
+   `<span class="rl">Vél.</span>`+p.map((st,s)=>`<button class="vel" data-s="${s}" data-x="v" aria-label="Vélocité du pas ${s+1} : ${st.v}" title="Vélocité ${st.v}"><i style="height:${Math.round(st.v/127*100)}%"></i></button>`).join('')+
+   `<span class="rl">Durée</span>`+p.map((st,s)=>`<button class="len" data-s="${s}" data-x="g" aria-label="Durée du pas ${s+1} : ${LENTXT[st.g]} pas">${LENTXT[st.g]}</button>`).join('');
+  $('scale').value=SQ.scale;$('sov').textContent=euro?SQ.oct-1:SQ.oct;$('chain').checked=SQ.chain;$('clk').checked=SQ.clock;$('swing').value=SQ.swing;$('swv').textContent=SQ.swing;renderPats()}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=+b.dataset.s,st=P()[s];
+  if(b.dataset.x==='v'){st.v=VELS[(VELS.indexOf(st.v)+1)%VELS.length]||100}else if(b.dataset.x==='g'){st.g=LENS[(LENS.indexOf(st.g)+1)%LENS.length]||1}
+  else{const r=+b.dataset.r;st.n[r]=!st.n[r]}saveSQ();renderGrid()});
+$('pats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SQ.cur=+b.dataset.p;saveSQ();renderGrid()});
+$('chain').onchange=()=>{SQ.chain=$('chain').checked;saveSQ()};
+$('clk').onchange=()=>{SQ.clock=$('clk').checked;saveSQ();if(seqOn){if(SQ.clock){clockT=performance.now()+5;sendAt([0xFA],clockT)}else sendAt([0xFC],performance.now())}};
+$('swing').oninput=()=>{SQ.swing=+$('swing').value;$('swv').textContent=SQ.swing;saveSQ()};
+$('scale').onchange=()=>{SQ.scale=$('scale').value;saveSQ();renderGrid()};
+$('root').onchange=()=>{SQ.root=+$('root').value;saveSQ();renderGrid()};
+$('sod').onclick=()=>{SQ.oct=Math.max(0,SQ.oct-1);saveSQ();renderGrid()};$('sou').onclick=()=>{SQ.oct=Math.min(7,SQ.oct+1);saveSQ();renderGrid()};
+$('dup').onclick=()=>{const to=(SQ.cur+1)%4;SQ.pats[to]=JSON.parse(JSON.stringify(P()));SQ.cur=to;saveSQ();renderGrid();log('out','Motif copié vers '+'ABCD'[to])};
+$('clear').onclick=()=>{SQ.pats[SQ.cur]=emptyPat();saveSQ();renderGrid()};
+$('rnd').onclick=()=>{SQ.pats[SQ.cur]=Array.from({length:16},(_,s)=>({n:Array.from({length:NR},(_,r)=>Math.random()<(s%4===0?.22:.1)&&(r>3||s%4===0)),v:s%4===0?127:VELS[Math.floor(Math.random()*4)],g:Math.random()<.2?0.5:1}));saveSQ();renderGrid()};
+// the sequencer plans its notes a little ahead with exact times, so the tempo stays steady (also over Bluetooth)
+let seqOn=false,seqTimer=0,nextT=0,stepI=0,playPat=0,clockT=0;const pending=new Set();
+const bpm=()=>Math.max(40,Math.min(240,+$('bpm').value||112)),stepMs=()=>60000/bpm()/4;
+function nextPat(i){if(!SQ.chain)return SQ.cur;for(let k=1;k<=4;k++){const j=(i+k)%4;if(notEmpty(SQ.pats[j]))return j}return SQ.cur}
+function seqSched(){const now=performance.now(),ahead=now+120,sm=stepMs();
+  while(nextT<ahead){const st=SQ.pats[playPat][stepI],at=nextT+(stepI%2?SQ.swing/100*sm*0.5:0),s=stepI,pp=playPat;
+    ROWS.forEach((n,r)=>{if(st.n[r]){sendAt([0x90|ch(),n,st.v],at);const off=at+Math.max(20,st.g*sm-8),k=n;pending.add(k);sendAt([0x80|ch(),k,0],off);setTimeout(()=>pending.delete(k),Math.max(0,off-now))}});
+    setTimeout(()=>{if(!seqOn)return;document.querySelectorAll('#grid .cur').forEach(b=>b.classList.remove('cur'));if(pp===SQ.cur)document.querySelectorAll(`#grid [data-s="${s}"]`).forEach(b=>b.classList.add('cur'));if(s===0)renderPats()},Math.max(0,at-now));
+    stepI++;if(stepI>=16){stepI=0;playPat=nextPat(playPat)}nextT+=sm}
+  if(SQ.clock)while(clockT<ahead){sendAt([0xF8],clockT);clockT+=sm/6}
+  seqTimer=setTimeout(seqSched,25)}
+$('play').onclick=()=>{
+  if(seqOn){seqOn=false;clearTimeout(seqTimer);const t=performance.now();if(SQ.clock)sendAt([0xFC],t);pending.forEach(n=>sendAt([0x80|ch(),n,0],t));pending.clear();
+    document.querySelectorAll('#grid .cur').forEach(b=>b.classList.remove('cur'));$('play').textContent='▶ Lecture';$('play').setAttribute('aria-pressed','false');renderPats();log('out','Séquenceur arrêté')}
+  else{if(!out)showMsg("Connecte d'abord le synthé (« Connecter en USB » ou « Bluetooth ») pour entendre le séquenceur.");
+    seqOn=true;stepI=0;playPat=SQ.cur;nextT=performance.now()+30;clockT=nextT;if(SQ.clock)sendAt([0xFA],nextT-2);seqSched();
+    $('play').textContent='■ Stop';$('play').setAttribute('aria-pressed','true');renderPats();log('out','Séquenceur lancé à '+bpm()+' BPM'+(SQ.clock?', avec horloge MIDI':''))}
+};
+fillRoot();
+
+/* ---- lecteur de fichiers MIDI ---- */
+const GM=['Piano','Perc. chromatiques','Orgue','Guitare','Basse','Cordes','Ensemble','Cuivres','Anches','Flûtes','Lead synthé','Nappe synthé','Effets synthé','Ethnique','Percussions','Effets'];
+function parseMidi(buf){
+  const d=new Uint8Array(buf);let p=0;
+  const str=n=>{let s='';for(let i=0;i<n;i++)s+=String.fromCharCode(d[p++]);return s};
+  const u32=()=>(d[p++]<<24|d[p++]<<16|d[p++]<<8|d[p++])>>>0,u16=()=>d[p++]<<8|d[p++];
+  const vlq=()=>{let v=0,b;do{b=d[p++];v=(v<<7)|(b&127)}while(b&128&&p<d.length);return v};
+  if(str(4)!=='MThd')throw new Error("Ce n'est pas un fichier MIDI standard");
+  const hl=u32(),hs=p;u16();const ntr=u16(),div=u16();p=hs+hl;
+  let tpq=div,smpte=0;if(div&0x8000){smpte=(256-(div>>8))*(div&255)}
+  const ev=[];let name='';
+  for(let t=0;t<ntr&&p<d.length;t++){
+    const id=str(4),len=u32(),end=Math.min(d.length,p+len);if(id!=='MTrk'){p=end;t--;continue}
+    let tick=0,rs=0,ord=0;
+    while(p<end){
+      tick+=vlq();let s=d[p++];
+      if(s<0x80){s=rs;p--}else if(s<0xF0)rs=s;
+      if(s===0xFF){const ty=d[p++],l=vlq();if(ty===0x51)ev.push({tick,tempo:d[p]<<16|d[p+1]<<8|d[p+2],o:-1});
+        if(ty===0x03&&!name&&t===0)name=String.fromCharCode(...d.slice(p,p+l)).trim();p+=l}
+      else if(s===0xF0||s===0xF7){p+=vlq()}
+      else if(s>=0x80){const ty=s&0xF0,n=(ty===0xC0||ty===0xD0)?1:2;ev.push({tick,data:[s,...d.slice(p,p+n)],o:ord++});p+=n}
+      else break;
+    }
+    p=end;
+  }
+  ev.sort((a,b)=>a.tick-b.tick||a.o-b.o);
+  let tempo=500000,lt=0,lms=0;const out=[],chans={};
+  for(const e of ev){
+    lms+=smpte?(e.tick-lt)*1000/smpte:(e.tick-lt)*tempo/1000/tpq;lt=e.tick;
+    if(e.tempo){tempo=e.tempo;continue}
+    const c=e.data[0]&15,ty=e.data[0]&0xF0;
+    const C=chans[c]||(chans[c]={notes:0,prog:null});
+    if(ty===0x90&&e.data[2]>0)C.notes++;if(ty===0xC0&&C.prog===null)C.prog=e.data[1];
+    out.push({ms:lms,data:e.data,c});
+  }
+  return{ev:out,dur:lms,chans,name};
+}
+let song=null,fidx=0,fpos=0,fstart=0,fplaying=false,fTimer=null,fRaf=0;const factive=new Map(),enabled=new Set();
+const mmss=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const rate=()=>Math.max(25,Math.min(200,+$('frate').value||100))/100;
+function loadFile(f){
+  if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{fStop();song=parseMidi(r.result);
+    if(!song.ev.length)throw new Error('aucune note trouvée');
+    enabled.clear();Object.entries(song.chans).forEach(([c,C])=>{if(C.notes&&+c!==9)enabled.add(+c)});
+    if(!enabled.size)Object.keys(song.chans).forEach(c=>enabled.add(+c));
+    $('fname').textContent=song.name||f.name;
+    const nn=Object.values(song.chans).reduce((a,C)=>a+C.notes,0);
+    $('fmeta').textContent=mmss(song.dur)+' · '+Object.keys(song.chans).length+' canal(aux) · '+nn+' notes';
+    renderChans();$('player').hidden=false;fpos=0;updTime();log('out','Fichier chargé : '+f.name);
+  }catch(e){showMsg('Impossible de lire ce fichier : '+e.message)}};
+  r.readAsArrayBuffer(f);
+}
+function renderChans(){
+  $('chans').innerHTML=Object.entries(song.chans).sort((a,b)=>a[0]-b[0]).map(([c,C])=>{
+    const inst=+c===9?'Batterie (GM)':C.prog!==null?GM[C.prog>>3]+' ('+(C.prog+1)+')':'—';
+    return`<label><input type="checkbox" data-c="${c}" ${enabled.has(+c)?'checked':''}><span>Canal ${+c+1}<small>${inst} · ${C.notes} notes</small></span><i class="act" data-a="${c}"></i></label>`}).join('');
+}
+$('chans').addEventListener('change',e=>{const c=+e.target.dataset.c;if(e.target.checked)enabled.add(c);else{enabled.delete(c);silence(c)}});
+function xform(e){
+  if(!enabled.has(e.c))return null;
+  let[s,a,b]=e.data;const ty=s&0xF0;
+  if(ty===0xC0&&$('nopc').checked)return null;
+  const c=$('remap').checked?ch():e.c;
+  if(ty===0x80||ty===0x90){a+=(+$('ftr').value||0);if(a<0||a>127)return null}
+  return b===undefined?[ty|c,a]:[ty|c,a,b];
+}
+function silence(onlyC){
+  if(!out)return;
+  for(const[k,m]of factive){const[c,n,src]=k.split(':').map(Number);if(onlyC!==undefined&&src!==onlyC)continue;try{out.send([0x80|c,n,0])}catch(e){}factive.delete(k)}
+  if(onlyC===undefined){const cs=new Set([ch(),...Object.keys(song?song.chans:{}).map(Number)]);cs.forEach(c=>{try{out.send([0xB0|c,64,0]);out.send([0xB0|c,123,0])}catch(e){}})}
+}
+const LOOK=120;
+function pump(){
+  const now=performance.now(),r=rate(),hor=(now-fstart+LOOK)*r;
+  while(fidx<song.ev.length&&song.ev[fidx].ms<=hor){
+    const e=song.ev[fidx++],m=xform(e);
+    if(m&&out){const at=Math.max(now,fstart+e.ms/r);try{out.send(m,at)}catch(err){}
+      const ty=m[0]&0xF0,k=(m[0]&15)+':'+m[1]+':'+e.c;
+      if(ty===0x90&&m[2]>0)factive.set(k,1);else if(ty===0x80||ty===0x90)factive.delete(k);
+      if(ty===0x90&&m[2]>0){const dot=document.querySelector(`#chans [data-a="${e.c}"]`);if(dot){setTimeout(()=>{dot.classList.add('on');setTimeout(()=>dot.classList.remove('on'),90)},Math.max(0,at-now))}}}
+  }
+  if(fidx>=song.ev.length&&(now-fstart)*r>=song.dur+200){fStop(true);log('out','Fin du morceau');}
+}
+function updTime(){if(!song)return;const pos=fplaying?(performance.now()-fstart)*rate():fpos;$('ftime').textContent=mmss(Math.min(pos,song.dur))+' / '+mmss(song.dur);if(!seeking)$('seek').value=Math.round(1000*Math.min(1,pos/song.dur));if(fplaying)fRaf=requestAnimationFrame(updTime)}
+function fPlay(){
+  if(!song)return;if(!out){showMsg("Connecte d'abord le synthé (« Connecter en USB » ou « Bluetooth ») pour entendre le fichier.");return}
+  fidx=song.ev.findIndex(e=>e.ms>=fpos);if(fidx<0)fidx=song.ev.length;
+  if(!$('nopc').checked)[...enabled].forEach(c=>{const p=song.chans[c].prog;if(p!==null){const m=xform({c,data:[0xC0|c,p]});m&&out.send(m)}});
+  fstart=performance.now()-fpos/rate();fplaying=true;fTimer=setInterval(pump,25);pump();
+  $('fplay').textContent='❚❚ Pause';updTime();log('out','Lecture du fichier à '+mmss(fpos));
+}
+function fPause(){if(!fplaying)return;fpos=(performance.now()-fstart)*rate();fplaying=false;clearInterval(fTimer);cancelAnimationFrame(fRaf);setTimeout(()=>silence(),LOOK+10);$('fplay').textContent='▶ Lecture';updTime()}
+function fStop(end){if(fplaying){fplaying=false;clearInterval(fTimer);cancelAnimationFrame(fRaf);setTimeout(()=>silence(),LOOK+10)}fpos=0;$('fplay').textContent='▶ Lecture';if(song)updTime()}
+$('fplay').onclick=()=>fplaying?fPause():fPlay();
+$('fstop').onclick=()=>{fStop();log('out','Retour au début')};
+let seeking=false;
+$('seek').addEventListener('input',()=>{seeking=true;if(song)$('ftime').textContent=mmss(song.dur*$('seek').value/1000)+' / '+mmss(song.dur)});
+$('seek').addEventListener('change',()=>{seeking=false;if(!song)return;const was=fplaying;if(was)fPause();fpos=song.dur*$('seek').value/1000;if(was)setTimeout(fPlay,LOOK+20);else updTime()});
+$('frate').addEventListener('change',()=>{if(fplaying){fPause();setTimeout(fPlay,LOOK+20)}});
+$('ftr').addEventListener('change',()=>{if(fplaying)silence()});
+$('file').onchange=e=>loadFile(e.target.files[0]);
+const dz=$('drop');
+['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over')}));
+dz.addEventListener('drop',e=>loadFile(e.dataTransfer.files[0]));
+const oldPanic=$('panic').onclick;$('panic').onclick=()=>{if(fplaying)fPause();if(seqOn)$('play').click();oldPanic()};
+
+const showNot=()=>{$('notat').textContent=euro?'Do Ré Mi':'C D E';$('notat').setAttribute('aria-label','Notation des notes : '+(euro?'européenne':'anglo-saxonne'))};
+$('notat').onclick=()=>{euro=!euro;store.set('euro',euro);showNot();$('octv').textContent=octLabel();buildKb();renderKeys();fillRoot();renderGrid()};
+/* ---- enregistreur : notes, potentiomètres, molettes ; export en fichier MIDI standard ---- */
+let recOn=false,recT0=0,recEv=[],recTimer=0;
+function recAdd(data,t,src){if(!recOn||!data||!data.length)return;const s=data[0];if(s>=0xF0)return;if(src==='in'&&!$('recin').checked)return;if(src==='out'&&!$('recout').checked)return;
+  if(!recEv.length){const ty=s&0xF0;if(!(ty===0x90&&data[2]>0))return;recT0=t}recEv.push({t:Math.max(0,t-recT0),d:[...data]})}
+function recUI(){const has=recEv.length>0;$('recdl').disabled=$('recplay').disabled=$('recclr').disabled=!has||recOn;
+  const dur=has?recEv[recEv.length-1].t:0,notes=recEv.filter(e=>(e.d[0]&0xF0)===0x90&&e.d[2]>0).length;
+  $('recinfo').textContent=recOn?(has?'Enregistrement… '+notes+' notes':'En attente de la première note…'):has?mmss(dur)+' · '+notes+' notes · '+recEv.length+' messages':"Rien d'enregistré pour l'instant. L'enregistrement commence à la première note.";
+  $('rect').textContent=recOn&&has?mmss(performance.now()-recT0):mmss(dur)}
+$('rec').onclick=()=>{if(recOn){recOn=false;clearInterval(recTimer);const t=performance.now()-recT0;
+    // close any note still held
+    const held2=new Map();recEv.forEach(e=>{const ty=e.d[0]&0xF0,k=(e.d[0]&15)+':'+e.d[1];if(ty===0x90&&e.d[2]>0)held2.set(k,e.d[0]&15);else if(ty===0x80||ty===0x90)held2.delete(k)});
+    held2.forEach((c,k)=>recEv.push({t,d:[0x80|c,+k.split(':')[1],0]}));
+    $('rec').textContent='● Enregistrer';$('rec').setAttribute('aria-pressed','false');log('out','Enregistrement arrêté');recUI()}
+  else{recEv=[];recOn=true;$('rec').textContent='■ Arrêter';$('rec').setAttribute('aria-pressed','true');recTimer=setInterval(recUI,250);log('out','Enregistrement prêt : il commence à la première note');recUI()}};
+function smfBytes(ev,tempoBpm){const tpq=480,us=Math.round(60000000/tempoBpm),tr=[];let last=0;
+  const vlq=n=>{const b=[n&127];while(n>>=7)b.unshift((n&127)|128);return b};
+  tr.push(0,0xFF,0x51,3,(us>>16)&255,(us>>8)&255,us&255);
+  tr.push(0,0xFF,0x03,15,...[...'FM-1 controller'].map(c=>c.charCodeAt(0)));
+  for(const e of ev){const tick=Math.round(e.t*tpq*tempoBpm/60000);tr.push(...vlq(Math.max(0,tick-last)),...e.d);last=Math.max(last,tick)}
+  tr.push(0,0xFF,0x2F,0);const n=tr.length;
+  return new Uint8Array([0x4D,0x54,0x68,0x64,0,0,0,6,0,0,0,1,(tpq>>8)&255,tpq&255,0x4D,0x54,0x72,0x6B,(n>>>24)&255,(n>>16)&255,(n>>8)&255,n&255,...tr])}
+const recName=()=>'Enregistrement FM-1 '+new Date().toISOString().slice(0,16).replace('T',' ').replace(':','h')+'.mid';
+$('recdl').onclick=()=>{const b=new Blob([smfBytes(recEv,bpm())],{type:'audio/midi'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=recName();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);log('out','Fichier MIDI téléchargé')};
+$('recplay').onclick=()=>{loadFile(new File([smfBytes(recEv,bpm())],recName(),{type:'audio/midi'}));$('drop').scrollIntoView({behavior:'smooth',block:'start'})};
+$('recclr').onclick=()=>{recEv=[];recUI()};
+recUI();
+
+/* ---- firmwares : carnet, liste de vérification, profils de potentiomètres ---- */
+const PROFILES={
+  officiel:DEF.map(o=>({...o})),
+  open:[{n:'Volume',c:7,v:100},{n:'Panoramique',c:10,v:64},{n:'Expression',c:11,v:127},{n:'Glide (slide)',c:5,v:0},{n:'Brillance',c:74,v:64},{n:'Résonance',c:71,v:0},{n:'Réverb',c:91,v:20},{n:'Modulation',c:1,v:0}]
+};
+const FWDEF=[
+  {id:'officiel',name:'M-VAVE officiel',ver:'V16',note:"Firmware d'usine mis à jour. Les CC exacts sont dans le document FM-1 MIDI Control de M-VAVE.",knobs:PROFILES.officiel},
+  {id:'open',name:'FM1 Open (M-VAVE)',ver:'',note:"Firmware alternatif officiel. Potentiomètres réglés d'après la table de CC publiée par SynthHub pour FM1 Open V14.",knobs:PROFILES.open}
+];
+let FW=store.get('fwlog',null)||FWDEF.map(o=>({...o,knobs:o.knobs.map(k=>({...k}))}));
+let fwAct=store.get('fwact','officiel');
+const CHK=["Sauvegarder la mémoire du FM-1 (FM-1 Transporter), surtout si tu as des sons à toi","Vérifier que le firmware est compatible avec ta puce mémoire","Utiliser un câble USB qui transmet les données","Ouvrir l'installateur dans Chrome ou Edge sur ordinateur","Fermer cette page et les autres logiciels MIDI : ils peuvent occuper le port du FM-1","Ne rien débrancher pendant l'installation, même si le FM-1 disparaît un instant"];
+let chkSt=store.get('fwchk',[]);
+const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderFw(){
+  const a=FW.find(f=>f.id===fwAct);
+  $('fwcur').textContent=a?(a.name+(a.ver?' '+a.ver:'')):'Non renseigné';$('fwcurn').textContent=a?a.note:"Choisis « Activer » dans le carnet pour indiquer ce qui est installé.";
+  $('fwlog').innerHTML=FW.map(f=>`<div class="ent${f.id===fwAct?' act':''}" data-f="${escH(f.id)}"><div><b>${escH(f.name)}${f.ver?' · '+escH(f.ver):''}</b><small>${escH(f.note||'')}${f.knobs?' · potentiomètres mémorisés':''}</small></div>
+    <div class="btns">${f.id===fwAct?'<span class="lbl" style="align-self:center">Installé</span>':'<button data-x="act">Activer</button>'}<button data-x="mem" title="Mémoriser les potentiomètres actuels pour ce firmware">Mémoriser</button>${FWDEF.some(d=>d.id===f.id)?'':'<button data-x="del" aria-label="Retirer du carnet">×</button>'}</div></div>`).join('');
+}
+function renderChk(){
+  $('chk').innerHTML=CHK.map((t,i)=>`<li><label><input type="checkbox" data-c="${i}" ${chkSt[i]?'checked':''}><span class="${chkSt[i]?'done':''}">${escH(t)}</span></label></li>`).join('');
+}
+function renderChip(){const n=$('newchip').checked,m=$('chipmsg');
+  m.className=n?'warn':'ok';
+  m.textContent=n?"Nouvelle puce : beaucoup d'anciens firmwares de la communauté ne sauvegardent pas (réglages perdus, « save error ») et certains empêchent d'en installer un autre. Prends seulement ceux marqués compatibles « new » ou « any » sur The Firmware Hub."
+   :"Puce d'origine : la plupart des firmwares de la communauté sont compatibles. Vérifie quand même la mention de compatibilité sur la page de chaque firmware.";}
+$('newchip').checked=store.get('newchip',false);
+$('newchip').onchange=()=>{store.set('newchip',$('newchip').checked);renderChip()};
+$('chk').addEventListener('change',e=>{const i=+e.target.dataset.c;chkSt[i]=e.target.checked;store.set('fwchk',chkSt);renderChk()});
+$('chkr').onclick=()=>{chkSt=[];store.set('fwchk',chkSt);renderChk()};
+$('fwlog').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('.ent').dataset.f,f=FW.find(x=>x.id===id);if(!f)return;
+  if(b.dataset.x==='act'){fwAct=id;store.set('fwact',id);if(f.knobs){K=f.knobs.map(k=>({...k}));store.set('knobs',K);renderKnobs();log('out','Potentiomètres chargés pour '+f.name)}}
+  else if(b.dataset.x==='mem'){f.knobs=K.map(k=>({...k}));log('out','Potentiomètres mémorisés pour '+f.name)}
+  else if(b.dataset.x==='del'){FW=FW.filter(x=>x!==f);if(fwAct===id)fwAct=''}
+  store.set('fwlog',FW);store.set('fwact',fwAct);renderFw()});
+$('fwadd').addEventListener('submit',e=>{e.preventDefault();const n=$('fwn').value.trim();if(!n)return;
+  FW.push({id:'u'+Date.now(),name:n.slice(0,40),ver:$('fwv').value.trim().slice(0,16),note:$('fwo').value.trim().slice(0,140),knobs:null});
+  store.set('fwlog',FW);$('fwadd').reset();renderFw()});
+renderFw();renderChk();renderChip();
+/* ---- éditeur de son : les 155 paramètres d'une voix au format DX7 (VCED) + opérateurs actifs ; bibliothèque et fichiers .syx ---- */
+const OPP=[['R1','Vitesse 1',99],['R2','Vitesse 2',99],['R3','Vitesse 3',99],['R4','Vitesse 4',99],['L1','Niveau 1',99],['L2','Niveau 2',99],['L3','Niveau 3',99],['L4','Niveau 4',99],
+  ['BP','Point de rupture',99],['LD','Profondeur gauche',99],['RD','Profondeur droite',99],['LC','Courbe gauche',3],['RC','Courbe droite',3],['RS','Suivi des vitesses',7],
+  ['AMS','Sens. modulation amplitude',3],['KVS','Sens. vélocité',7],['OL','Niveau de sortie',99],['M','Mode (0 rapport, 1 fixe)',1],['FC','Fréquence grossière',31],['FF','Fréquence fine',99],['DET','Désaccord',14]];
+const ED_OP=['OL','FC','FF','DET','M','KVS','AMS','R1','R2','R3','R4','L1','L2','L3','L4','RS','BP','LD','RD','LC','RC'];
+const GLO={pitch:[[126,'Hauteur : vitesse 1',99],[127,'Vitesse 2',99],[128,'Vitesse 3',99],[129,'Vitesse 4',99],[130,'Niveau 1',99],[131,'Niveau 2',99],[132,'Niveau 3',99],[133,'Niveau 4',99]],
+  lfo:[[137,'Vitesse',99],[138,'Délai',99],[139,'Profondeur hauteur',99],[140,'Profondeur amplitude',99],[142,'Forme (0 tri, 1 dents ↓, 2 dents ↑, 3 carré, 4 sinus, 5 aléatoire)',5],[141,'Redémarre à chaque note',1],[143,'Sens. modulation hauteur',7]],
+  glob:[[144,'Transposition (24 = Do3)',48],[136,'Synchro des oscillateurs',1]]};
+const INIT=()=>{const v=new Array(156).fill(0);for(let o=0;o<6;o++){const b=o*21;[99,99,99,99,99,99,99,0,39,0,0,0,0,0,0,0,o===5?99:0,0,1,0,7].forEach((x,i)=>v[b+i]=x)}
+  [99,99,99,99,50,50,50,50].forEach((x,i)=>v[126+i]=x);v[134]=0;v[135]=0;v[136]=1;v[137]=35;v[138]=0;v[139]=0;v[140]=0;v[141]=1;v[142]=0;v[143]=3;v[144]=24;
+  [...'INIT VOICE'].forEach((c,i)=>v[145+i]=c.charCodeAt(0));v[155]=63;return v};
+let V=store.get('voice',null)||INIT(),edTab='op1',edOff=store.get('edoff',0),sysWarned=false;
+const vname=v=>String.fromCharCode(...v.slice(145,155)).replace(/[^\x20-\x7e]/g,' ').trimEnd();
+const opBase=o=>(6-o)*21; // OP6 comes first in the DX7 data
+function sysParam(p,val,quiet){const q=p>=126?p+edOff:p,grp=q>=128?1:0;
+  if(out&&out!==bleOut&&!sysexOK&&!sysWarned){sysWarned=true;showMsg("Pour l'éditeur en USB, il faut l'accès SysEx : appuie de nouveau sur « Connecter en USB » et accepte la demande du navigateur. En Bluetooth, rien à faire.")}
+  send([0xF0,0x43,0x10|ch(),grp,q&127,val&127,0xF7],quiet?null:'SysEx paramètre '+p+' = '+val)}
+const throttle=new Map();
+function setP(p,val){V[p]=val;store.set('voice',V);clearTimeout(throttle.get(p));throttle.set(p,setTimeout(()=>sysParam(p,val),25))}
+function edRow(p,label,max,fmt){const val=V[p],shown=fmt?fmt(val):val;return`<label class="edr"><span>${escH(label)}</span><input type="range" min="0" max="${max}" value="${val}" data-p="${p}"><b>${shown}</b></label>`}
+const detFmt=v=>(v-7>0?'+':'')+(v-7);
+function renderEd(){$('edname').value=vname(V);$('edalg').value=V[134]+1;$('algv').textContent=V[134]+1;$('edfb').value=V[135];$('fbv').textContent=V[135];$('edoff').value=edOff;
+  const tabs=[1,2,3,4,5,6].map(o=>['op'+o,'OP'+o]).concat([['pitch','Enveloppe de hauteur'],['lfo','LFO'],['glob','Global']]);
+  $('edtabs').innerHTML=tabs.map(([k,l])=>{const o=+k.slice(2),off=k.startsWith('op')&&!(V[155]>>(6-o)&1);return`<button role="tab" data-t="${k}" aria-selected="${k===edTab}" class="${k===edTab?'sel':''}${off?' muted':''}">${l}</button>`}).join('');
+  let h='';
+  if(edTab.startsWith('op')){const o=+edTab.slice(2),b=opBase(o),on=V[155]>>(6-o)&1;
+    h=`<label class="edr edon"><span>Opérateur ${o} actif</span><input type="checkbox" data-on="${o}" ${on?'checked':''}></label>`+
+      ED_OP.map(k=>{const i=OPP.findIndex(x=>x[0]===k);return edRow(b+i,OPP[i][1],OPP[i][2],k==='DET'?detFmt:null)}).join('')}
+  else h=GLO[edTab].map(([p,l,m])=>edRow(p,l,m)).join('');
+  $('edgrid').innerHTML=h}
+$('edgrid').addEventListener('input',e=>{const t=e.target;if(t.dataset.p===undefined)return;const p=+t.dataset.p,v=+t.value;setP(p,v);const b=t.parentNode.querySelector('b');b.textContent=(p%21===20&&p<126)?detFmt(v):v});
+$('edgrid').addEventListener('change',e=>{const t=e.target;if(!t.dataset.on)return;const o=+t.dataset.on,bit=1<<(6-o);setP(155,t.checked?V[155]|bit:V[155]&~bit);renderEd()});
+$('edtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;edTab=b.dataset.t;renderEd()});
+$('edalg').oninput=()=>{setP(134,+$('edalg').value-1);$('algv').textContent=$('edalg').value};
+$('edfb').oninput=()=>{setP(135,+$('edfb').value);$('fbv').textContent=$('edfb').value};
+$('edname').onchange=()=>{const n=($('edname').value.replace(/[^\x20-\x7e]/g,'')+'          ').slice(0,10);for(let i=0;i<10;i++)setP(145+i,n.charCodeAt(i))};
+$('edoff').onchange=()=>{edOff=+$('edoff').value;store.set('edoff',edOff)};
+function sendAll(){for(let p=0;p<156;p++)sysParam(p,V[p],true);log('out','Son « '+vname(V)+' » envoyé au FM-1 (156 réglages)')}
+$('edsend').onclick=()=>{if(!out){showMsg("Connecte d'abord le synthé (« Connecter en USB » ou « Bluetooth »).");return}sendAll()};
+$('edinit').onclick=()=>{V=INIT();store.set('voice',V);renderEd();if(out)sendAll()};
+// one DX7 voice in a .syx file (VCED, 155 bytes + checksum) and the packed 32-voice bank (VMEM)
+const ck=a=>(128-(a.reduce((x,y)=>x+y,0)&127))&127;
+function syxOne(v){const d=v.slice(0,155).map(x=>x&127);return new Uint8Array([0xF0,0x43,0x00,0x00,0x01,0x1B,...d,ck(d),0xF7])}
+function unpackVMEM(m){const v=new Array(156).fill(0);for(let o=0;o<6;o++){const s=o*17,b=o*21;for(let i=0;i<11;i++)v[b+i]=m[s+i];
+    v[b+11]=m[s+11]&3;v[b+12]=(m[s+11]>>2)&3;v[b+13]=m[s+12]&7;v[b+20]=(m[s+12]>>3)&15;v[b+14]=m[s+13]&3;v[b+15]=(m[s+13]>>2)&7;v[b+16]=m[s+14];v[b+17]=m[s+15]&1;v[b+18]=(m[s+15]>>1)&31;v[b+19]=m[s+16]}
+  for(let i=0;i<8;i++)v[126+i]=m[102+i];v[134]=m[110]&31;v[135]=m[111]&7;v[136]=(m[111]>>3)&1;v[137]=m[112];v[138]=m[113];v[139]=m[114];v[140]=m[115];
+  v[141]=m[116]&1;v[142]=(m[116]>>1)&7;v[143]=(m[116]>>4)&7;v[144]=m[117];for(let i=0;i<10;i++)v[145+i]=m[118+i];v[155]=63;return v}
+function readSyx(buf){const d=new Uint8Array(buf),found=[];
+  for(let i=0;i<d.length;i++){if(d[i]!==0xF0||d[i+1]!==0x43)continue;const f=d[i+3],hi=d[i+4],lo=d[i+5],n=hi<<7|lo,st=i+6;
+    if(f===0&&n===155&&st+155<=d.length){const v=[...d.slice(st,st+155),63];found.push(v);i=st+155}
+    else if(f===9&&n===4096&&st+4096<=d.length){for(let k=0;k<32;k++)found.push(unpackVMEM(d.slice(st+k*128,st+k*128+128)));i=st+4096}}
+  return found}
+let LIB=store.get('lib',[]);
+function renderLib(){$('edlib').innerHTML=LIB.length?LIB.map((s,i)=>`<div class="ent"><div><b>${escH(s.name||vname(s.v))}</b><small>${s.src?escH(s.src):'Enregistré ici'}</small></div><div class="btns"><button data-i="${i}" data-x="load">Charger</button><button data-i="${i}" data-x="del" aria-label="Retirer ${escH(s.name||'')}">×</button></div></div>`).join(''):'<p class="note">Aucun son enregistré. « Enregistrer ce son » garde le son de l\'éditeur ; « Importer » lit un fichier .syx de DX7 (1 son ou banque de 32).</p>'}
+$('edlib').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;
+  if(b.dataset.x==='load'){V=LIB[i].v.slice();store.set('voice',V);renderEd();if(out)sendAll();else showMsg("Son chargé dans l'éditeur. Connecte le synthé puis « Envoyer tout au FM-1 ».")}
+  else{LIB.splice(i,1);store.set('lib',LIB);renderLib()}});
+$('edsave').onclick=()=>{LIB.unshift({name:vname(V),v:V.slice()});LIB=LIB.slice(0,200);store.set('lib',LIB);renderLib()};
+$('edexp').onclick=()=>{const b=new Blob([syxOne(V)],{type:'application/octet-stream'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(vname(V)||'son').replace(/[^\w\- ]/g,'').trim()+'.syx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+$('edimp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const vs=readSyx(r.result);
+  if(!vs.length){showMsg("Ce fichier ne contient pas de son au format DX7 (.syx d'1 son ou banque de 32).");return}
+  vs.reverse().forEach(v=>LIB.unshift({name:vname(v),v,src:f.name}));LIB=LIB.slice(0,200);store.set('lib',LIB);renderLib();log('out',vs.length+' son(s) importé(s) de '+f.name);e.target.value=''};r.readAsArrayBuffer(f)};
+// a parameter change coming from the FM-1 (if its firmware sends them) updates the editor
+function sysIn(d){if(d.length===7&&d[0]===0xF0&&d[1]===0x43&&(d[2]&0xF0)===0x10&&d[3]<2){let p=d[3]*128+d[4];if(p>=126)p-=edOff;if(p>=0&&p<156){V[p]=d[5];store.set('voice',V);renderEd()}return true}return false}
+renderEd();renderLib();
+
+showNot();buildKb();$('octv').textContent=octLabel();renderKnobs();showPg();renderGrid();
+if(!navigator.requestMIDIAccess&&!navigator.bluetooth){setLed('err','Ni MIDI USB ni Bluetooth dans ce navigateur')}
+/* ---- appli installable : hors ligne, installation, mise à jour ---- */
+const FMV=(document.querySelector('meta[name=fmv]')||{}).content||'';
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/i.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('inst').hidden=false});
+$('inst').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('inst').hidden=true};
+const vfmt=v=>{const m=/(\d{4})-(\d\d)-(\d\d)-(\d\d)(\d\d)/.exec(v||'');return m?`${+m[3]}/${m[2]}/${m[1]} ${m[4]}h${m[5]}`:(v||'inconnue')};
+$('upd').onclick=async()=>{$('msg').classList.remove('show');
+  if(!/^https?:$/.test(location.protocol)||!/^\d{4}-/.test(FMV)){showMsg(location.protocol==='file:'?"C'est un fichier enregistré : télécharge la dernière version depuis GitHub pour le mettre à jour.":"Cette copie affiche toujours la dernière version publiée. Pour l'appli installée, ouvre-la depuis son adresse GitHub et appuie sur « Mise à jour ».");return}
+  $('upd').textContent='⟳ Vérification…';
+  try{const t=await (await fetch('sw.js?check='+Date.now(),{cache:'no-store'})).text(),m=/VERSION\s*=\s*'([^']+)'/.exec(t),latest=m?m[1]:'';
+    if(!latest)throw new Error('version introuvable');
+    if(latest===FMV){$('msg').classList.add('show','okmsg');$('msg').textContent='✓ Tu as la dernière version ('+vfmt(FMV)+').'}
+    else{$('msg').classList.add('show','okmsg');$('msg').innerHTML='Nouvelle version : '+vfmt(latest)+' (tu as '+vfmt(FMV)+'). <button id="updgo" class="btn-acc">Mettre à jour</button>';
+      $('updgo').onclick=async()=>{try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}setTimeout(()=>location.reload(),500)}}}
+  catch(e){showMsg('Impossible de vérifier : '+(navigator.onLine?"l'adresse de l'appli ne répond pas.":'pas de connexion internet.'))}
+  $('upd').textContent='⟳ Mise à jour'};
+}
+</script>
+</body>
+</html>

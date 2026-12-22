@@ -1478,8 +1478,8 @@ body.v-land[data-tab=x]{padding-bottom:12px!important}
 </div></section>
 <section class="midi"><div class="box">
   <h2>MIDI controller</h2>
-  <p class="empty" style="font-size:15px;margin-top:6px">Plug your controller in over USB, click “Connect”, then click “Learn” next to a function and move the matching button, fader or jog wheel on the controller. Mappings are kept in this browser.</p>
-  <div class="mbar"><button id="mconn" style="background:#f4f8ff;color:#111;font-weight:600;border:0">Connect</button><span class="led" id="mled"><i></i><span id="mstat">Not connected</span></span>
+  <p class="empty" style="font-size:15px;margin-top:6px">Plug your controller in over USB and click “Connect”, or use “Bluetooth” for a wireless MIDI controller (such as the M-VAVE FM-1: long-press HOME to turn its Bluetooth on). Keys you don’t map play the Keys synth. To map a function, click “Learn” next to a function and move the matching button, fader or jog wheel on the controller. Mappings are kept in this browser.</p>
+  <div class="mbar"><button id="mconn" style="background:#f4f8ff;color:#111;font-weight:600;border:0">Connect</button><button id="mble" title="Connect a Bluetooth MIDI controller, such as the M-VAVE FM-1 (Chrome or Edge on Android or a computer)">Bluetooth</button><span class="led" id="mled"><i></i><span id="mstat">Not connected</span></span>
     <select id="min" aria-label="MIDI input"><option value="">—</option></select>
     <span id="mlast" class="mono lbl"></span><button id="mclr" style="margin-left:auto">Clear all</button></div>
   <p id="mmsg"></p>
@@ -3354,6 +3354,23 @@ $('#mconn').onclick=async()=>{$('#mmsg').classList.remove('show');
   try{macc=await navigator.requestMIDIAccess();macc.onstatechange=fillIns;fillIns()}
   catch(e){$('#mled').className='led err';$('#mstat').textContent='Access denied';mErr('MIDI access was denied or blocked ('+e.name+'). If the page is shown inside Claude, open it in its own tab, or use the HTML file version in Chrome.')}};
 $('#min').onchange=pickIn;renderMaps();
+/* Bluetooth MIDI controllers (BLE MIDI through Web Bluetooth): their notes and knobs go through the same mappings as USB; unmapped keys play the Keys synth */
+{const SVC='03b80e5a-ede8-4b33-a751-6ce34ec4c700',CHR='7772e5db-3868-4112-a1a9-f2669d106bf3';
+ const len=s=>{const t=s&0xF0;if(s>=0xF8||s===0xF6)return 0;if(t===0xC0||t===0xD0||s===0xF1||s===0xF3)return 1;if(s===0xF2)return 2;return s>=0xF0?0:2};
+ const parse=(p,f)=>{let i=1,rs=0;while(i<p.length){let b=p[i];if(b&0x80){i++;if(i>=p.length)break;b=p[i];if(b&0x80){if(b===0xF0){while(i<p.length&&p[i]!==0xF7)i++;i++;rs=0;continue}if(b>=0xF8){i++;continue}rs=b;i++}}
+   if(!rs){i++;continue}const n=len(rs),m=[rs];for(let k=0;k<n&&i<p.length;k++)m.push(p[i++]&0x7F);if(m.length===n+1)f(m);if(n===0)rs=0}};
+ let dev=null;
+ async function open(d){const g=await d.gatt.connect(),sv=await g.getPrimaryService(SVC),c=await sv.getCharacteristic(CHR);await c.startNotifications();
+   c.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value;parse(new Uint8Array(v.buffer,v.byteOffset,v.byteLength),m=>onMidi({data:Uint8Array.from(m)}))});
+   dev=d;$('#mled').className='led on';$('#mstat').textContent='Connected over Bluetooth: '+(d.name||'controller');$('#mble').textContent='Bluetooth ✓';
+   d.addEventListener('gattserverdisconnected',lost,{once:true})}
+ async function lost(){$('#mled').className='led err';$('#mstat').textContent='Bluetooth lost: reconnecting…';$('#mble').textContent='Bluetooth';
+   for(let k=0;k<3&&dev;k++){await new Promise(r=>setTimeout(r,1500*(k+1)));try{await open(dev);return}catch(e){}}
+   $('#mstat').textContent='Bluetooth disconnected';mErr('The Bluetooth controller disconnected. Bring it closer and press “Bluetooth” again.')}
+ $('#mble').onclick=async()=>{$('#mmsg').classList.remove('show');
+   if(!navigator.bluetooth){mErr('This browser cannot use Bluetooth from a web page. Use Chrome or Edge on Android, Windows, Mac or Linux (not iPhone, not Firefox). Inside Claude the frame blocks Bluetooth: open the app from its web address.');return}
+   try{const d=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]}],optionalServices:[SVC]});$('#mstat').textContent='Connecting to '+(d.name||'the controller')+'…';await open(d)}
+   catch(e){if(e.name!=='NotFoundError'){$('#mled').className='led err';mErr('Bluetooth connection failed ('+e.name+'): '+e.message)}else mErr('No device chosen. Check that the controller’s Bluetooth is on and that it is not already connected to another phone or computer.')}}}
 
 if(location.protocol==='file:'||!/claude/i.test(location.hostname)){$('#na').classList.add('file');$('#naflag').textContent='Available';$('#nah').textContent='Live features: available here';$('#nap').textContent='You are running the mixer outside Claude (HTML file or installed app), so the microphone, headphones output, music-server streaming and MIDI controller below can be used. The browser will ask for permission the first time.'}
 /* ---------- help mode: “?” explains any control ---------- */
@@ -3517,6 +3534,7 @@ const HELP=[
  ['.trk button','→ A / → B','Downloads the track from your server and loads it on deck A or B.'],
  ['.tbpm','BPM','The track’s tempo: from its tag when your server has one, or as measured by the mixer the last time you loaded it (remembered in this browser). — means not known yet. In the load window, press the BPM title to sort.'],
  ['#sout','Disconnect','Signs out and forgets the saved login.'],
+ ['#mble','Bluetooth (MIDI)','Connects a Bluetooth MIDI controller, such as the M-VAVE FM-1 (long-press HOME on the FM-1 to turn its Bluetooth on). Keys you have not mapped play the Keys synth; mapped buttons and knobs work as over USB. Chrome or Edge on Android or a computer.'],
  ['#mconn','Connect (MIDI)','Asks the browser for access to your MIDI controller and lists the devices found.'],
  ['#min','MIDI input','Picks which plugged-in controller this page listens to.'],
  ['.mrow .lrn','Learn','Click, then move a button, fader or jog wheel on your controller: it gets assigned to this function.'],
