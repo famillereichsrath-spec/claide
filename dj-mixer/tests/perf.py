@@ -109,6 +109,13 @@ async def run(br, engine):
     await E("djTab('s')")
     for sty in ['fecho', 'brake', 'roll']:
         add(await phase('everything + transition ' + sty, f"(()=>{{document.getElementById('afb').value='8';const x=document.getElementById('xf');x.value=+x.value<500?0:1000;x.dispatchEvent(new Event('input',{{bubbles:true}}));djDecks.forEach(d=>{{if(!d.playing){{d.seek(10);d.start()}}}});window.djTransNext='{sty}';document.getElementById('afade').click()}})()", 5))
+    # Sync latched (B follows A) while everything runs: the speed must not be pushed around by a busy screen
+    await E("""(()=>{djDecks.forEach(d=>{if(!d.playing)d.start()});if(window.psOff)psOff();const b=document.querySelector('.psy[data-psy="0"]');if(b)b.click()})()""")
+    await p.wait_for_timeout(6000)
+    await E("window._nd=[];window._ndt=setInterval(()=>_nd.push(djDecks[1].nudge||1),100)")
+    await p.wait_for_timeout(8000)
+    nd = await E("(()=>{clearInterval(_ndt);if(window.psOff)psOff();return [_nd.length,_nd.filter(x=>Math.abs(x-1)>0.005).length]})()")
+    check(f'[{eng}] Sync holds the speed steady under load', nd[0] > 50 and nd[1] <= nd[0] * 0.05, '%d of %d readings nudged' % (nd[1], nd[0]))
     panic = await E("(()=>{djPanic();return [djFxs[0].on,djFxs[1].on,djKv[0].flt,djKv[1].flt,document.getElementById('bbplay').getAttribute('aria-pressed'),document.getElementById('kyarp').getAttribute('aria-pressed'),document.getElementById('kysq').getAttribute('aria-pressed'),djDecks.some(d=>d.playing)]})()")
     await p.wait_for_timeout(500)
     check(f'[{eng}] Panic cleans the sound and the music keeps playing', panic == [False, False, 0, 0, 'false', 'false', 'false', True], panic)
