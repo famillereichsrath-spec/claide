@@ -80,4 +80,8 @@ jobs:
         with:
           path: _site
 
+      - name: Attendre que GitHub enregistre le paquet du site (évite « No artifacts named github-pages »)
+
+        run: sleep 20
+
       - uses: actions/deploy-pages@v4
