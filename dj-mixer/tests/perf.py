@@ -4,7 +4,7 @@
 
 A heavy live set is played twice, once with each sound engine: the audio thread (default), then the
 main-thread "compatibility" engine with its default 4096 buffer (with 2048 that engine has a few audio
-gaps under this load, which is why 4096 is the default everywhere since 3.13.1): track changes while playing, effects, three effects at once,
+gaps under this load, which is why 4096 is the default everywhere since 3.13.1): track changes while playing (both deck waveforms zoomed in), effects, three effects at once,
 filter sweeps, Keys arpeggiator and sequencer, beatbox, transitions, Panic. The app's own resource monitor
 (window.djMon) measures it. Any limit exceeded fails the test, which stops the publish.
 """
@@ -61,6 +61,8 @@ async def run(br, engine):
     eng = await E('djEngine')
     await p.set_input_files('#f0', TR[0]); await p.set_input_files('#f1', TR[1]); await p.wait_for_timeout(7000)
     await E("djTab('s');const x=document.getElementById('xf');x.value=500;x.dispatchEvent(new Event('input',{bubbles:true}));djDecks.forEach(d=>d.start());djMon.fps(true)")
+    # both deck waveforms zoomed in for the whole set (the view pages ahead while playing)
+    await E("if(window.djWZ)djWZ.forEach(z=>{z.z=8;z.v0=0;z.pan=0})")
     await p.wait_for_timeout(2000)
     mem0 = (await E('djMon.stats()'))['heapMB'] or 0
     worst = {'lag': 0, 'busy': 0, 'fps': 999, 'phase_lag': '', 'phase_busy': '', 'phase_fps': ''}
