@@ -8,6 +8,7 @@ on:
   push:
     branches: [main]
     paths: ["dj-mixer/**", "fm1-controller/**", ".github/workflows/dj-mixer-pages.yml"]
+  workflow_dispatch: # relancer à la main (par ex. quand GitHub rate la mise en ligne)
   workflow_dispatch:
 
 permissions:
