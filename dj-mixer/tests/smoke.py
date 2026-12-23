@@ -82,6 +82,15 @@ async def main():
         fb = await E("djFirstBeatAsync(djDecks[0]).then(f=>f&&+f.t.toFixed(3))")
         check('first beat found on the first kick', fb is not None and abs(fb - 0.125) < 0.03, fb)
 
+        await p.wait_for_timeout(2500)
+        bd = await E("(b=>b&&b.done?[b.at(1,2),b.n]:null)(djBands(djDecks[0].buf))")
+        check('waveform colours worked out (bass / mids / highs)', bd is not None and bd[0].startswith('rgb('), bd)
+        smc = await E("""(()=>{const M=a=>onMidi({data:Uint8Array.from(a)});const b=document.getElementById('smcgo');b.click();b.click();
+            M([0xE0,0x7F,0x7F]);const v=+document.querySelector('[data-fad="0"]').value;const x0=+document.getElementById('xf').value;for(let k=0;k<5;k++)M([0xB0,19,1]);
+            const x1=+document.getElementById('xf').value;M([0x90,0x5D,127]);M([0x90,0x5D,0]);const pn=djLogQ.some(e=>e.k==='panic');
+            document.getElementById('smcun').click();return [v,x1-x0,pn]})()""")
+        check('SMC-Mixer layout: fader, endless knob and Panic button work', smc[0] == 100 and smc[1] > 0 and smc[2], smc)
+
         await E("djTab('a');djDecks[0].start()")
         p0 = await E("djDecks[0].pos()")
         await p.wait_for_timeout(1500)
