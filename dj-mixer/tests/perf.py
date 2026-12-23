@@ -120,6 +120,8 @@ async def run(br, engine):
     await p.wait_for_timeout(500)
     check(f'[{eng}] Panic cleans the sound and the music keeps playing', panic == [False, False, 0, 0, 'false', 'false', 'false', True], panic)
     s = await E('djMon.stats()'); log = await E("djLogQ.filter(e=>e.k==='error').map(e=>e.m+' '+(e.x||'').slice(0,160))")
+    sp = await E("djLogQ.filter(e=>e.k==='tempo'&&/sent again/.test(e.m)).map(e=>e.m)")
+    check(f'[{eng}] the sound always played at the tempo set (no speed correction needed)', not sp, sp[:3])
     mem1 = s['heapMB'] or 0
     check(f'[{eng}] no JavaScript errors', len(errs) <= LIMITS['errors'] and not log, (errs + log)[:5])
     check(f'[{eng}] no freeze of 200 ms or more', tot['freezes'] <= LIMITS['freezes'], tot['freezes'])
