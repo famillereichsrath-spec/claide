@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DJ mixer v3.17</title>
+<title>DJ mixer v3.17.1</title>
 <meta name="djv" content="__DJV__">
 <script>
 /* ===== 3.13 log: errors and unusual behaviour, collected from the very first line (Setup › Advanced › Monitor & log) ===== */
@@ -117,7 +117,7 @@ body.edit>[data-pid]{margin-top:14px}
 @media(max-width:900px){.rig{grid-template-columns:minmax(0,1fr)}.mixer{order:3}}
 </style>
 <header class="top">
-  <div><h1>DJ mixer <small style="font-size:.4em;vertical-align:middle;-webkit-text-fill-color:#ffdf00">v3.17</small></h1>
+  <div><h1>DJ mixer <small style="font-size:.4em;vertical-align:middle;-webkit-text-fill-color:#ffdf00">v3.17.1</small></h1>
   <p>Drop an audio file on each deck (MP3, AAC, OGG, and lossless WAV, FLAC, AIFF, Apple Lossless), or stream from your own music server. Two demo loops made by the page are already loaded so you can try it. Play the <b>Keys</b> synth with its arpeggiator and sequencer, or let <b>Automix</b> (in More on a phone) play a whole playlist, beat-matched, or mix yourself with Sync A / Sync B, the beatbox, the sampler and the effects. Lost? Press the yellow <b>?</b> button, then click any control to see what it does. Microphone, headphones output, streaming and MIDI are at the bottom: they work in the HTML file version only.</p></div>
   <div style="display:flex;align-items:center;gap:16px"><svg class="flag" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true" style="flex:none;border-radius:8px;box-shadow:0 8px 20px -8px #000"><rect width="96" height="68" fill="#00a650"/><path d="M48 7 89 34 48 61 7 34Z" fill="#ffdf00"/><circle cx="48" cy="34" r="16" fill="#002776"/><path d="M33 30c10-4 21-3 31 4" stroke="#fff" stroke-width="3" fill="none"/><g fill="#fff"><circle cx="42" cy="39" r="1.2"/><circle cx="50" cy="42" r="1.2"/><circle cx="55" cy="38" r="1"/><circle cx="45" cy="44" r="1"/></g></svg><svg class="emb emb-wolf" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><defs><linearGradient id="wsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2a52"/><stop offset="1" stop-color="#3a5288"/></linearGradient></defs><rect width="96" height="68" fill="url(#wsky)"/><circle cx="64" cy="24" r="16" fill="#eef3fb"/><circle cx="58" cy="19" r="2.5" fill="#cfd9ea"/><circle cx="70" cy="30" r="1.8" fill="#cfd9ea"/><g fill="#eef3fb"><circle cx="12" cy="10" r="1"/><circle cx="28" cy="18" r="1"/><circle cx="88" cy="8" r="1"/><circle cx="20" cy="30" r=".8"/></g><path d="M0 68V58c8-3 18-4 26-3l6-6 2-9 3-5 1-6 3 3 3-1 5-6 9-6-3 6 3 1-6 5-1 6 2 8 3 7 7 3 1 3c10 2 18 6 26 11Z" fill="#05080f"/></svg><svg class="emb emb-hero" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#1a2350"/><path d="M48 6 76 14v18c0 15-12 25-28 30C32 57 20 47 20 32V14Z" fill="#ff4040" stroke="#ffc531" stroke-width="3"/><path d="m48 20 4.6 9.4 10.4 1.5-7.5 7.3 1.8 10.3L48 43.6l-9.3 4.9 1.8-10.3-7.5-7.3 10.4-1.5Z" fill="#ffc531"/></svg><svg class="emb emb-lightning" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#2a0d0d"/><g stroke="#ff7a2e" stroke-width="3" stroke-linecap="round" opacity=".8"><path d="M8 22h22M4 34h24M10 46h18"/></g><path d="M58 4 34 38h14l-8 26 28-38H54l10-22Z" fill="#ffd21f" stroke="#d81e1e" stroke-width="2" stroke-linejoin="round"/></svg><svg class="emb emb-neon" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#120630"/><defs><linearGradient id="nsun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe14d"/><stop offset="1" stop-color="#ff3fd2"/></linearGradient></defs><circle cx="48" cy="34" r="20" fill="url(#nsun)"/><g fill="#120630"><rect x="26" y="34" width="44" height="2"/><rect x="26" y="40" width="44" height="3"/><rect x="26" y="47" width="44" height="4"/></g><path d="M0 54h96M0 60h96M48 54 20 68M48 54 76 68M48 54v14" stroke="#22e3ff" stroke-width="1.5"/></svg><svg class="emb emb-ocean" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#063845"/><circle cx="70" cy="18" r="9" fill="#ffd38a"/><path d="M0 40c12-8 24-8 36 0s24 8 36 0 18-6 24-4v32H0Z" fill="#2ee6c5"/><path d="M0 50c12-7 24-7 36 0s24 7 36 0 18-5 24-3v21H0Z" fill="#0f8f9c"/></svg><svg class="emb emb-sunset" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><defs><linearGradient id="ssky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b1f6b"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs><rect width="96" height="68" fill="url(#ssky)"/><circle cx="48" cy="44" r="16" fill="#ffc857"/><rect y="44" width="96" height="24" fill="#33143e"/><path d="M14 52h20M58 56h24M30 62h36" stroke="#ff8a3d" stroke-width="2" stroke-linecap="round"/></svg><svg class="emb emb-forest" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#14301d"/><circle cx="76" cy="16" r="7" fill="#ffd27a"/><g fill="#8ee05a"><path d="M20 62 32 18l12 44Z"/><path d="M44 62 54 28l10 34Z" opacity=".8"/></g><g fill="#2f6a3d"><path d="M60 62 72 24l12 38Z"/><path d="M2 62 12 32l10 30Z"/></g><rect y="60" width="96" height="8" fill="#0b1a10"/></svg>
   <label class="thm"><span class="lbl">Theme</span><select id="skin" aria-label="Color theme"><option value="brazil">Brazil</option><option value="dark">Dark</option><option value="wolf">Wolf (moonlit night)</option><option value="hero">Hero (red &amp; gold)</option><option value="lightning">Lightning (speed)</option><option value="neon">Neon</option><option value="ocean">Ocean</option><option value="sunset">Sunset</option><option value="forest">Forest</option></select></label>
@@ -2516,10 +2516,10 @@ function frame(){
     if(cv.width!==Math.round(W*dp)||cv.height!==Math.round(H*dp)){cv.width=Math.round(W*dp);cv.height=Math.round(H*dp)}
     const g=cv.getContext('2d');g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,W,H);
     const col=SK[i?'b':'a'],p=djHeard(d);
-    d._lzd=false;if(d.pk&&window.djLZD&&(d._lzd=!!djLZD(i,g,W,H,d,col,p))){$('#tm'+i).textContent=fmt(p);$('#rm'+i).textContent='−'+fmt((d.dur-p)/(d.rate||1))}
+    if(d.pk&&window.djLZD&&djLZD(i,g,W,H,d,col,p)){$('#tm'+i).textContent=fmt(p);$('#rm'+i).textContent='−'+fmt((d.dur-p)/(d.rate||1))}
     else if(d.pk){const n=d.pk.length,x0=p/d.dur*W;
       /* the waveform is drawn once into two cached images (played colour / dim) and copied each frame: much less work for the tablet */
-      const bd=window.djWCol&&window.djBands?djBands(d.buf,1):null,cm=!!(bd&&bd.done);
+      const bd=window.djWCol&&window.djBands?djBands(d.buf):null,cm=!!(bd&&bd.done);
       const key=W+'x'+H+'x'+dp+col+(cm?'c':'');if(!d._wc||d._wc.pk!==d.pk||d._wc.key!==key){const mk=(c,al)=>{const o=document.createElement('canvas');o.width=Math.round(W*dp);o.height=Math.round(H*dp);const q=o.getContext('2d');q.setTransform(dp,0,0,dp,0,0);q.globalAlpha=al||1;q.fillStyle=c||'#fff';for(let x=0;x<W;x+=2){const v=d.pk[Math.floor(x/W*n)]*(H/2-6);if(!c)q.fillStyle=bd.at(x/W*d.dur,(x+2)/W*d.dur);q.fillRect(x,H/2-v,1.4,v*2||1)}return o};
         /* colours by sound: what is coming is bright, what has played is dimmed */
         d._wc=cm?{pk:d.pk,key,cm,a:mk(null,0.3),b:mk(null,1)}:{pk:d.pk,key,a:mk(col),b:mk('rgba(244,248,255,.32)')}}
@@ -5800,7 +5800,7 @@ body.v-big.v-cmp .fxrow .kb.fxx,body.v-big.v-cmp .dfx .kb.fxx{width:40px!importa
      g.fillStyle='rgba(255,255,255,.07)';g.fillRect(0,0,x0,H);
      g.font='10px Sora';g.textAlign='center';for(let s2=5;s2<30;s2+=5){const x=x0+s2*pps;g.fillStyle=s2%10?'rgba(255,255,255,.08)':'rgba(255,255,255,.16)';g.fillRect(Math.round(x),0,1,H);if(s2%10===0){g.fillStyle='rgba(244,248,255,.6)';g.fillText('+'+s2+' s',x,H-3)}}
      decks.forEach((d,i)=>{const y0=i*lh,mid=y0+lh/2;if(!d.buf){g.fillStyle='rgba(244,248,255,.35)';g.font='12px Sora';g.textAlign='center';g.fillText('Deck '+'AB'[i]+': no track',W/2,mid+4);return}
-       const e=env(d.buf),r=d.rate||1,p=posNow(d),dt=2/pps*r,bd=window.djWCol&&window.djBands?djBands(d.buf,1):null,P=bd&&bd.done?{}:null;
+       const e=env(d.buf),r=d.rate||1,p=posNow(d),dt=2/pps*r,bd=window.djWCol&&window.djBands?djBands(d.buf):null,P=bd&&bd.done?{}:null;
        g.fillStyle=cols[i];g.globalAlpha=0.9;g.beginPath();
        for(let x=0;x<W;x+=2){const t=p+(x-x0)/pps*r,k=Math.floor(t*e.rate);if(k<0||k>=e.ready)continue;let m=0;const k2=Math.min(e.ready-1,Math.floor((t+dt)*e.rate));for(let j=k;j<=k2;j++)if(e.o[j]>m)m=e.o[j];const h=Math.min(1,m*1.25)*(lh/2-3);if(P){const c=bd.key(k,k2);(P[c]||(P[c]=new Path2D())).rect(x,mid-h,2,h*2||1)}else g.rect(x,mid-h,2,h*2||1)}
        g.fill();if(P)for(const c in P){g.fillStyle=c;g.fill(P[c])}g.globalAlpha=1;
@@ -5810,7 +5810,7 @@ body.v-big.v-cmp .fxrow .kb.fxx,body.v-big.v-cmp .dfx .kb.fxx{width:40px!importa
        g.fillStyle='rgba(0,0,0,.35)';g.fillRect(4,y0+4,16,14);g.fillStyle=cols[i];g.font='700 11px Sora';g.textAlign='left';g.fillText('AB'[i],8,y0+15)});
      g.fillStyle='rgba(255,255,255,.18)';g.fillRect(0,lh-0.5,W,1);g.fillStyle='#ff2d55';g.fillRect(x0-1,0,2,H);return}
    decks.forEach((d,i)=>{const y0=i*lh,mid=y0+lh/2;if(!d.buf){g.fillStyle='rgba(244,248,255,.35)';g.font='12px Sora';g.textAlign='center';g.fillText('Deck '+'AB'[i]+': no track',cx,mid+4);return}
-     const e=env(d.buf),bl=60/(d.bpm||120),p=posNow(d),bd=window.djWCol&&window.djBands?djBands(d.buf,1):null,P=bd&&bd.done?{}:null;
+     const e=env(d.buf),bl=60/(d.bpm||120),p=posNow(d),bd=window.djWCol&&window.djBands?djBands(d.buf):null,P=bd&&bd.done?{}:null;
      g.fillStyle=cols[i];g.globalAlpha=0.9;g.beginPath();
      for(let x=0;x<W;x+=2){const t=p+(x-cx)/ppb*bl,k=Math.floor(t*e.rate);if(k<0||k>=e.ready)continue;let m=0;const k2=Math.min(e.ready,Math.floor((t+2/ppb*bl)*e.rate));for(let j=k;j<=k2;j++)if(e.o[j]>m)m=e.o[j];const h=Math.min(1,m*1.25)*(lh/2-3);if(P){const c=bd.key(k,Math.min(k2,bd.n-1));(P[c]||(P[c]=new Path2D())).rect(x,mid-h,2,h*2||1)}else g.rect(x,mid-h,2,h*2||1)}
      g.fill();if(P)for(const c in P){g.fillStyle=c;g.fill(P[c])}g.globalAlpha=1;
@@ -6507,20 +6507,20 @@ body.v-tabs:not(.v-cmp) .vfs .knob.kbal>svg{width:50px!important;height:50px!imp
  window.djWCol=ld('djmix.wcol',true);let endOn=ld('djmix.endw',true);
  /* three bands, 150 values a second (same steps as the top strip), worked out in small slices so the sound never stutters */
  const BW=new WeakMap(),LV=[70,130,190,255],CS=[];for(let r=0;r<4;r++)for(let g=0;g<4;g++)for(let b=0;b<4;b++)CS.push('rgb('+LV[r]+','+LV[g]+','+LV[b]+')');
- window.djBands=(buf,peek)=>{if(!buf)return null;let B=BW.get(buf);if(B||peek)return B||null;
+ window.djBands=buf=>{if(!buf)return null;let B=BW.get(buf);if(B)return B;
    const sr=buf.sampleRate,st=Math.max(1,Math.round(sr/150)),n=Math.floor(buf.length/st),L=buf.getChannelData(0),R=buf.numberOfChannels>1?buf.getChannelData(1):L;
-   const lo=new Float32Array(n),mi=new Float32Array(n),hi=new Float32Array(n),am=new Float32Array(n),dec=2,a1=1-Math.exp(-2*Math.PI*220/(sr/dec)),a2=1-Math.exp(-2*Math.PI*2200/(sr/dec));
-   B={lo,mi,hi,am,n,rate:sr/st,done:false,ready:0,nl:1,nm:1,nh:1,na:1};BW.set(buf,B);let l1=0,l2=0,k=0;
+   const lo=new Float32Array(n),mi=new Float32Array(n),hi=new Float32Array(n),dec=2,a1=1-Math.exp(-2*Math.PI*220/(sr/dec)),a2=1-Math.exp(-2*Math.PI*2200/(sr/dec));
+   B={lo,mi,hi,n,rate:sr/st,done:false,nl:1,nm:1,nh:1};BW.set(buf,B);let l1=0,l2=0,k=0;
    const pct=a=>{const sm=[],stp=Math.max(1,Math.floor(a.length/3000));for(let j=0;j<a.length;j+=stp)sm.push(a[j]);sm.sort((x,y)=>x-y);return sm[Math.floor(sm.length*0.95)]||1};
-   const run=()=>{const end=Math.min(n,k+120);for(;k<end;k++){let ml=0,mm=0,mh=0,ma=0;const a0=k*st,a9=a0+st;for(let j=a0;j<a9;j+=dec){const x=(L[j]+R[j])*0.5;l1+=a1*(x-l1);l2+=a2*(x-l2);const u=l1<0?-l1:l1,v=l2-l1,w=x-l2,ax=x<0?-x:x;if(ax>ma)ma=ax;if(u>ml)ml=u;if((v<0?-v:v)>mm)mm=v<0?-v:v;if((w<0?-w:w)>mh)mh=w<0?-w:w}lo[k]=ml;mi[k]=mm;hi[k]=mh;am[k]=ma}B.ready=k;
-     if(k<n)setTimeout(run,window.djEngine==='main thread'?6:2);else{B.nl=pct(lo);B.nm=pct(mi);B.nh=pct(hi);{const sm=[],stp=Math.max(1,Math.floor(n/3000));for(let j=0;j<n;j+=stp)sm.push(am[j]);sm.sort((x,y)=>x-y);B.na=sm[Math.floor(sm.length*0.995)]||1}B.done=true}};setTimeout(run,0);
+   const run=()=>{const end=Math.min(n,k+300);for(;k<end;k++){let ml=0,mm=0,mh=0;const a0=k*st,a9=a0+st;for(let j=a0;j<a9;j+=dec){const x=(L[j]+R[j])*0.5;l1+=a1*(x-l1);l2+=a2*(x-l2);const u=l1<0?-l1:l1,v=l2-l1,w=x-l2;if(u>ml)ml=u;if((v<0?-v:v)>mm)mm=v<0?-v:v;if((w<0?-w:w)>mh)mh=w<0?-w:w}lo[k]=ml;mi[k]=mm;hi[k]=mh}
+     if(k<n)setTimeout(run,0);else{B.nl=pct(lo);B.nm=pct(mi);B.nh=pct(hi);B.done=true}};setTimeout(run,0);
    /* the colour of frames k..k2 */
    B.key=(k0,k2)=>{let ml=0,mm=0,mh=0;for(let j=Math.max(0,k0);j<=k2&&j<n;j++){if(lo[j]>ml)ml=lo[j];if(mi[j]>mm)mm=mi[j];if(hi[j]>mh)mh=hi[j]}
      const r=ml/B.nl,g=mm/B.nm,b=mh/B.nh,m=Math.max(r,g,b)||1,q=v=>Math.min(3,Math.round(v/m*3));return CS[q(r)*16+q(g)*4+q(b)]};
    B.at=(t0,t1)=>B.key(Math.floor(t0*B.rate),Math.max(Math.floor(t0*B.rate),Math.floor(t1*B.rate)-1));
    return B};
  /* start the analysis when a track lands on a deck, so the colours are ready by the time you look */
- setInterval(()=>{decks.forEach(d=>{if(d.buf){if(d._bb===d.buf)djBands(d.buf);else d._bb=d.buf}})},1500);
+ setInterval(()=>{if(window.djWCol)decks.forEach(d=>{if(d.buf)djBands(d.buf)})},1500);
  /* end of track: the last 30 s flash red on the deck's waveform and time (faster in the last 10 s) */
  const rm=[G('rm0'),G('rm1')],wv=[G('w0'),G('w1')];
  setInterval(()=>{decks.forEach((d,i)=>{let s=0;if(endOn&&d.buf&&d.playing&&!d.loop&&!d.rep&&!d.rev){const left=(d.dur-d.pos())/(d.rate||1);if(left<=30&&left>0)s=left<=10?2:1}
@@ -6535,72 +6535,6 @@ body.v-tabs:not(.v-cmp) .vfs .knob.kbal>svg{width:50px!important;height:50px!imp
  @keyframes djendt{50%{opacity:.35}}.endw:not(.wave),.endw2:not(.wave){color:#ff2d55!important;font-weight:800}.endw2:not(.wave){animation:djendt .5s steps(1) infinite}`;document.head.append(st);
  if(window.djHELP)djHELP.push(['#wcolchk','Waveforms coloured by sound','The waveforms show what you hear: red = bass (kick, bassline), green = mids (voices, synths), blue = highs (hi-hats, cymbals). White or pale = everything at once. A drop shows as a sudden red block, a breakdown as green or blue with no red. On the deck waveform what is still to come is bright and what has played is dimmed.'],
    ['#endwchk','End-of-track warning','In the last 30 seconds of a playing track (no loop or repeat on), the waveform and remaining time of that deck flash red; faster in the last 10 seconds.']);
-})();
-</script>
-<script>
-/* ===== 3.17 Zoomed, scrolling waveform on each deck: thin whole-track strip on top (tap to jump), zoom below (drag to scrub, pinch or tap the label to zoom) ===== */
-(function(){const G=id=>document.getElementById(id),decks=window.djDecks;if(!decks)return;const ac=()=>window.djCtx||decks[0].norm.context;
- let on=true;try{on=localStorage.getItem('djmix.dzw')!=='0'}catch(e){}
- let beats=8;try{beats=+localStorage.getItem('djmix.dzb')||8}catch(e){}beats=Math.max(2,Math.min(64,beats));
- const saveB=()=>{try{localStorage.setItem('djmix.dzb',String(Math.round(beats)))}catch(e){}};
- const coarse=matchMedia('(pointer:coarse)').matches;
- const posNow=d=>{let p=d.pos();if(d.playing&&d.pt!==undefined&&d.pVel&&d.buf)p=d.pIdx/d.buf.sampleRate+((window.djNow?djNow():ac().currentTime)-d.pt)*d.pVel;
-   if(window.djBT&&d.playing&&window.djLat)p=Math.max(0,p-djLat()*(d.rate||1)*(d.rev?-1:1));return p};
- const Z=decks.map((d,i)=>{const w=G('w'+i);if(!w)return null;const c=document.createElement('canvas');c.className='wzc';c.setAttribute('aria-label','Deck '+'AB'[i]+' zoomed waveform: drag to scrub, pinch to zoom');
-   const b=document.createElement('button');b.type='button';b.className='wzb';b.title='Zoom: 4, 8, 16 or 32 beats (or pinch)';w.append(c,b);
-   b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();const L=[4,8,16,32];const k=L.findIndex(x=>x>=Math.round(beats)+0.5);beats=L[k<0?0:k];saveB();lab()});
-   /* drag = scrub like a vinyl; two fingers = zoom */
-   const pts=new Map();let lastX=0,pd0=0,b0=beats,scr=false;
-   c.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(!d.buf)return;try{c.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,e.clientX);
-     if(pts.size===1){lastX=e.clientX;scr=false}else if(pts.size===2){if(scr){d.release();scr=false}const v=[...pts.values()];pd0=Math.abs(v[0]-v[1])||1;b0=beats}});
-   c.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;e.stopPropagation();pts.set(e.pointerId,e.clientX);
-     if(pts.size>=2){const v=[...pts.values()],pd=Math.abs(v[0]-v[1])||1;beats=Math.max(2,Math.min(64,b0*pd0/pd));lab();return}
-     const dx=e.clientX-lastX;lastX=e.clientX;if(!dx)return;if(!scr){if(Math.abs(dx)<1)return;scr=true;d.grab()}
-     const bl=d.bpm?60/d.bpm:0.5,pps=c.clientWidth/(beats*bl);d.scratchBy(-dx/pps)});
-   const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(pts.size===0){if(scr){d.release();scr=false}saveB()}else{const v=[...pts.values()];lastX=v[0]}};
-   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>c.addEventListener(ev,up));
-   const lab=()=>{b.textContent=(Math.abs(beats-Math.round(beats))<0.05?Math.round(beats):beats.toFixed(1))+' b'};lab();
-   return{w,c,b,lab}});
- const LV=[70,130,190,255];
- let fr=0;
- function draw(){requestAnimationFrame(draw);if(document.hidden)return;if((coarse||window.djEngine==='main thread')&&(fr++&1))return;
-   decks.forEach((d,i)=>{const z=Z[i];if(!z)return;const show=on&&!!d.buf&&!d._lzd;if(z.w.classList.contains('wz')!==show)z.w.classList.toggle('wz',show);if(!show||!z.c.offsetParent)return;
-     const c=z.c,dp=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;
-     const B=window.djBands?djBands(d.buf,1):null,col=(window.djSK||{a:'#00c853',b:'#ffd400'})[i?'b':'a'],bl=d.bpm?60/d.bpm:0.5,span=beats*bl,pps=W/span,p=posNow(d),cx=W/2,mid=H/2,t0=p-span/2;
-     const sig=[Math.round(p*1000),beats,W,H,d.cue,d.hot&&d.hot.join(),d.loop&&d.loop.join(),d.bpm,d.grid,d.bar,B&&B.done,window.djWCol].join('|');if(z.sig===sig&&z.buf===d.buf)return;z.sig=sig;
-     if(c.width!==Math.round(W*dp)||c.height!==Math.round(H*dp)){c.width=Math.round(W*dp);c.height=Math.round(H*dp)}
-     const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);
-     /* the waveform itself is drawn into a picture three screens wide and slid along; it is redrawn only when the view leaves it */
-     const ck=[d.buf&&d.buf.length,beats.toFixed(2),W,H,dp,col,B&&B.done,window.djWCol,B&&!B.done?Math.floor(B.ready/300):0].join('|');
-     if(!z.cv||z.ck!==ck||z.buf!==d.buf||t0<z.ct0||t0+span>z.ct0+3*span){z.ck=ck;z.buf=d.buf;z.ct0=t0-span;
-       const o=z.cv||(z.cv=document.createElement('canvas'));o.width=Math.round(3*W*dp);o.height=Math.round(H*dp);const q=o.getContext('2d');q.setTransform(dp,0,0,dp,0,0);q.clearRect(0,0,3*W,H);
-       if(B&&B.ready){const cm=window.djWCol&&B.done,P=cm?{}:null,stp=2,dt=stp/pps;q.fillStyle=col;q.globalAlpha=0.92;q.beginPath();
-         for(let x=0;x<3*W;x+=stp){const t=z.ct0+x/pps;let k=Math.floor(t*B.rate),k2=Math.floor((t+dt)*B.rate);if(k2<0||k>=B.ready)continue;k=Math.max(0,k);k2=Math.min(B.ready-1,Math.max(k,k2-1));
-           let m=0;for(let j=k;j<=k2;j++)if(B.am[j]>m)m=B.am[j];const h=Math.min(1,m/(B.done?B.na:0.6))*(H/2-2);
-           if(P){const cc=B.key(k,k2);(P[cc]||(P[cc]=new Path2D())).rect(x,mid-h,stp,h*2||1)}else q.rect(x,mid-h,stp,h*2||1)}
-         q.fill();if(P)for(const cc in P){q.fillStyle=cc;q.fill(P[cc])}q.globalAlpha=1}}
-     g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,0,c.width,c.height);
-     if(B&&B.ready){g.drawImage(z.cv,Math.round((t0-z.ct0)*pps*dp),0,c.width,c.height,0,0,c.width,c.height)}
-     g.setTransform(dp,0,0,dp,0,0);
-     if(B&&B.ready){g.fillStyle='rgba(8,12,30,.38)';g.fillRect(0,0,cx,H)}
-     else{g.fillStyle='rgba(244,248,255,.45)';g.font='11px Sora';g.textAlign='center';g.fillText('analysing…',cx,mid+4);g.textAlign='start'}
-     const X=t=>cx+(t-p)*pps;
-     if(d.bpm){const gr=d.grid||0,b0=Math.ceil((t0-gr)/bl),b1=Math.floor((t0+span-gr)/bl);for(let k=b0;k<=b1;k++){const x=X(gr+k*bl),bar=((k-(d.bar||0))%4+4)%4===0;g.fillStyle=bar?'rgba(255,255,255,.75)':'rgba(255,255,255,.28)';g.fillRect(Math.round(x)-(bar?1:0),bar?0:H*0.2,bar?2:1,bar?H:H*0.6)}}
-     if(d.loop){g.fillStyle='rgba(255,255,255,.13)';g.fillRect(X(d.loop[0]),0,(d.loop[1]-d.loop[0])*pps,H)}
-     {const f=window.djFirstBeat&&djFirstBeat(d);if(f){const x=X(f.t);if(x>=0&&x<=W){g.fillStyle='#00e5ff';g.fillRect(Math.round(x)-1,0,2,H)}}}
-     {const x=X(d.cue||0);if(x>=0&&x<=W){g.fillStyle='#ffdf00';g.beginPath();g.moveTo(x-5,0);g.lineTo(x+5,0);g.lineTo(x,7);g.fill();g.fillRect(Math.round(x),0,1,H)}}
-     (d.hot||[]).forEach((h,k)=>{if(h==null)return;const x=X(h);if(x<-10||x>W)return;g.fillStyle=col;g.fillRect(Math.round(x),0,2,H);g.fillRect(x,H-13,13,13);g.fillStyle='#111';g.font='700 10px Sora';g.fillText(k+1,x+3,H-3)});
-     {const x=X(d.dur);if(x<W){g.fillStyle='rgba(255,45,85,.9)';g.fillRect(Math.round(x),0,2,H)}}
-     g.fillStyle='#ff2d55';g.fillRect(cx-1,0,2,H)})}
- requestAnimationFrame(draw);
- /* Setup › Display */
- const host=G('sgApp');if(host){const lb=document.createElement('label');lb.className='amchk railchk';lb.innerHTML='<input type="checkbox" id="dzwchk"> Zoomed scrolling waveform on each deck';host.append(lb);const cb=G('dzwchk');cb.checked=on;cb.onchange=()=>{on=cb.checked;document.body.classList.toggle('dzw',on);try{localStorage.setItem('djmix.dzw',on?'1':'0')}catch(e){}if(!on)Z.forEach(z=>z&&z.w.classList.remove('wz'))}}
- document.body.classList.toggle('dzw',on);
- const st=document.createElement('style');st.textContent=`.wave .wzc,.wave .wzb{display:none}body.dzw:not(.v-cmp) #rig>.deck>.wave{height:78px!important;min-height:78px!important;max-height:78px!important}
- .wave.wz>canvas:not(.wzc){top:0!important;bottom:auto!important;height:32%!important}
- .wave.wz .wzc{display:block;position:absolute;left:0;right:0;top:32%;bottom:0;width:100%;height:68%;touch-action:none;cursor:ew-resize;border-top:1px solid rgba(255,255,255,.12)}
- .wave.wz .wzb{display:block;position:absolute;right:4px;bottom:4px;min-height:0!important;height:20px;padding:0 7px!important;font:700 11px/20px Sora,sans-serif;border-radius:10px;background:rgba(0,0,0,.55)!important;color:#fff;border:1px solid rgba(255,255,255,.25);z-index:2}`;document.head.append(st);
- if(window.djHELP)djHELP.push(['.wzc,.wzb,#dzwchk','Zoomed deck waveform','Under the thin whole-track strip (tap it to jump anywhere), each deck shows a zoomed waveform that scrolls with the music past the red line. White lines are the beats (thicker = bar), the cyan line the first beat, yellow the CUE, the numbered squares the hot cues. Drag it left or right to scrub through the track like a vinyl (you hear it); let go and it carries on. Pinch with two fingers, or tap the label at the bottom right, to zoom: 4, 8, 16 or 32 beats. Turn it off in Setup › Display.']);
 })();
 </script>
 </body>
