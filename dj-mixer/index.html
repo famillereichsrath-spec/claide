@@ -3469,7 +3469,7 @@ T.push({id:'afade',g:'Mixer',l:'⇄ Auto-fade',kind:'btn',fn:()=>$('#afade').cli
 
 /* MIDI clock out: an external synth (for example the M-VAVE FM-1) follows the tempo and the beats of the deck you hear.
    24 clock ticks per beat, Start on the next bar when the deck starts, Stop when it stops. USB (needs “Connect”) or Bluetooth. */
-{let port=null,run=false,lastTick=-1e9,src=-1,timer=0,nextT=null,aoff=null;
+{let port=null,run=false,lastTick=-1e9,src=-1,timer=0,nextT=null,aoff=null,offN=0,jmpN=0,oPrev=null,oSt=0,vPrev=0,vSt=0;
  const st=t=>{$('#mclkst').textContent=t};
  window.djClockPorts=()=>{const sel=$('#mclk'),was=sel.value||(()=>{try{return localStorage.getItem('djmix.clk')||''}catch(e){return''}})(),outs=macc?[...macc.outputs.values()]:[];
    sel.innerHTML='<option value="">Off</option>'+outs.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')+(window.djBleOut?`<option value="ble">${esc(djBleOut.name)}</option>`:'');
@@ -3484,19 +3484,26 @@ T.push({id:'afade',g:'Mixer',l:'⇄ Auto-fade',kind:'btn',fn:()=>$('#afade').cli
  function tick(){if(!port)return;const i=lead(),now=ctx.currentTime,pnow=performance.now(),off=+$('#mclkoff').value||0;
    // audio time → MIDI time: the pair the browser gives for the sound leaving the speakers, smoothed so it does not wobble
    let o;const ts=ctx.getOutputTimestamp&&ctx.getOutputTimestamp();if(ts&&ts.performanceTime>0)o=ts.performanceTime-ts.contextTime*1000;else o=pnow-now*1000+((ctx.outputLatency||ctx.baseLatency||0)*1000);
-   aoff=aoff===null||Math.abs(o-aoff)>40?o:aoff+(o-aoff)*0.05;const toP=t=>t*1000+aoff+off;
+   /* 3.19: a jump of the audio/MIDI time pair must last 3 readings before it is followed at once (one late reading on a busy screen is ignored) */
+   oSt=oPrev!==null&&Math.abs(o-oPrev)<5?oSt+1:0;oPrev=o;
+   if(aoff===null||!run){aoff=o;offN=0}else if(Math.abs(o-aoff)>40){if(++offN>=3){aoff=o;offN=0}}else{offN=0;aoff+=(o-aoff)*0.05}const toP=t=>t*1000+aoff+off;
    if(i<0){if(run){try{port.send([0xFC])}catch(e){}run=false;nextT=null;st('stopped (no deck playing)')}return}
    const d=decks[i],bl=60/d.bpm,sr=d.buf.sampleRate;if(!(d.pVel>0.05)||d.pt===undefined)return;
-   const bNow=((d.pIdx/sr+(now-d.pt)*d.pVel)-(d.grid||0))/bl,bps=d.pVel/bl,horizon=0.12;
+   vSt=Math.abs(d.pVel-vPrev)<0.005*Math.max(0.1,d.pVel)?vSt+1:0;vPrev=d.pVel;
+   const bNow=((d.pIdx/sr+(now-d.pt)*d.pVel)-(d.grid||0))/bl,bps=d.pVel/bl,horizon=0.25;/* 3.19: ticks are queued 0.25 s ahead (the browser sends them on time), so a busy screen up to that long does not shake the clock */
    if(i!==src){src=i;lastTick=Math.floor(bNow*24);nextT=null}
    if(!run){// start on the next bar (4 beats from the deck's first beat)
      const bar=Math.ceil(bNow/4+0.02)*4;const tStart=now+(bar-bNow)/bps;if(tStart-now>horizon+0.02)return;
+     if(oSt<3||vSt<3)return;/* wait until the browser's audio/MIDI time pair has settled (it moves when the sound starts) and the deck is up to speed */
      try{port.send([0xFA],toP(tStart)-1)}catch(e){}run=true;lastTick=bar*24-1;nextT=null;st('playing: deck '+'AB'[i]+' · '+(d.eff?d.eff():d.bpm).toFixed(1)+' BPM')}
    // the deck's position comes back from the audio thread in small jumps: the ticks follow it through a smoothed clock,
    // so they stay evenly spaced (a big jump, like a seek or another deck, re-locks at once)
    const per=1/(bps*24),want=now+((lastTick+1)/24-bNow)/bps;
-   if(nextT===null||Math.abs(want-nextT)>0.05){if(Math.abs(want-nextT)>0.05&&nextT!==null)lastTick=Math.floor(bNow*24),nextT=now+((lastTick+1)/24-bNow)/bps;else nextT=want}
-   else nextT+=Math.max(-0.002,Math.min(0.002,(want-nextT)*0.1));
+   /* re-lock at once on a real jump (a seek, over 0.5 s), otherwise only if the offset lasts 3 readings; small offsets are smoothed */
+   const dev=nextT===null?0:want-nextT;
+   if(nextT===null){nextT=want;jmpN=0}
+   else if(Math.abs(dev)>0.5||(Math.abs(dev)>0.05&&++jmpN>=3)){lastTick=Math.floor(bNow*24);nextT=now+((lastTick+1)/24-bNow)/bps;jmpN=0}
+   else{if(Math.abs(dev)<=0.05)jmpN=0;nextT+=Math.max(-0.002,Math.min(0.002,dev*0.1))}
    while(nextT<now+horizon){if(nextT>=now-0.01){try{port.send([0xF8],toP(nextT))}catch(e){}}lastTick++;nextT+=per}
    if(Math.random()<0.05)st('playing: deck '+'AB'[i]+' · '+(d.eff?d.eff():d.bpm).toFixed(1)+' BPM')}
  // refresh the list when USB access is granted

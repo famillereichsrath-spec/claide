@@ -1,5 +1,5 @@
 import asyncio,sys,os
-# MIDI clock out test: a fake USB synth receives the clock while deck A plays a 124 BPM kick
+# MIDI clock out test: a fake USB synth receives the clock while deck A plays a 124 BPM kick; the screen is frozen 150 ms in the middle (a busy tablet), the ticks must stay even
 from playwright.async_api import async_playwright
 import wave,struct,math,tempfile
 def wav(path,sec,bpm=124):
@@ -26,7 +26,9 @@ async def main():
         await p.set_input_files('#f0',A);await p.wait_for_timeout(6000)
         await p.evaluate("__out.length=0")
         await p.evaluate("djTab('a');djDecks[0].start()")
-        await p.wait_for_timeout(4000)
+        await p.wait_for_timeout(2000)
+        await p.evaluate("(()=>{const t=performance.now();while(performance.now()-t<150){}})()")
+        await p.wait_for_timeout(2000)
         ev=await p.evaluate("__out");st=await p.text_content('#mclkst')
         ck=[e['t'] for e in ev if e['d']==[0xF8]];fa=[e for e in ev if e['d']==[0xFA]]
         iv=[b_-a for a,b_ in zip(ck,ck[1:])]
