@@ -90,6 +90,8 @@ async def main():
             const x1=+document.getElementById('xf').value;M([0x90,0x5D,127]);M([0x90,0x5D,0]);const pn=djLogQ.some(e=>e.k==='panic');
             document.getElementById('smcun').click();return [v,x1-x0,pn]})()""")
         check('SMC-Mixer layout: fader, endless knob and Panic button work', smc[0] == 100 and smc[1] > 0 and smc[2], smc)
+        dz = await E("""(()=>{const w=document.getElementById('w0');return [w.classList.contains('wz'),!!w.querySelector('.wzc'),(w.querySelector('.wzb')||{}).textContent||'']})()""")
+        check('zoomed scrolling waveform shown on the deck', dz[0] and dz[1] and dz[2].endswith(' b'), dz)
 
         await E("djTab('a');djDecks[0].start()")
         p0 = await E("djDecks[0].pos()")
