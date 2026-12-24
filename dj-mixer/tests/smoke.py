@@ -90,6 +90,12 @@ async def main():
             const x1=+document.getElementById('xf').value;M([0x90,0x5D,127]);M([0x90,0x5D,0]);const pn=djLogQ.some(e=>e.k==='panic');
             document.getElementById('smcun').click();return [v,x1-x0,pn]})()""")
         check('SMC-Mixer layout: fader, endless knob and Panic button work', smc[0] == 100 and smc[1] > 0 and smc[2], smc)
+        # a hold whose "finger up" never comes (another app in front, touch lost) must not stay stuck
+        hold = await E("""(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),d=djDecks[0],q=s=>document.querySelector('.deck[data-d="0"] '+s),pe=(el,t,id,y)=>el.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:id,pointerType:'mouse',clientX:5,clientY:y||5}));
+            const out=[];for(const ev of ['blur','pagehide','pointercancel']){pe(q('[data-a=nu]'),'pointerdown',71);await w(120);const a=d.nudge;dispatchEvent(new Event(ev));out.push(a===1.04&&d.nudge===1)}
+            pe(q('[data-a=nd]'),'pointerdown',72);await w(120);const n=d.nudge;act(0,'rst',{});out.push(n===0.96&&d.nudge===1);dispatchEvent(new Event('blur'));
+            const pt=document.getElementById('pt0'),v0=pt.value;pe(pt,'pointerdown',73,100);pe(pt,'lostpointercapture',73);pe(pt,'pointermove',73,160);out.push(pt.value===v0);return out})()""")
+        check('holds let go when the touch is lost, on another app and on Reset; fader too', all(hold), hold)
 
         await E("djTab('a');djDecks[0].start()")
         p0 = await E("djDecks[0].pos()")

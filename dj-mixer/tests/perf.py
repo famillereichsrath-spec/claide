@@ -60,7 +60,7 @@ async def run(br, engine):
     E = p.evaluate
     eng = await E('djEngine')
     await p.set_input_files('#f0', TR[0]); await p.set_input_files('#f1', TR[1]); await p.wait_for_timeout(7000)
-    await E("djTab('s');const x=document.getElementById('xf');x.value=500;x.dispatchEvent(new Event('input',{bubbles:true}));djDecks.forEach(d=>d.start());djMon.fps(true)")
+    await E("djTab('s');const x=document.getElementById('xf');x.value=500;x.dispatchEvent(new Event('input',{bubbles:true}));djDecks[0].setRate(1.03);djDecks.forEach(d=>d.start());djMon.fps(true)")
     # both deck waveforms zoomed in for the whole set (the view pages ahead while playing)
     await E("if(window.djWZ)djWZ.forEach(z=>{z.z=8;z.v0=0;z.pan=0})")
     await p.wait_for_timeout(2000)

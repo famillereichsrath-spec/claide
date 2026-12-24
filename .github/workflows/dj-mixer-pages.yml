@@ -69,6 +69,8 @@ jobs:
       - name: Tests du contrôleur FM-1 (USB, Bluetooth, synchro, horloge MIDI, séquenceur, enregistreur, éditeur de son, générateur, clavier en gamme)
         timeout-minutes: 5
         run: python fm1-controller/tests/smoke.py http://localhost:8765/fm1-controller/
+      - name: Test du verrou de tonalité (temps réguliers, bonne hauteur)
+        run: node dj-mixer/tests/keylock.js
       - name: Test de performance (changements de morceau, effets, 3 effets, filtres, arp, séquenceur, beatbox, transitions, Panic)
         timeout-minutes: 15
         run: python dj-mixer/tests/perf.py http://localhost:8765/dj-mixer/
