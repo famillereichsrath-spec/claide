@@ -3,11 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DJ mixer v3.23</title>
+<title>DJ mixer v3.24</title>
 <meta name="djv" content="__DJV__">
 <script>
-/* ===== 3.20 one switch for the experimental waveform features (sound colours 3.16, zoom 3.18): OFF unless turned on in Setup › Advanced (code kept, not deleted) ===== */
-try{window.djExp=localStorage.getItem('djmix.exp')==='1'}catch(e){window.djExp=false}
 /* ===== 3.13 log: errors and unusual behaviour, collected from the very first line (Setup › Advanced › Monitor & log) ===== */
 (function(){let L=[];try{L=JSON.parse(localStorage.getItem('djmix.log')||'[]')||[]}catch(_){L=[]}if(!Array.isArray(L))L=[];window.djLogQ=L;
  /* 3.22: the log is kept on the device (last 300 entries), so what happened before a restart is still there */
@@ -123,7 +121,7 @@ body.edit>[data-pid]{margin-top:14px}
 @media(max-width:900px){.rig{grid-template-columns:minmax(0,1fr)}.mixer{order:3}}
 </style>
 <header class="top">
-  <div><h1>DJ mixer <small style="font-size:.4em;vertical-align:middle;-webkit-text-fill-color:#ffdf00">v3.23</small></h1>
+  <div><h1>DJ mixer <small style="font-size:.4em;vertical-align:middle;-webkit-text-fill-color:#ffdf00">v3.24</small></h1>
   <p>Drop an audio file on each deck (MP3, AAC, OGG, and lossless WAV, FLAC, AIFF, Apple Lossless), or stream from your own music server. Two demo loops made by the page are already loaded so you can try it. Play the <b>Keys</b> synth with its arpeggiator and sequencer, or let <b>Automix</b> (in More on a phone) play a whole playlist, beat-matched, or mix yourself with Sync A / Sync B, the beatbox, the sampler and the effects. Lost? Press the yellow <b>?</b> button, then click any control to see what it does. Microphone, headphones output, streaming and MIDI are at the bottom: they work in the HTML file version only.</p></div>
   <div style="display:flex;align-items:center;gap:16px"><svg class="flag" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true" style="flex:none;border-radius:8px;box-shadow:0 8px 20px -8px #000"><rect width="96" height="68" fill="#00a650"/><path d="M48 7 89 34 48 61 7 34Z" fill="#ffdf00"/><circle cx="48" cy="34" r="16" fill="#002776"/><path d="M33 30c10-4 21-3 31 4" stroke="#fff" stroke-width="3" fill="none"/><g fill="#fff"><circle cx="42" cy="39" r="1.2"/><circle cx="50" cy="42" r="1.2"/><circle cx="55" cy="38" r="1"/><circle cx="45" cy="44" r="1"/></g></svg><svg class="emb emb-wolf" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><defs><linearGradient id="wsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2a52"/><stop offset="1" stop-color="#3a5288"/></linearGradient></defs><rect width="96" height="68" fill="url(#wsky)"/><circle cx="64" cy="24" r="16" fill="#eef3fb"/><circle cx="58" cy="19" r="2.5" fill="#cfd9ea"/><circle cx="70" cy="30" r="1.8" fill="#cfd9ea"/><g fill="#eef3fb"><circle cx="12" cy="10" r="1"/><circle cx="28" cy="18" r="1"/><circle cx="88" cy="8" r="1"/><circle cx="20" cy="30" r=".8"/></g><path d="M0 68V58c8-3 18-4 26-3l6-6 2-9 3-5 1-6 3 3 3-1 5-6 9-6-3 6 3 1-6 5-1 6 2 8 3 7 7 3 1 3c10 2 18 6 26 11Z" fill="#05080f"/></svg><svg class="emb emb-hero" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#1a2350"/><path d="M48 6 76 14v18c0 15-12 25-28 30C32 57 20 47 20 32V14Z" fill="#ff4040" stroke="#ffc531" stroke-width="3"/><path d="m48 20 4.6 9.4 10.4 1.5-7.5 7.3 1.8 10.3L48 43.6l-9.3 4.9 1.8-10.3-7.5-7.3 10.4-1.5Z" fill="#ffc531"/></svg><svg class="emb emb-lightning" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#2a0d0d"/><g stroke="#ff7a2e" stroke-width="3" stroke-linecap="round" opacity=".8"><path d="M8 22h22M4 34h24M10 46h18"/></g><path d="M58 4 34 38h14l-8 26 28-38H54l10-22Z" fill="#ffd21f" stroke="#d81e1e" stroke-width="2" stroke-linejoin="round"/></svg><svg class="emb emb-neon" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#120630"/><defs><linearGradient id="nsun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe14d"/><stop offset="1" stop-color="#ff3fd2"/></linearGradient></defs><circle cx="48" cy="34" r="20" fill="url(#nsun)"/><g fill="#120630"><rect x="26" y="34" width="44" height="2"/><rect x="26" y="40" width="44" height="3"/><rect x="26" y="47" width="44" height="4"/></g><path d="M0 54h96M0 60h96M48 54 20 68M48 54 76 68M48 54v14" stroke="#22e3ff" stroke-width="1.5"/></svg><svg class="emb emb-ocean" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#063845"/><circle cx="70" cy="18" r="9" fill="#ffd38a"/><path d="M0 40c12-8 24-8 36 0s24 8 36 0 18-6 24-4v32H0Z" fill="#2ee6c5"/><path d="M0 50c12-7 24-7 36 0s24 7 36 0 18-5 24-3v21H0Z" fill="#0f8f9c"/></svg><svg class="emb emb-sunset" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><defs><linearGradient id="ssky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b1f6b"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs><rect width="96" height="68" fill="url(#ssky)"/><circle cx="48" cy="44" r="16" fill="#ffc857"/><rect y="44" width="96" height="24" fill="#33143e"/><path d="M14 52h20M58 56h24M30 62h36" stroke="#ff8a3d" stroke-width="2" stroke-linecap="round"/></svg><svg class="emb emb-forest" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#14301d"/><circle cx="76" cy="16" r="7" fill="#ffd27a"/><g fill="#8ee05a"><path d="M20 62 32 18l12 44Z"/><path d="M44 62 54 28l10 34Z" opacity=".8"/></g><g fill="#2f6a3d"><path d="M60 62 72 24l12 38Z"/><path d="M2 62 12 32l10 30Z"/></g><rect y="60" width="96" height="8" fill="#0b1a10"/></svg>
   <label class="thm"><span class="lbl">Theme</span><select id="skin" aria-label="Color theme"><option value="brazil">Brazil</option><option value="dark">Dark</option><option value="wolf">Wolf (moonlit night)</option><option value="hero">Hero (red &amp; gold)</option><option value="lightning">Lightning (speed)</option><option value="neon">Neon</option><option value="ocean">Ocean</option><option value="sunset">Sunset</option><option value="forest">Forest</option></select></label>
@@ -2376,7 +2374,7 @@ function deckHTML(i){return`<section class="deck" data-d="${i}" aria-label="Deck
     <div class="pads"><button class="play" data-a="play" id="pl${i}">▶</button><button data-a="cueb" class="cueb" title="Cue: while paused, press to set the cue point here; at the cue point, hold to preview; while playing, press to go back to the cue point and pause">Cue</button><button data-a="nd" aria-label="Slow down briefly">◀◀</button><button data-a="nu" aria-label="Speed up briefly">▶▶</button></div>
     <div class="pads" id="hc${i}">${[0,1,2,3].map(k=>`<button data-a="hot" data-k="${k}" aria-label="Hot cue ${k+1}">${k+1}</button>`).join('')}</div>
     <div class="pads">${[1,2,4,8].map(b=>`<button data-a="loop" data-b="${b}" aria-label="${b}-beat loop">⟳ ${b}</button>`).join('')}</div>
-    <div class="pads"><button data-a="clrhot" style="grid-column:span 2">Clear cues</button><button data-a="rng" id="rg${i}" style="grid-column:span 2">Range ±8%</button></div>
+    <div class="pads"><button data-a="clrhot" style="grid-column:span 2">Clear cues</button><button data-a="rng" id="rg${i}" style="grid-column:span 2" aria-label="Pitch range" title="Pitch range: how far the pitch fader goes (±8, 16 or 50 %)">±8%</button></div>
   </div>
   <div class="pitch"><span class="lbl">Pitch</span><input type="range" min="-1000" max="1000" value="0" id="pt${i}" aria-label="Deck ${'AB'[i]} pitch (tempo)"><span class="mono" id="pv${i}">0.0 %</span><button data-a="rst" class="pico" aria-label="Reset tempo to 0 % and key to 0 st" title="Reset tempo to 0 % and key to 0 st"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M3 3v6h6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg></button>
     <span class="lbl" style="margin-top:6px">Key</span><div class="keyb"><button data-a="ku" aria-label="Key up one semitone" title="Key up one semitone">+</button><button data-a="kd" aria-label="Key down one semitone" title="Key down one semitone">−</button></div><span class="mono" id="kv${i}">0 st</span><button data-a="klock" id="kl${i}" class="pico" aria-pressed="false" aria-label="Key lock" title="Key lock (on by default): keep the musical key when you change the tempo"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button></div></div>
@@ -2438,7 +2436,7 @@ function ui(i){const d=decks[i];
   $('#nm'+i).textContent=d.name||'No track';$('#bpm'+i).textContent=d.bpm?d.eff().toFixed(1):'—';
   $('#pl'+i).textContent=d.playing?'❚❚':'▶';$('#pl'+i).setAttribute('aria-label',d.playing?'Pause':'Play');
   $('#pv'+i).textContent=((d.rate-1)*100>=0?'+':'')+((d.rate-1)*100).toFixed(1)+' %';$('#pt'+i).value=Math.round((d.rate-1)/d.range*1000);
-  $('#rg'+i).textContent='Range ±'+Math.round(d.range*100)+'%';
+  $('#rg'+i).textContent='±'+Math.round(d.range*100)+'%';
   $('#kv'+i).textContent=(d.key>0?'+':'')+d.key+' st';$('#kl'+i).classList.toggle('on',d.klock);$('#kl'+i).setAttribute('aria-pressed',d.klock);
   $('#hc'+i).querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',d.hot[k]!==null));
   document.querySelectorAll(`.deck[data-d="${i}"] [data-a=loop]`).forEach(b=>b.classList.toggle('on',!!d.loop&&Math.abs((d.loop[1]-d.loop[0])-b.dataset.b*60/d.bpm)<0.01));}
@@ -5727,7 +5725,7 @@ body.v-big.v-cmp .fxrow .kb.fxx,body.v-big.v-cmp .dfx .kb.fxx{width:40px!importa
    const s=e.target.closest('.djslip');if(s){const i=+s.dataset.sl;slip[i]=!slip[i];s.classList.toggle('on',slip[i]);s.setAttribute('aria-pressed',slip[i]);say('Deck '+'AB'[i]+': Slip '+(slip[i]?'on':'off'),1500)}});
  document.addEventListener('click',e=>{const s=e.target.closest('.djbjs');if(!s||isHelp())return;const i=+s.dataset.bjs,Z=[1,2,4,8,16,32];bjs[i]=Z[(Z.indexOf(bjs[i])+1)%Z.length];s.textContent=bjs[i]+' b';try{localStorage.setItem('djmix.bjs',JSON.stringify(bjs))}catch(_){}});
  if(typeof T!=='undefined')[0,1].forEach(i=>{const g='Deck '+'AB'[i];T.push({id:i+':bjb',g,l:'Beat jump back',kind:'btn',fn:()=>jump(i,-1)},{id:i+':bjf',g,l:'Beat jump forward',kind:'btn',fn:()=>jump(i,1)},{id:i+':slip',g,l:'Slip on / off',kind:'btn',fn:()=>document.querySelector(`.djslip[data-sl="${i}"]`).click()})});
- if(window.djHELP)djHELP.push(...[['[data-bj],.djbjs','Beat jump','◀ and ▶ jump back or forward by the number of beats shown between them (tap it to change: 1, 2, 4, 8, 16 or 32), so the track stays on the beat. An active loop moves with it.'],['.djslip','Slip','When Slip is on, scratching, a loop, reverse or the brake do not lose your place: the track keeps running silently underneath, and when you let go (or turn the loop or reverse off) it carries on exactly where it would have been.']]);
+ if(window.djHELP)djHELP.push(...[['[data-bj],.djbjs','Beat jump','◀ and ▶ jump back or forward by the number of beats shown between them (tap it to change: 1, 2, 4, 8, 16 or 32), so the track stays on the beat. An active loop moves with it.'],['.djslip','S = Slip','When Slip is on, scratching, a loop, reverse or the brake do not lose your place: the track keeps running silently underneath, and when you let go (or turn the loop or reverse off) it carries on exactly where it would have been.']]);
 
  /* ---------- 3. transition styles for ⇄ / ◀ / ▶ and Automix ---------- */
  const TR=[['plain','Fade','Plain fade'],['echo','Echo','Echo out'],['bass','Bass','Bass swap'],['stems','Stems','Stem hand-off'],['filter','Filter','Filter sweep'],['brake','Brake','Brake drop'],['rev','Reverb','Reverb wash'],['roll','Roll','Loop roll'],['fecho','Filt+Echo','Filter + echo']];
@@ -6163,17 +6161,21 @@ body.v-tabs:not(.v-cmp) .vfs .knob.kbal>svg{width:50px!important;height:50px!imp
 /* 3.2.1 / 3.4: simpler deck. Hot cues 1 2 3 4 + Clear in one row, loops 1 2 4 8 + Range in one row; Beat / Arp / Seq behind ⋯ More */
 (function(){let MO=[false,false];try{MO=JSON.parse(localStorage.getItem('djmix.more')||'[false,false]')}catch(e){}
  document.querySelectorAll('.deck .tbox').forEach(tb=>{const h=tb.querySelector('.hot4'),l=tb.querySelector('.loop4'),c=tb.querySelector('.clr2');if(!h||!l||!c)return;
-  const cl=c.querySelector('[data-a=clrhot]'),rg=c.querySelector('[data-a=rng]');if(cl){cl.classList.add('padv');cl.textContent='Clear';cl.title='Clear the hot cues';h.append(cl)}if(rg){rg.classList.add('padv');l.append(rg)}if(!c.children.length)c.hidden=true;
+  const cl=c.querySelector('[data-a=clrhot]'),rg=c.querySelector('[data-a=rng]');if(cl){cl.classList.add('padv');cl.textContent='Clear';cl.title='Clear the hot cues';h.append(cl)}{/* 3.24: Slip sits in the loop row, as S */const sl=tb.querySelector('.djslip')||(tb.closest('.deck')||tb).querySelector('.djslip');if(sl){sl.textContent='S';sl.setAttribute('aria-label','Slip');l.append(sl)}}if(rg){rg.classList.add('padv');l.append(rg)}if(!c.children.length)c.hidden=true;
   const dk=tb.closest('.deck'),i=dk?+dk.dataset.d:0,ds=tb.querySelector('.dside');
-  if(ds&&!ds.querySelector('.dmore')){ds.insertAdjacentHTML('beforeend',`<button type="button" class="dmore" data-more="${i}" aria-pressed="false" title="Expert: BPM fix and beat grid editor, beat jump, Slip, Beat, Arp and Seq">⋯</button>`)}
+  if(ds&&!ds.querySelector('.dmore')){ds.insertAdjacentHTML('beforeend',`<button type="button" class="dmore" data-more="${i}" aria-pressed="false" title="Expert: BPM fix and beat grid editor, beat jump, Beat, Arp and Seq">⋯</button>`)}
   const set=()=>{tb.dataset.more=MO[i]?'1':'0';dk.dataset.more=MO[i]?'1':'0';if(!MO[i]&&window.djGridClose)djGridClose(i);const b=tb.querySelector('.dmore');if(b){b.classList.toggle('on',!!MO[i]);b.setAttribute('aria-pressed',!!MO[i]);b.textContent=MO[i]?'✕':'⋯'}};set();
   tb.addEventListener('click',e=>{const b=e.target.closest('.dmore');if(!b)return;e.stopPropagation();MO[i]=!MO[i];try{localStorage.setItem('djmix.more',JSON.stringify(MO))}catch(_){}set()})});
  const st=document.createElement('style');st.textContent=`
  body:not(.v-cmp) .tbox{grid-template-areas:"t t" "h h" "l l" "s s" "m m"!important}
  body:not(.v-cmp) .tbox>.hot4,body:not(.v-cmp) .tbox>.loop4{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.15fr)!important;grid-auto-rows:auto}
  body:not(.v-cmp) .tbox .padv{grid-column:auto!important;grid-row:auto!important;white-space:nowrap!important;font-size:13px!important;padding:0 2px!important}
+ body:not(.v-cmp) .tbox>.loop4{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,.75fr) minmax(0,1fr)!important}
+ body .tbox>.loop4 .djslip{padding:0!important;min-width:0;font-weight:700}
  body.v-cmp .tbox>.hot4,body.v-cmp .tbox>.loop4{grid-template-columns:1fr 1fr .78fr!important}
  body.v-cmp .tbox .padv{grid-column:3!important;grid-row:1/span 2!important;white-space:normal!important;line-height:1.15;font-size:12px!important;padding:2px!important;word-break:keep-all;overflow-wrap:normal;hyphens:none}
+ body .tbox>.djbj:not(.djlp):not(.djgr){grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr)!important}
+ body.v-cmp .tbox>.loop4 .padv{grid-row:1!important}body.v-cmp .tbox>.loop4 .djslip{grid-column:3!important;grid-row:2!important}
  body .tbox>.clr2[hidden]{display:none!important}.nxt .nxl{cursor:pointer}
  body .tbox>.dside{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,.55fr)!important}body .tbox .dmore{font-size:18px!important;padding:0!important}body .tbox .dmore.on{background:var(--gold)!important;color:#002776!important}
  body .tbox:not([data-more="1"])>.dmod,body .tbox:not([data-more="1"])>.djbj:not(.djlp):not(.djgr),body .deck:not([data-more="1"]) .bfix,body .deck:not([data-more="1"]) .djgr{display:none!important}
@@ -6626,10 +6628,10 @@ body.v-tabs:not(.v-cmp) .vfs .knob.kbal>svg{width:50px!important;height:50px!imp
 /* ===== 3.16 Waveforms coloured by sound (bass red, mids green, highs blue) and the end-of-track warning ===== */
 (function(){const G=id=>document.getElementById(id),decks=window.djDecks;if(!decks)return;
  const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v==='1'}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,v?'1':'0')}catch(e){}};
- window.djWCol=!!window.djExp&&ld('djmix.wcol',true);let endOn=ld('djmix.endw',true);
+ window.djWCol=ld('djmix.wcol',true);let endOn=ld('djmix.endw',true);
  /* three bands, 150 values a second (same steps as the top strip), worked out in small slices so the sound never stutters */
  const BW=new WeakMap(),LV=[70,130,190,255],CS=[];for(let r=0;r<4;r++)for(let g=0;g<4;g++)for(let b=0;b<4;b++)CS.push('rgb('+LV[r]+','+LV[g]+','+LV[b]+')');
- window.djBands=(buf,peek)=>{if(!buf||!window.djExp)return null;let B=BW.get(buf);if(B||peek)return B||null;
+ window.djBands=(buf,peek)=>{if(!buf)return null;let B=BW.get(buf);if(B||peek)return B||null;
    const sr=buf.sampleRate,st=Math.max(1,Math.round(sr/150)),n=Math.floor(buf.length/st),L=buf.getChannelData(0),R=buf.numberOfChannels>1?buf.getChannelData(1):L;
    const lo=new Float32Array(n),mi=new Float32Array(n),hi=new Float32Array(n),am=new Float32Array(n),dec=2,a1=1-Math.exp(-2*Math.PI*220/(sr/dec)),a2=1-Math.exp(-2*Math.PI*2200/(sr/dec));
    B={lo,mi,hi,am,n,rate:sr/st,done:false,nl:1,nm:1,nh:1,na:1};BW.set(buf,B);let l1=0,l2=0,k=0;
@@ -6650,7 +6652,7 @@ body.v-tabs:not(.v-cmp) .vfs .knob.kbal>svg{width:50px!important;height:50px!imp
  /* Setup › Display */
  const host=G('sgApp');
  if(host){const mk=(id,txt,on,fn)=>{const lb=document.createElement('label');lb.className='amchk railchk';lb.innerHTML='<input type="checkbox" id="'+id+'"> '+txt;host.append(lb);const c=G(id);c.checked=on;c.onchange=()=>fn(c.checked)};
-   if(window.djExp)mk('wcolchk','Waveforms coloured by sound (bass red, mids green, highs blue)',window.djWCol,v=>{window.djWCol=v;sv('djmix.wcol',v);decks.forEach(d=>{d._wc=null})});
+   mk('wcolchk','Waveforms coloured by sound (bass red, mids green, highs blue)',window.djWCol,v=>{window.djWCol=v;sv('djmix.wcol',v);decks.forEach(d=>{d._wc=null})});
    mk('endwchk','End-of-track warning (last 30 s flash red)',endOn,v=>{endOn=v;sv('djmix.endw',v)})}
  const st=document.createElement('style');st.textContent=`@keyframes djendw{50%{box-shadow:inset 0 0 0 3px #ff2d55,0 0 12px rgba(255,45,85,.55)}}
  .wave.endw{animation:djendw 1s steps(1) infinite}.wave.endw2{animation:djendw .5s steps(1) infinite;box-shadow:inset 0 0 0 2px rgba(255,45,85,.6)}
@@ -6662,10 +6664,6 @@ body.v-tabs:not(.v-cmp) .vfs .knob.kbal>svg{width:50px!important;height:50px!imp
 <script>
 /* ===== 3.18 Deck waveform zoom: pinch to zoom; when zoomed, drag pans the view (the music is untouched), tap jumps, double-tap = whole track ===== */
 (function(){const G=id=>document.getElementById(id),decks=window.djDecks;if(!decks)return;
- /* 3.20: off unless the experimental switch is on */
- {const host=G('sgApp2');if(host){const lb=document.createElement('label');lb.className='amchk railchk';lb.innerHTML='<input type="checkbox" id="expchk"> Experimental: zoom and sound colours on the waveforms (reloads the app)';host.append(lb);const c=G('expchk');c.checked=!!window.djExp;
-   c.onchange=()=>{try{localStorage.setItem('djmix.exp',c.checked?'1':'0')}catch(e){}if(window.djLogAdd)djLogAdd('info','Experimental waveform features '+(c.checked?'on':'off'));setTimeout(()=>location.reload(),300)}}}
- if(!window.djExp)return;
  const ZS=window.djWZ=[{z:1,v0:0,pan:0},{z:1,v0:0,pan:0}];
  decks.forEach((d,i)=>{const w=G('w'+i);if(!w)return;const pts=new Map();let mode=null,sx=0,lx=0,sv0=0,pd0=1,z0=1,tm0=0,lastTap=0,moved=false;
    const R=()=>w.getBoundingClientRect(),len=()=>d.dur/ZS[i].z,tAt=x=>{const r=R();return ZS[i].v0+(x-r.left)/r.width*len()};

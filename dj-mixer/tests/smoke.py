@@ -58,7 +58,7 @@ async def page(br, w=412, h=890):
     errs = []
     p.on('pageerror', lambda e: errs.append(str(e)))
     await p.goto(URL)
-    await p.evaluate("localStorage.setItem('djmix.btask','1');localStorage.setItem('djmix.saver','0');localStorage.setItem('djmix.tour','1');localStorage.setItem('djmix.exp','1')")
+    await p.evaluate("localStorage.setItem('djmix.btask','1');localStorage.setItem('djmix.saver','0');localStorage.setItem('djmix.tour','1')")
     await p.reload()
     await p.wait_for_timeout(2500)
     await p.mouse.click(5, 5)
@@ -85,6 +85,10 @@ async def main():
         await p.wait_for_timeout(2500)
         bd = await E("(b=>b&&b.done?[b.at(1,2),b.n]:null)(djBands(djDecks[0].buf))")
         check('waveform colours worked out (bass / mids / highs)', bd is not None and bd[0].startswith('rgb('), bd)
+        zm = await E("""(()=>{const q=document.querySelector('#w0 .wzq'),p=djDecks[0].pos();q.querySelector('[data-z="+"]').click();const z=djWZ[0].z;q.querySelector('[data-z="-"]').click();return [djWCol,z,djWZ[0].z,Math.abs(djDecks[0].pos()-p)<0.2,!document.getElementById('expchk')]})()""")
+        check('waveform zoom and sound colours are standard', zm == [True, 2, 1, True, True], zm)
+        sl = await E("""[0,1].map(i=>{const b=document.querySelector(`.deck[data-d="${i}"] .loop4 .djslip`);if(!b)return false;b.click();const on=b.getAttribute('aria-pressed')==='true';b.click();return on&&b.textContent==='S'&&b.getAttribute('aria-pressed')==='false'})""")
+        check('Slip (S) is in the loop row of both decks and switches', all(sl), sl)
         smc = await E("""(()=>{const M=a=>onMidi({data:Uint8Array.from(a)});const b=document.getElementById('smcgo');b.click();b.click();
             M([0xE0,0x7F,0x7F]);const v=+document.querySelector('[data-fad="0"]').value;const x0=+document.getElementById('xf').value;for(let k=0;k<5;k++)M([0xB0,19,1]);
             const x1=+document.getElementById('xf').value;M([0x90,0x5D,127]);M([0x90,0x5D,0]);const pn=djLogQ.some(e=>e.k==='panic');
