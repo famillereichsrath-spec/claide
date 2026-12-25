@@ -89,6 +89,9 @@ async def main():
         check('waveform zoom and sound colours are standard', zm == [True, 2, 1, True, True], zm)
         sl = await E("""[0,1].map(i=>{const b=document.querySelector(`.deck[data-d="${i}"] .loop4 .djslip`);if(!b)return false;b.click();const on=b.getAttribute('aria-pressed')==='true';b.click();return on&&b.textContent==='S'&&b.getAttribute('aria-pressed')==='false'})""")
         check('Slip (S) is in the loop row of both decks and switches', all(sl), sl)
+        sz = await E("""(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),d=djDecks[0],b=document.querySelector('.deck[data-d="0"] .djslip'),was=d.playing,z=()=>[b.offsetWidth,b.offsetHeight].join('x');djTab('a');await w(300);const a=z();
+            d.loop=null;d.seek(2);if(!was)d.start();b.click();await w(200);d.toggleLoop(1);await w(400);const h=b.classList.contains('slheld'),c=z();d.toggleLoop(0);await w(200);b.click();if(!was)d.stop();return [h,a,c]})()""")
+        check('Slip button keeps its size while it holds the place', sz[0] and sz[1] == sz[2] and not sz[1].startswith('0'), sz)
         smc = await E("""(()=>{const M=a=>onMidi({data:Uint8Array.from(a)});const b=document.getElementById('smcgo');b.click();b.click();
             M([0xE0,0x7F,0x7F]);const v=+document.querySelector('[data-fad="0"]').value;const x0=+document.getElementById('xf').value;for(let k=0;k<5;k++)M([0xB0,19,1]);
             const x1=+document.getElementById('xf').value;M([0x90,0x5D,127]);M([0x90,0x5D,0]);const pn=djLogQ.some(e=>e.k==='panic');
