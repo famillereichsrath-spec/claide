@@ -199,6 +199,18 @@ async def main():
 
         await c3.close()
 
+        # very large screen: going from Decks to All must not keep the space that centres the Decks view
+        c4, p4, errs4 = await page(br, 3200, 2046)
+        await p4.evaluate("document.querySelector('.ston').click()")
+        gaps = []
+        for t in 'sds':
+            await p4.evaluate("t=>djTab(t)", t)
+            await p4.evaluate("djFit()")
+            await p4.wait_for_timeout(700)
+            gaps.append(await p4.evaluate("Math.round(document.querySelector('.deck').getBoundingClientRect().top-document.querySelector('.wov').getBoundingClientRect().bottom)"))
+        check('no empty band above the decks in All on a very large screen', gaps[2] == gaps[0] and gaps[1] > gaps[0] and not errs4, gaps)
+        await c4.close()
+
         check('no JavaScript errors', not errs and not errs2, errs + errs2)
         await br.close()
     ok = all(results)
