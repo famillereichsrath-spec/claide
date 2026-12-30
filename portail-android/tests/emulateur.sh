@@ -29,6 +29,15 @@ for _ in $(seq 40); do grep -q "/api/etat .*PortailAndroid" /tmp/portail.log && 
 grep -q "/api/etat .*PortailAndroid" /tmp/portail.log || { photo echec; cat /tmp/portail.log; echo "KO  portail non affiché"; exit 1; }
 echo "OK  portail affiché"; sleep 4; photo 3-portail
 
+# Les applis affichées dans le portail doivent se souvenir de la connexion, même après une fermeture forcée.
+for tour in 1 2 3; do
+  attendre "Ouvrir"; toucher "Ouvrir"
+  for _ in $(seq 20); do [ "$(grep -c MEMOIRE /tmp/portail.log || true)" -ge $tour ] && break; sleep 1; done
+  sleep $([ $tour = 1 ] && echo 2 || echo 8); photo 3-appli-$tour
+  adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity
+done
+grep MEMOIRE /tmp/portail.log
+
 adb shell am start -W -a $P.CONNEXION -n $P/.MainActivity
 attendre "Nom du tunnel WireGuard"; photo 4-connexion
 adb shell input keyevent BACK; sleep 2; photo 5-retour
