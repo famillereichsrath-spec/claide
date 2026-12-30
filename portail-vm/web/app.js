@@ -146,7 +146,7 @@ const nom = (cle) => conf.applis.find((a) => a.cle === cle).nom;
 function soucis() {
   const i = etat.infra, s = etat.sauvegarde, l = [];
   if (!i) l.push(['Disques', 'Contrôle impossible']);
-  else {
+  else if (!i.en_cours) {
     if (i.caddy && i.caddy !== 'ok') l.push(['Caddy', STATUTS[i.caddy]]);
     for (const d of i.disques) if (d.statut !== 'ok') l.push(['Disque ' + d.nom, 'Absent']);
   }
@@ -165,7 +165,7 @@ function accueil() {
   const infos = { fail2ban: ips ? `${ips} IP bannie${ips > 1 ? 's' : ''}` : 'Aucune IP bannie', jellyfin: lectures == null ? '' : lectures ? `${lectures} lecture${lectures > 1 ? 's' : ''} en cours` : 'Aucune lecture en cours' };
   const noms = [...mal.map((a) => nom(a.cle)), ...soucis().map((x) => x[0])];
   return [
-    h('div', { class: 'tete' }, h('div', {}, h('h1', {}, noms.length ? (noms.length > 1 ? `${noms.length} points à vérifier` : `À vérifier : ${noms[0]}`) : 'Tout fonctionne'),
+    h('div', { class: 'tete' }, h('div', {}, h('h1', {}, noms.length ? (noms.length > 1 ? `${noms.length} points à vérifier` : `À vérifier : ${noms[0]}`) : etat.infra.en_cours ? 'Contrôle en cours' : 'Tout fonctionne'),
       noms.length > 1 && h('p', {}, noms.join(', ')),
       h('p', { class: 'doux' }, `${n - mal.length} service${n - mal.length > 1 ? 's' : ''} en ligne sur ${n}`))),
     h('div', { class: 'colonnes' },
@@ -190,8 +190,8 @@ function carteDisques() {
   const ligne = (n, v, mal) => h('div', { class: 'ligne' }, h('span', {}, n), h('b', { class: mal ? 'mal' : '' }, v));
   return h('div', { class: 'carte', id: 'disques' }, h('h2', {}, 'Accès et disques'),
     i?.caddy && ligne('Caddy (accès aux applis)', STATUTS[i.caddy], i.caddy !== 'ok'),
-    s.dossier && ligne('Dernière sauvegarde', s.dernier.etat === 'erreur' ? 'En échec' : s.archives[0] ? quand(s.archives[0].t) : 'Inconnue', soucis().some((x) => x[0] === 'Sauvegarde')),
-    !i && ligne('Disques', 'Contrôle impossible', true),
+    s.dossier && ligne('Dernière sauvegarde', s.dernier.etat === 'erreur' ? 'En échec' : s.archives[0] ? quand(s.archives[0].t) : i?.en_cours ? 'Contrôle en cours' : 'Inconnue', soucis().some((x) => x[0] === 'Sauvegarde')),
+    !i && ligne('Disques', 'Contrôle impossible', true), i?.en_cours && ligne('Disques', 'Contrôle en cours'),
     (i?.disques || []).map((d) => {
       if (d.statut !== 'ok') return ligne(d.nom, 'Absent', true);
       const p = 1 - d.libre / d.total, b = h('i', { class: p > 0.95 ? 'haut' : '' }); b.style.width = Math.round(p * 100) + '%';
@@ -383,10 +383,12 @@ async function suivreFilm() {
 }
 
 // ---------- demarrage ----------
+let suite;
 async function actualiser() {
   if (document.hidden) return;
   try { etat = await api('etat'); $('alerte').hidden = true; } catch (e) { $('alerte').textContent = e.message; $('alerte').hidden = false; return; }
   dessinerMenu(); if (!enAppli()) dessinerPage(); verifierPasse();
+  if (etat.infra?.en_cours) { clearTimeout(suite); suite = setTimeout(actualiser, 3000); }
 }
 function menuCache(oui) { document.body.classList.toggle('menu-cache', oui); garde.ecrire('menu', oui ? '0' : '1'); }
 $('cacher').addEventListener('click', () => { menuCache(true); $('montrer').focus(); });

@@ -5,6 +5,7 @@
 set -euo pipefail
 export LC_ALL=C.UTF-8
 PORT=8088
+CADDY_ARRETE=
 CADDYFILE=/etc/caddy/Caddyfile
 IMPORT='import /etc/caddy/portail.caddy'
 
@@ -167,20 +168,24 @@ ok "portail en marche"
 
 titre "Affichage des applis dans le portail (Caddy)"
 if command -v caddy >/dev/null && [ -f "$CADDYFILE" ]; then
-  python3 -I /opt/portail/configurer.py --caddy > /etc/caddy/portail.caddy
-  chmod 644 /etc/caddy/portail.caddy
+  # Tout ou rien : si Caddy refuse la nouvelle configuration, ses deux fichiers reviennent comme avant.
+  python3 -I /opt/portail/configurer.py --caddy > "$TMP/portail.caddy" || echec "la configuration de Caddy n'a pas pu etre preparee. Caddy n'a pas ete touche."
+  cp -p "$CADDYFILE" "$TMP/Caddyfile.avant"
+  if [ -f /etc/caddy/portail.caddy ]; then cp -p /etc/caddy/portail.caddy "$TMP/portail.avant"; fi
+  install -m 644 "$TMP/portail.caddy" /etc/caddy/portail.caddy
   if ! grep -qxF "$IMPORT" "$CADDYFILE"; then
-    SAUVE="$CADDYFILE.avant-portail"; cp -p "$CADDYFILE" "$SAUVE"
+    cp -p "$CADDYFILE" "$CADDYFILE.avant-portail"
     printf '\n%s\n' "$IMPORT" >> "$CADDYFILE"
-    if ! caddy_valide; then
-      cp -p "$SAUVE" "$CADDYFILE"; rm -f /etc/caddy/portail.caddy
-      tail -3 /tmp/portail-caddy.log; attention "Caddy a refuse l'ajout, sa configuration est remise comme avant. Envoie-moi ces lignes."
-    elif ! caddy_recharger; then
-      cp -p "$SAUVE" "$CADDYFILE"; rm -f /etc/caddy/portail.caddy; systemctl restart caddy || true
-      attention "Caddy n'est pas reparti, sa configuration est remise comme avant."
-    else ok "applis affichees dans le portail, sur le reseau local et le VPN seulement"; fi
-  elif caddy_valide && caddy_recharger; then ok "affichage des applis a jour"
-  else attention "Caddy signale un probleme : journalctl -u caddy -n 30"; fi
+  fi
+  if caddy_valide && caddy_recharger; then
+    ok "applis affichees dans le portail, sur le reseau local et le VPN seulement"
+  else
+    tail -3 /tmp/portail-caddy.log
+    cp -p "$TMP/Caddyfile.avant" "$CADDYFILE"
+    if [ -f "$TMP/portail.avant" ]; then cp -p "$TMP/portail.avant" /etc/caddy/portail.caddy; else rm -f /etc/caddy/portail.caddy; fi
+    if caddy_recharger; then attention "Caddy a refuse la nouvelle configuration. L'ancienne est remise et Caddy fonctionne. Envoie-moi les lignes ci-dessus."
+    else CADDY_ARRETE=1; attention "Caddy ne redemarre pas, meme avec son ancienne configuration."; fi
+  fi
 else
   attention "Caddy est absent : utilise le bouton Nouvel onglet du portail pour les applis qui ne s'affichent pas."
 fi
@@ -201,5 +206,6 @@ fi
 titre "Controle"
 systemctl restart portail-admin.service; sleep 1   # oublie les controles faits pendant l'installation
 python3 -I /opt/portail/verifier.py tout $PORT || true
+if [ -n "$CADDY_ARRETE" ]; then echec "CADDY EST ARRETE : l'acces depuis Internet ne marche plus. Envoie-moi : journalctl -u caddy -n 30 --no-pager"; fi
 exit 0
 __ARCHIVE__

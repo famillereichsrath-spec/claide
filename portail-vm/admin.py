@@ -12,6 +12,7 @@ import glob
 import gzip
 import hashlib
 import hmac
+import io
 import ipaddress
 import json
 import os
@@ -222,12 +223,13 @@ def unites():
     return res
 
 
-def repond(port):
+def repond(port, relais=False):
+    """Une page de connexion (401, 403) est une appli en marche, une erreur 5xx non. Pour Caddy (relais), toute reponse suffit."""
     try:
         urllib.request.build_opener(urllib.request.ProxyHandler({})).open(f"http://127.0.0.1:{port}/", timeout=4).close()
         return True
-    except urllib.error.HTTPError:
-        return True
+    except urllib.error.HTTPError as e:
+        return relais or e.code < 500
     except Exception:
         return False
 
@@ -498,8 +500,32 @@ EXCLUS_DOSSIERS = {"cache", "transcodes", "log", "logs", "node_modules", "__pyca
 EXCLUS_CHEMINS = re.compile(r"^/etc/(g?shadow-?|ssh/ssh_host_.*_key|dropbear/.*_key)$")
 
 
+PETIT = 64 << 20
+
+
+class Vus(set):
+    """Chemins deja copies, et fichiers qui ont change pendant leur copie."""
+
+    def __init__(self):
+        super().__init__()
+        self.instables = []
+
+
+def lire_stable(f):
+    """Lit un fichier en entier, et recommence s'il change pendant la lecture. Renvoie (contenu, stable)."""
+    for _ in range(4):
+        avant = os.fstat(f.fileno())
+        f.seek(0)
+        contenu = f.read()
+        apres = os.fstat(f.fileno())
+        if (avant.st_size, avant.st_mtime_ns) == (apres.st_size, apres.st_mtime_ns) and len(contenu) == apres.st_size:
+            return contenu, True
+        time.sleep(0.3)
+    return contenu, False
+
+
 class Complete:
-    """Fichier dont la taille peut baisser pendant la copie : complete par des zeros."""
+    """Gros fichier dont la taille peut baisser pendant la copie : le format tar oblige a completer. Le cas est signale."""
 
     def __init__(self, f, taille):
         self.f, self.reste = f, taille
@@ -547,8 +573,18 @@ def ajouter(tar, chemin, vus):
                 return
             with open(chemin, "rb") as f:
                 info = tar.gettarinfo(chemin)
-                info.type, info.linkname, info.size = tarfile.REGTYPE, "", os.fstat(f.fileno()).st_size
-                tar.addfile(info, Complete(f, info.size))
+                avant = os.fstat(f.fileno())
+                info.type, info.linkname, info.size = tarfile.REGTYPE, "", avant.st_size
+                if avant.st_size <= PETIT:
+                    contenu, stable = lire_stable(f)
+                    info.size = len(contenu)
+                    tar.addfile(info, io.BytesIO(contenu))
+                else:
+                    tar.addfile(info, Complete(f, info.size))
+                    apres = os.fstat(f.fileno())
+                    stable = (avant.st_size, avant.st_mtime_ns) == (apres.st_size, apres.st_mtime_ns)
+                if not stable:
+                    vus.instables.append(chemin)
         return
     tar.add(chemin, recursive=False)
     if stat.S_ISDIR(st.st_mode) and not os.path.ismount(chemin):
@@ -590,7 +626,7 @@ def _sauvegarder(garder=None):
     final, tmp = os.path.join(d, nom), os.path.join(d, nom + ".partiel")
     try:
         with gzip.open(tmp, "wb", compresslevel=3) as gz, tarfile.open(fileobj=gz, mode="w|", format=tarfile.PAX_FORMAT) as tar:
-            vus = set()
+            vus = Vus()
             for r in racines() + config()["sauvegarde"]["systeme"]:
                 ajouter(tar, r, vus)
         # Relecture complete depuis le NAS avant de considerer la copie comme bonne.
@@ -606,6 +642,8 @@ def _sauvegarder(garder=None):
     for a in archives()[garder or config()["sauvegarde"].get("garder", 7):]:
         with contextlib.suppress(OSError):
             os.unlink(os.path.join(d, a["nom"]))
+    if vus.instables:
+        noter(f"Sauvegarde : {len(vus.instables)} fichier(s) en cours d'écriture pendant la copie ({', '.join(vus.instables[:3])})")
     return nom
 
 
@@ -648,8 +686,13 @@ def _extraire(chemin, bases):
                 if m.issym():
                     os.symlink(m.linkname, tmp)
                 else:
-                    with tar.extractfile(m) as src, open(tmp, "xb") as dst:
-                        shutil.copyfileobj(src, dst, 1 << 20)
+                    try:
+                        with tar.extractfile(m) as src, open(tmp, "xb") as dst:
+                            shutil.copyfileobj(src, dst, 1 << 20)
+                    except BaseException:
+                        with contextlib.suppress(OSError):
+                            os.unlink(tmp)
+                        raise
                 os.lchown(tmp, m.uid, m.gid)
                 if not m.issym():
                     os.chmod(tmp, m.mode & 0o777)
@@ -664,6 +707,26 @@ def _extraire(chemin, bases):
     return nb
 
 
+def verifier_archive(chemin, bases):
+    """Lit l'archive en entier, et verifie que le disque a la place, avant de toucher a quoi que ce soit."""
+    besoin, plus_gros = {}, 0
+    with tarfile.open(chemin, "r|gz") as tar:
+        for m in tar:
+            cible = os.path.normpath("/" + m.name)
+            base = next((b for b in bases if cible.startswith(b + "/")), None)
+            if base and m.isreg():
+                try:
+                    deja = os.lstat(cible).st_size
+                except OSError:
+                    deja = 0
+                disque = os.stat(base).st_dev
+                besoin[disque] = (besoin.get(disque, (0, base))[0] + max(0, m.size - deja), base)
+                plus_gros = max(plus_gros, m.size)
+    for octets, base in besoin.values():
+        if shutil.disk_usage(base).free < octets + plus_gros + (100 << 20):
+            raise Refus("Pas assez de place sur le disque de la VM pour restaurer. Rien n'a été modifié.")
+
+
 def restaurer(nom):
     if not NOM_ARCHIVE.match(str(nom)):
         raise Refus("Sauvegarde inconnue.")
@@ -672,10 +735,8 @@ def restaurer(nom):
         ecrire("sauvegarde.json", {"etat": "restauration", "t": int(time.time())})
         arretes = []
         try:
-            with tarfile.open(chemin, "r|gz") as tar:   # verifie l'archive en entier avant de toucher a quoi que ce soit
-                for _ in tar:
-                    pass
-            _sauvegarder(garder=config()["sauvegarde"].get("garder", 7) + 1)
+            verifier_archive(chemin, racines())
+            secours = _sauvegarder(garder=config()["sauvegarde"].get("garder", 7) + 1)
             connues = unites()
             a_arreter = [a["unite"] for a in config()["applis"] if a.get("unite") and a["cle"] != "fail2ban"
                          and connues.get(a["unite"], {}).get("ActiveState") == "active"]
@@ -684,7 +745,16 @@ def restaurer(nom):
                 code, _, err = lancer("systemctl", "stop", u, delai=120)
                 if code:
                     raise Refus(f"{u} ne s'est pas arrêté : {err.strip()[:150]}")
-            nb = _extraire(chemin, racines())
+            try:
+                nb = _extraire(chemin, racines())
+            except Exception as e:
+                # Donnees a moitie remplacees : on remet la copie faite juste avant. Si cela echoue aussi, les applis restent arretees.
+                try:
+                    _extraire(os.path.join(dossier_sauvegarde(), secours), racines())
+                except Exception:
+                    arretes.clear()
+                    raise Refus(f"{str(e)[:120]}. Le retour en arrière a échoué aussi : les applis restent arrêtées pour protéger leurs données. Copie intacte : {secours}")
+                raise Refus(f"{str(e)[:150]}. Les données d'avant ont été remises.")
         except Exception as e:
             ecrire("sauvegarde.json", {"etat": "erreur", "t": int(time.time()), "detail": "Restauration : " + str(e)[:300]})
             noter("Échec d'une restauration")
@@ -775,12 +845,12 @@ def voir_infra():
     relayes = [a["cadre"] for a in config()["applis"] if a.get("cadre") and a["cadre"] != a.get("port")]
     if relayes:
         actif = lancer("systemctl", "is-active", "--quiet", "caddy")[0] == 0
-        caddy = "arrete" if not actif else "ok" if repond(relayes[0]) else "panne"
+        caddy = "arrete" if not actif else "ok" if repond(relayes[0], relais=True) else "panne"
     return {"caddy": caddy, "disques": [d for d in res if d]}
 
 
 def infra():
-    """Dernier controle connu, refait toutes les 60 s (15 s en cas de souci) en arriere-plan tant que le portail est consulte."""
+    """Dernier controle connu, ou {"en_cours": True} s'il n'y en a pas de recent. N'attend jamais plus de 2 s. Controle refait toutes les 60 s (15 s en cas de souci) en arriere-plan tant que le portail est consulte."""
     def calculer():
         try:
             valeur = voir_infra()
@@ -797,10 +867,10 @@ def infra():
             _infra["calcul"] = threading.Thread(target=calculer, daemon=True)
             _infra["calcul"].start()
         calcul = _infra["calcul"]
-    if calcul and age > 150:   # rien de recent a montrer : on attend le resultat
-        calcul.join(12)
+    if calcul and age > 150:   # rien de recent a montrer : un controle normal finit en moins de 2 s
+        calcul.join(2)
         with _verrou_infra:
-            return None if _infra["calcul"] else _infra["valeur"]
+            return {"en_cours": True} if _infra["calcul"] else _infra["valeur"]
     return _infra["valeur"]
 
 
@@ -835,8 +905,8 @@ def tout():
     sv = config()["sauvegarde"]
     inf = infra()
     # NAS absent : ne pas lire son dossier, la lecture pourrait bloquer la page.
-    nas_absent = inf is None or any(x["dossier"] == (sv.get("montage") or "").rstrip("/") and x["statut"] != "ok" for x in inf["disques"])
-    return {"infra": inf and {**inf, "disques": [{k: v for k, v in x.items() if k != "dossier"} for x in inf["disques"]]},
+    nas_absent = not inf or "en_cours" in inf or any(x["dossier"] == (sv.get("montage") or "").rstrip("/") and x["statut"] != "ok" for x in inf["disques"])
+    return {"infra": inf if not inf or "en_cours" in inf else {**inf, "disques": [{k: v for k, v in x.items() if k != "dossier"} for x in inf["disques"]]},
             "applis": garde("etat", 5, etat), "bans": bans, "confiance": lire("confiance.json", []),
             "evenements": sorted(ev, key=lambda e: -e["t"])[:8],
             "sauvegarde": {"dernier": lire("sauvegarde.json", {}), "archives": [] if nas_absent else garde("archives", 20, archives),

@@ -149,11 +149,14 @@ def ports_directs():
         if r.returncode:
             sys.exit("nft : " + r.stderr.strip()[:300])
     elif shutil.which("iptables"):
-        for outil in ("iptables", "ip6tables"):
+        # Sans IPv6 sur la machine, ip6tables peut echouer sans consequence. Avec IPv6, son echec laisserait le port ouvert.
+        for outil in ["iptables"] + (["ip6tables"] if lire("/proc/net/if_inet6").strip() else []):
+            if not shutil.which(outil):
+                sys.exit(outil + " est absent")
             for a in protegees:
                 r = subprocess.run([outil, "-I", "INPUT", *regle_iptables(a["port"])], capture_output=True, text=True)
-                if r.returncode and outil == "iptables":
-                    sys.exit("iptables : " + r.stderr.strip()[:300])
+                if r.returncode:
+                    sys.exit(f"{outil} : {r.stderr.strip()[:300]}")
     else:
         sys.exit("ni nft ni iptables sur cette VM")
 

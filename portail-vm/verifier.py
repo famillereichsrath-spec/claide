@@ -2,6 +2,7 @@
 """Controle apres installation : ce que le portail voit, en clair."""
 import json
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -23,6 +24,13 @@ if not etat["ok"]:
 if sys.argv[1] == "portail":
     sys.exit(0)
 etat = etat["data"]
+for _ in range(8):   # laisse finir le controle des disques
+    if not (etat["infra"] or {}).get("en_cours"):
+        break
+    time.sleep(2)
+    etat = lire("/api/etat")["data"]
+if (etat["infra"] or {}).get("en_cours"):
+    etat["infra"] = None
 MOTS = {"ok": "en ligne", "panne": "NE REPOND PAS", "arrete": "ARRETE", "demarrage": "demarrage"}
 for a, e in zip(conf["applis"], etat["applis"]):
     notes = []
@@ -45,7 +53,7 @@ for a, e in zip(conf["applis"], etat["applis"]):
             notes.append("refuse l'affichage dans le portail")
     print(f"   {a['nom']:<11}{MOTS[e['statut']]:<15}{' ; '.join(notes)}")
 inf = etat["infra"]
-print(f"   Caddy : {MOTS.get(inf['caddy'], 'non utilise') if inf else 'controle en cours'}")
+print(f"   Caddy : {MOTS.get(inf['caddy'], 'non utilise') if inf else 'controle impossible'}")
 for d in inf["disques"] if inf else []:
     print(f"   Disque {d['nom']} : " + (f"{d['libre'] / 1e9:.0f} Go libres sur {d['total'] / 1e9:.0f}" if d["statut"] == "ok" else "ABSENT"))
 print(f"   Fail2ban : {len(etat['bans'])} ban(s) en cours")
