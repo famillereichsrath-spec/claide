@@ -252,12 +252,14 @@ class MainActivity : Activity() {
 
     /**
      * Android interdit à WireGuard de démarrer un VPN depuis l'arrière-plan, sauf si sa batterie est « sans restriction ».
-     * On l'affiche donc un court instant, on renvoie l'ordre, puis on revient ici.
+     * On l'affiche donc un court instant par-dessus cet écran, on renvoie l'ordre, puis on referme sa fenêtre.
      */
+    @Suppress("DEPRECATION")
     private fun passerParWireGuard() {
-        if (!Vpn.ouvrir(this)) return
+        val i = packageManager.getLaunchIntentForPackage(Vpn.WIREGUARD) ?: return
+        startActivityForResult(i.apply { flags = 0 }, FENETRE_WIREGUARD)
         fil.postDelayed({ Vpn.commander(this, tunnel, true) }, 1500)
-        fil.postDelayed({ if (!isDestroyed) startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)) }, 3500)
+        fil.postDelayed({ if (!isDestroyed) finishActivity(FENETRE_WIREGUARD) }, 3500)
     }
 
     override fun onRequestPermissionsResult(code: Int, noms: Array<out String>, r: IntArray) {
@@ -374,6 +376,7 @@ class MainActivity : Activity() {
         const val ACTION_CONNEXION = "dev.lre.portail.CONNEXION"
         const val DEMANDE_VPN = 1
         const val DEMANDE_AUTO = 2
+        const val FENETRE_WIREGUARD = 3
         val FOND = Color.rgb(7, 11, 20)
         val CYAN = Color.rgb(124, 203, 216)
         val DOUX = Color.rgb(170, 179, 177)
