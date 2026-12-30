@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nom">Portail maison</string>
+    <string name="connexion">Connexion et VPN</string>
+    <color name="fond">#070B14</color>
+    <style name="Theme.Portail" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/fond</item>
+        <item name="android:colorAccent">#7CCBD8</item>
+        <item name="android:windowSplashScreenBackground">@color/fond</item>
+    </style>
+</resources>

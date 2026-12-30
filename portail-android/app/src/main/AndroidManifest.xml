@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Activer ou couper un tunnel dans l'appli WireGuard officielle -->
+    <uses-permission android:name="com.wireguard.android.permission.CONTROL_TUNNELS" />
+    <queries>
+        <package android:name="com.wireguard.android" />
+    </queries>
+    <!-- Le portail est en HTTP : il n'est joignable que sur le réseau local ou par le VPN, qui chiffre tout. -->
+    <application android:label="@string/nom" android:icon="@mipmap/ic_launcher" android:theme="@style/Theme.Portail"
+        android:allowBackup="false" android:usesCleartextTraffic="true">
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/raccourcis" />
+        </activity>
+    </application>
+</manifest>
