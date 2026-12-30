@@ -9,6 +9,8 @@ attendre() { for _ in $(seq 40); do if textes | grep -qF "$1"; then echo "OK  $1
 toucher() { local b; b=$(textes | grep -oP "text=\"$1\"[^>]*?bounds=\"\K[^\"]+" | head -1); [ -n "$b" ] || { echo "KO  bouton $1"; exit 1; }
   IFS=$'[],' read -r _ a b1 _ c d _ <<< "$b"; adb shell input tap $(((a + c) / 2)) $(((b1 + d) / 2)); }
 
+adb shell settings put global hide_error_dialogs 1   # les pannes du téléphone virtuel lui-même
+sleep 15
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb logcat -c
 adb shell am start -W -n $P/.MainActivity
