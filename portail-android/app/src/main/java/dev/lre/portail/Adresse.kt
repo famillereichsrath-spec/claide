@@ -9,7 +9,7 @@ import java.net.URL
 object Adresse {
     /** « 192.168.1.10:8088 » devient « http://192.168.1.10:8088 ». Renvoie null si l'adresse n'est pas utilisable. */
     fun nettoyer(saisie: String): String? {
-        val t = saisie.trim().trimEnd('/')
+        val t = saisie.trim()
         if (t.isEmpty()) return null
         val u = try { URI(if (t.contains("://")) t else "http://$t") } catch (_: Exception) { return null }
         val schema = u.scheme?.lowercase()
