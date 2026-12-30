@@ -1,6 +1,7 @@
 """Faux portail pour les essais : les vraies pages de portail-vm/web, avec des données inventées."""
 import json
 import os
+import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -41,4 +42,27 @@ class Page(BaseHTTPRequestHandler):
         self.send_error(400)
 
 
+
+
+class Appli(BaseHTTPRequestHandler):
+    """Fausse appli affichée dans le portail, sur un autre port : note ce que le téléphone a retenu."""
+    def log_message(self, *a):
+        pass
+
+    def do_GET(self):
+        if self.path.startswith("/memoire"):
+            print("MEMOIRE", self.path, "cookie-recu=" + str(self.headers.get("Cookie")), flush=True)
+        b = b"""<!doctype html><title>Appli</title><h1>Fausse appli</h1><script>
+let l, s, e = ''; try { l = +localStorage.n || 0; localStorage.n = l + 1; s = +sessionStorage.n || 0; sessionStorage.n = s + 1; } catch (x) { e = x.name; }
+const c = document.cookie; document.cookie = 'courte=oui; path=/; SameSite=Lax'; document.cookie = 'jeton=oui; max-age=999999; path=/; SameSite=Lax';
+fetch('/memoire?local=' + l + '&session=' + s + '&cookie=' + (c.includes('jeton') ? 'oui' : 'non') + '&cookie_session=' + (c.includes('courte') ? 'oui' : 'non') + '&erreur=' + e);
+</script>"""
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html")
+        self.send_header("Content-Length", str(len(b)))
+        self.end_headers()
+        self.wfile.write(b)
+
+
+threading.Thread(target=ThreadingHTTPServer(("0.0.0.0", 8089), Appli).serve_forever, daemon=True).start()
 ThreadingHTTPServer(("0.0.0.0", 8088), Page).serve_forever()
