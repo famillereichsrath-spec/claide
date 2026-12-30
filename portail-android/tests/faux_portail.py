@@ -54,8 +54,8 @@ class Appli(BaseHTTPRequestHandler):
             print("MEMOIRE", self.path, "cookie-recu=" + str(self.headers.get("Cookie")), flush=True)
         b = b"""<!doctype html><title>Appli</title><h1>Fausse appli</h1><script>
 let l, s, e = ''; try { l = +localStorage.n || 0; localStorage.n = l + 1; s = +sessionStorage.n || 0; sessionStorage.n = s + 1; } catch (x) { e = x.name; }
-const c = document.cookie; document.cookie = 'jeton=oui; max-age=999999; path=/; SameSite=Lax';
-fetch('/memoire?local=' + l + '&session=' + s + '&cookie=' + (c.includes('jeton') ? 'oui' : 'non') + '&erreur=' + e);
+const c = document.cookie; document.cookie = 'courte=oui; path=/; SameSite=Lax'; document.cookie = 'jeton=oui; max-age=999999; path=/; SameSite=Lax';
+fetch('/memoire?local=' + l + '&session=' + s + '&cookie=' + (c.includes('jeton') ? 'oui' : 'non') + '&cookie_session=' + (c.includes('courte') ? 'oui' : 'non') + '&erreur=' + e);
 </script>"""
         self.send_response(200)
         self.send_header("Content-Type", "text/html")

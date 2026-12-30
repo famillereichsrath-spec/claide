@@ -25,6 +25,7 @@ import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
+import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -87,7 +88,11 @@ class MainActivity : Activity() {
         if (i.action == ACTION_CONNEXION) configurer()
     }
 
-    override fun onPause() { visible = false; super.onPause() }
+    override fun onPause() {
+        visible = false
+        CookieManager.getInstance().flush() // sinon une connexion toute récente se perd si l'appli est fermée aussitôt
+        super.onPause()
+    }
 
     override fun onResume() {
         super.onResume()

@@ -34,9 +34,12 @@ for tour in 1 2 3; do
   attendre "Ouvrir"; toucher "Ouvrir"
   for _ in $(seq 20); do [ "$(grep -c MEMOIRE /tmp/portail.log || true)" -ge $tour ] && break; sleep 1; done
   sleep $([ $tour = 1 ] && echo 2 || echo 8); photo 3-appli-$tour
+  adb shell input keyevent HOME; sleep 2   # quitter l'appli, puis la fermer
   adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity
 done
 grep MEMOIRE /tmp/portail.log
+grep -q "local=2.*cookie=oui" /tmp/portail.log || { echo "KO  connexion oubliée"; exit 1; }
+echo "OK  connexions retenues"
 
 adb shell am start -W -a $P.CONNEXION -n $P/.MainActivity
 attendre "Nom du tunnel WireGuard"; photo 4-connexion
