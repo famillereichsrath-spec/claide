@@ -44,4 +44,4 @@ for a, e in zip(conf["applis"], etat["applis"]):
     print(f"   {a['nom']:<11}{MOTS[e['statut']]:<15}{' ; '.join(notes)}")
 print(f"   Fail2ban : {len(etat['bans'])} ban(s) en cours")
 print(f"   Sauvegarde : {etat['sauvegarde']['dossier'] or 'NON CONFIGUREE'}")
-print(f"\nPortail pret : {next(l['local'] for l in conf['liens'] if l['nom'] == 'Portail')}")
+print(f"\nPortail pret : {next(l['local'] for l in json.load(open('/etc/portail/config.json', encoding='utf-8'))['liens'] if l['nom'] == 'Portail')}")

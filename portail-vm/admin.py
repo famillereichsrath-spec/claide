@@ -763,7 +763,7 @@ def traiter(d):
             return {"message": "Clé enregistrée, mais Jellyfin ne l'accepte pas ou ne répond pas."}
         return {"message": "Clé Jellyfin enregistrée." if cle else "Clé Jellyfin supprimée."}
     # Actions : jeton de deverrouillage exige.
-    if verbe not in ("redemarrer", "journaux", "debannir", "retirer", "sauvegarder", "restaurer"):
+    if verbe not in ("redemarrer", "journaux", "debannir", "retirer", "adresses", "sauvegarder", "restaurer"):
         raise Refus("Demande inconnue.")
     exiger_jeton(d.get("jeton"), ip)
     if verbe == "redemarrer":
@@ -774,6 +774,8 @@ def traiter(d):
         return debannir(d.get("adresse"), d.get("prison"), d.get("confiance") is True)
     if verbe == "retirer":
         return retirer_confiance(d.get("adresse"))
+    if verbe == "adresses":
+        return {"liens": config().get("liens", []), "ssh": config().get("ssh", "")}
     verifier_libre()
     if verbe == "sauvegarder":
         en_fond(sauvegarder)

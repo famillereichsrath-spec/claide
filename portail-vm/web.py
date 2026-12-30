@@ -17,7 +17,7 @@ TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=u
          ".jpg": "image/jpeg", ".png": "image/png", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json"}
 FICHIERS = {"/" + n: n for n in os.listdir(WEB) if os.path.splitext(n)[1] in TYPES}
 FICHIERS["/"] = "index.html"
-VERBES = {"ouvrir", "fermer", "duree", "mdp", "jellyfin", "redemarrer", "journaux", "debannir", "retirer", "sauvegarder", "restaurer", "lecture"}
+VERBES = {"ouvrir", "fermer", "duree", "mdp", "jellyfin", "redemarrer", "journaux", "debannir", "retirer", "adresses", "sauvegarder", "restaurer", "lecture"}
 with open(CONFIG, encoding="utf-8") as f:
     CONF = json.load(f)
 MACHINE = {"cpu": 0}
@@ -118,7 +118,7 @@ class Page(BaseHTTPRequestHandler):
             return
         chemin = self.path.split("?")[0]
         if chemin == "/api/config":
-            return self.json(200, {"ok": True, "data": {k: CONF.get(k) for k in ("applis", "liens", "ssh")}})
+            return self.json(200, {"ok": True, "data": {"applis": [{k: a[k] for k in ("cle", "nom", "port", "cadre") if k in a} for a in CONF["applis"]]}})
         if chemin == "/api/etat":
             try:
                 r = admin({"verbe": "etat", "ip_client": self.client_address[0]})

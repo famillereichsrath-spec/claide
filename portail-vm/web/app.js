@@ -11,6 +11,7 @@ const MENU = [['accueil', 'Accueil'], ['jellyfin', 'Jellyfin'], ['navidrome', 'N
   ['sauvegarde', 'Sauvegarde', 1], ['adresses', 'Adresses', 1], ['reglages', 'Réglages', 1]];
 const MEDIAS = [['prowlarr', 'Trackers', 'Prowlarr'], ['media2hub', 'Rechercher', 'Media2Hub'], ['mediahub', 'Ranger', 'Media hub']];
 const DUREES = [[0, 'À chaque action'], [5, '5 minutes'], [10, '10 minutes'], [30, '30 minutes'], [60, '1 heure']];
+let liens = null, liensFin = 0; // adresses : gardées en mémoire tant que le portail est déverrouillé
 let conf = null, etat = null, lectures = null, vue = '', onglet = 'media2hub', filtre = '';
 
 // ---------- outils ----------
@@ -62,9 +63,10 @@ async function api(chemin, corps) {
 let cle = null;
 try { cle = JSON.parse(sessionStorage.getItem('cle')); } catch { cle = null; }
 const ouvert = () => cle && cle.fin > Date.now();
-function garderCle(c) { cle = c; try { c ? sessionStorage.setItem('cle', JSON.stringify(c)) : sessionStorage.removeItem('cle'); } catch { /* memoire seule */ } dessinerVerrou(); }
+function garderCle(c) { cle = c; if (!c) { liens = null; if (vue === 'adresses') dessinerPage(); } try { c ? sessionStorage.setItem('cle', JSON.stringify(c)) : sessionStorage.removeItem('cle'); } catch { /* memoire seule */ } dessinerVerrou(); }
 function dessinerVerrou() {
   $('verrou').hidden = !ouvert();
+  if (liens && liensFin < Date.now()) { liens = null; if (vue === 'adresses') dessinerPage(); }
   if (ouvert()) $('reste').textContent = 'Déverrouillé, encore ' + Math.ceil((cle.fin - Date.now()) / 60000) + ' min';
 }
 async function deverrouiller(mdp) {
@@ -220,13 +222,21 @@ async function copier(texte) {
   }
   note('Copié : ' + texte);
 }
+function voirAdresses() {
+  agir({ verbe: 'adresses', titre: 'Afficher les adresses', texte: 'Elles montrent comment joindre tes services.', cta: 'Afficher', direct: true, corps: () => ({}),
+    fini: (r) => { liens = r; liensFin = ouvert() ? cle.fin : Date.now() + 60000; $('boite').close(); dessinerPage(); } });
+}
 function pageAdresses() {
   const cellule = (u, l) => h('td', { 'data-l': u ? null : l }, u ? h('div', { class: 'lien' }, h('a', { href: u, target: '_blank', rel: 'noopener' }, u), h('button', { class: 'b', 'aria-label': 'Copier ' + u, onclick: () => copier(u) }, 'Copier')) : h('span', { class: 'doux' }, 'Non, VPN uniquement'));
+  if (!liens) {
+    return [h('div', {}, h('h1', {}, 'Adresses'), h('p', { class: 'doux' }, 'Protégées par le mot de passe admin.')),
+      h('div', {}, h('button', { class: 'b cyan', 'data-k': 'voir', onclick: voirAdresses }, 'Afficher les adresses'))];
+  }
   return [
     h('div', {}, h('h1', {}, 'Adresses'), h('p', { class: 'doux' }, 'Pour ouvrir chaque application sans passer par le portail.')),
     h('div', { class: 'carte table' }, h('table', {}, h('thead', {}, h('tr', {}, ['Application', 'À la maison ou par VPN', 'Depuis Internet'].map((t) => h('th', { scope: 'col' }, t)))),
-      h('tbody', {}, conf.liens.map((l) => h('tr', {}, h('th', { scope: 'row' }, l.nom), cellule(l.local, 'Maison ou VPN'), cellule(l.externe, 'Depuis Internet')))))),
-    h('p', { class: 'doux' }, "Fail2ban n'a pas de page web : il se gère seulement depuis ce portail. Accès technique à la VM : ", h('code', {}, conf.ssh)),
+      h('tbody', {}, liens.liens.map((l) => h('tr', {}, h('th', { scope: 'row' }, l.nom), cellule(l.local, 'Maison ou VPN'), cellule(l.externe, 'Depuis Internet')))))),
+    h('p', { class: 'doux' }, "Fail2ban n'a pas de page web : il se gère seulement depuis ce portail. Accès technique à la VM : ", h('code', {}, liens.ssh)),
   ];
 }
 function pageReglages() {
@@ -272,10 +282,10 @@ function afficher() {
   for (const p of document.querySelectorAll('.page')) p.hidden = p.id !== 'v-' + vue;
   $('v-appli').hidden = !enAppli();
   document.title = MENU.find((m) => m[0] === vue)[1] + ' · Portail maison';
-  if (enAppli()) montrerCadre(); else { $('principal').scrollTop = 0; dessinerPage(); }
+  if (enAppli()) montrerCadre(); else { $('principal').scrollTop = 0; dessinerPage(); if (vue === 'adresses' && !liens && ouvert()) voirAdresses(); }
 }
 function dessinerPage() {
-  if (vue === 'adresses') dessiner('v-adresses', 1, pageAdresses);
+  if (vue === 'adresses') dessiner('v-adresses', liens, pageAdresses);
   if (!etat) return;
   const { machine: m, ...reste } = etat, minute = Math.floor(Date.now() / 60000);
   if (vue === 'accueil') { dessiner('v-accueil', [reste, lectures], accueil); machine(); }
