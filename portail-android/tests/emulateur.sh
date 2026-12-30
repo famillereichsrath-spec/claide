@@ -23,7 +23,7 @@ adb shell "run-as $P sh -c 'mkdir -p shared_prefs && cat /data/local/tmp/portail
 adb shell am start -W -n $P/.MainActivity
 attendre "Portail injoignable"; photo 2-injoignable
 
-python3 tests/faux_portail.py > /tmp/portail.log 2>&1 & S=$!; trap 'kill $S' EXIT; sleep 2
+python3 tests/faux_portail.py > /tmp/portail.log 2>&1 & S=$!; trap 'kill $S 2>/dev/null || true' EXIT; sleep 2
 toucher "Réessayer"
 for _ in $(seq 40); do grep -q "/api/etat .*PortailAndroid" /tmp/portail.log && break; sleep 1; done
 grep -q "/api/etat .*PortailAndroid" /tmp/portail.log || { photo echec; cat /tmp/portail.log; echo "KO  portail non affiché"; exit 1; }
