@@ -17,10 +17,12 @@ TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=u
          ".jpg": "image/jpeg", ".png": "image/png", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json"}
 FICHIERS = {"/" + n: n for n in os.listdir(WEB) if os.path.splitext(n)[1] in TYPES}
 FICHIERS["/"] = "index.html"
-VERBES = {"ouvrir", "fermer", "duree", "mdp", "jellyfin", "redemarrer", "journaux", "debannir", "retirer", "adresses", "sauvegarder", "restaurer", "lecture"}
+VERBES = {"ouvrir", "fermer", "duree", "mdp", "jellyfin", "redemarrer", "journaux", "debannir", "retirer", "adresses", "acces", "sauvegarder", "restaurer", "lecture"}
 with open(CONFIG, encoding="utf-8") as f:
     CONF = json.load(f)
 MACHINE = {"cpu": 0}
+FERME = """<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Accès protégé</title>
+<h1>Accès protégé</h1><p>Cette application s'ouvre depuis le portail, avec le mot de passe admin.</p><p><a href="http://%s:%s/#medias" target="_top">Ouvrir le portail</a></p></html>"""
 
 
 def mesurer():
@@ -81,24 +83,42 @@ class Page(BaseHTTPRequestHandler):
             n = nom.lower()
             return n if n in {"localhost", socket.gethostname().lower(), socket.gethostname().lower() + ".local"} | set(CONF.get("noms", [])) else None
 
-    def repondre(self, code, corps, type_="application/json; charset=utf-8", cache="no-store"):
+    def repondre(self, code, corps, type_="application/json; charset=utf-8", cache="no-store", entetes=None, cadre=False):
         self.send_response(code)
         self.send_header("Content-Type", type_)
         self.send_header("Content-Length", str(len(corps)))
         self.send_header("Cache-Control", cache)
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("X-Frame-Options", "DENY")
+        if not cadre:
+            self.send_header("X-Frame-Options", "DENY")
+        for k, v in (entetes or {}).items():
+            self.send_header(k, v)
         self.send_header("Referrer-Policy", "no-referrer")
         h = self.hote()
+        parent = f"http://{h}:{CONF['port']}" if cadre and h else "'none'"
         cadres = " ".join(f"http://{h}:{a['cadre']}" for a in CONF["applis"] if a.get("cadre")) if h else "'none'"
         self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; "
-                         f"connect-src 'self'; manifest-src 'self'; frame-src {cadres}; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+                         f"connect-src 'self'; manifest-src 'self'; frame-src {cadres}; frame-ancestors {parent}; base-uri 'none'; form-action 'none'")
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(corps)
 
-    def json(self, code, valeur):
-        self.repondre(code, json.dumps(valeur, ensure_ascii=False).encode())
+    def json(self, code, valeur, entetes=None):
+        self.repondre(code, json.dumps(valeur, ensure_ascii=False).encode(), entetes=entetes)
+
+    def passe(self):
+        """Passe d'acces aux applis protegees, garde dans un cookie illisible par les pages."""
+        for c in self.headers.get("Cookie", "").split(";"):
+            k, _, v = c.strip().partition("=")
+            if k == "portail_passe":
+                return v[:100]
+        return None
+
+    def passe_valide(self, prolonger):
+        try:
+            return admin({"verbe": "passe", "passe": self.passe(), "prolonger": prolonger})["data"]["valide"]
+        except (OSError, ValueError, KeyError):
+            return False
 
     def permis(self):
         if adresse_locale(self.client_address[0]) and self.hote():
@@ -108,8 +128,16 @@ class Page(BaseHTTPRequestHandler):
         return False
 
     def demander(self, d):
+        cookie = "portail_passe=%s; Path=/; HttpOnly; SameSite=Strict; Max-Age=%d"
+        entetes = None
         try:
-            self.json(200, admin({**d, "ip_client": self.client_address[0]}))
+            if d["verbe"] == "fermer":
+                d = {**d, "passe": self.passe()}
+                entetes = {"Set-Cookie": cookie % ("", 0)}
+            r = admin({**d, "ip_client": self.client_address[0]})
+            if d["verbe"] == "acces" and r["ok"]:
+                entetes = {"Set-Cookie": cookie % (r["data"].pop("passe"), 43200)}
+            self.json(200, r, entetes)
         except (OSError, ValueError):
             self.json(200, {"ok": False, "erreur": "Le service d'administration ne répond pas."})
 
@@ -118,8 +146,14 @@ class Page(BaseHTTPRequestHandler):
             return
         chemin = self.path.split("?")[0]
         if chemin == "/api/config":
-            return self.json(200, {"ok": True, "data": {"applis": [{k: a[k] for k in ("cle", "nom", "port", "cadre") if k in a} for a in CONF["applis"]],
+            return self.json(200, {"ok": True, "data": {"applis": [{k: a[k] for k in ("cle", "nom", "port", "cadre", "protege") if k in a} for a in CONF["applis"]],
                                                      "raccourcis": [{"nom": r["nom"], "url": r["url"]} for r in CONF.get("raccourcis", []) if r["url"].startswith("https://")]}})
+        if chemin == "/api/passe":   # question posee par Caddy avant chaque acces a une appli protegee
+            if self.passe_valide(True):
+                return self.repondre(200, b"", "text/plain")
+            return self.repondre(401, (FERME % (self.hote(), CONF["port"])).encode(), "text/html; charset=utf-8", cadre=True)
+        if chemin == "/api/acces":
+            return self.json(200, {"ok": True, "data": {"valide": self.passe_valide(False)}})
         if chemin == "/api/etat":
             try:
                 r = admin({"verbe": "etat", "ip_client": self.client_address[0]})

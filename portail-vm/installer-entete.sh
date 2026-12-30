@@ -22,8 +22,9 @@ caddy_recharger() { systemctl reload caddy 2>/dev/null || systemctl restart cadd
 if [ "${1:-}" = "--desinstaller" ]; then
   read -r -p "Retirer le portail de cette VM ? Tape oui : " rep
   [ "$rep" = oui ] || echec "rien n'a ete change."
+  systemctl disable --now portail-ports.service 2>/dev/null || true
   systemctl disable --now portail.service portail-admin.service portail-sauvegarde.timer 2>/dev/null || true
-  rm -f /etc/systemd/system/portail.service /etc/systemd/system/portail-admin.service /etc/systemd/system/portail-sauvegarde.service /etc/systemd/system/portail-sauvegarde.timer /usr/local/bin/portail-motdepasse
+  rm -f /etc/systemd/system/portail.service /etc/systemd/system/portail-admin.service /etc/systemd/system/portail-sauvegarde.service /etc/systemd/system/portail-sauvegarde.timer /etc/systemd/system/portail-ports.service /usr/local/bin/portail-motdepasse
   systemctl daemon-reload
   if [ -f "$CADDYFILE" ] && grep -qxF "$IMPORT" "$CADDYFILE"; then
     sed -i "\|^$IMPORT\$|d" "$CADDYFILE"
@@ -68,6 +69,7 @@ else
 fi
 python3 -I /opt/portail/configurer.py --prowlarr || attention "Prowlarr n'a pas pu etre ajoute"
 python3 -I /opt/portail/configurer.py --raccourcis || attention "les raccourcis n'ont pas pu etre ajoutes"
+python3 -I /opt/portail/configurer.py --proteger || attention "Media2Hub n'a pas pu etre protege"
 chown -R root:portail /etc/portail; chmod 750 /etc/portail; chmod 640 /etc/portail/config.json
 
 titre "Mot de passe admin"
@@ -127,6 +129,20 @@ ExecStart=/usr/bin/python3 -I /opt/portail/admin.py sauvegarder
 Nice=15
 IOSchedulingClass=idle
 EOF
+cat > /etc/systemd/system/portail-ports.service <<'EOF'
+[Unit]
+Description=Portail maison, port direct des applis protegees reserve a la VM
+After=network.target nftables.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/python3 -I /opt/portail/configurer.py --fermer-ports
+ExecStop=/usr/bin/python3 -I /opt/portail/configurer.py --ouvrir-ports
+
+[Install]
+WantedBy=multi-user.target
+EOF
 HEURE=$(python3 -I -c 'import json;print(json.load(open("/etc/portail/config.json"))["sauvegarde"].get("heure","04:00"))')
 cat > /etc/systemd/system/portail-sauvegarde.timer <<EOF
 [Unit]
@@ -169,7 +185,21 @@ else
   attention "Caddy est absent : utilise le bouton Nouvel onglet du portail pour les applis qui ne s'affichent pas."
 fi
 
+titre "Media2Hub derriere le mot de passe admin"
+if ! grep -q '"protege": true' /etc/portail/config.json; then
+  systemctl disable -q --now portail-ports.service 2>/dev/null || true
+  attention "protection desactivee ou impossible sans Caddy : Media2Hub reste ouvert sur le reseau local"
+elif ! python3 -I /opt/portail/configurer.py --protection-active; then
+  systemctl disable -q --now portail-ports.service 2>/dev/null || true
+  attention "le passage par Caddy ne marche pas : le port direct de Media2Hub reste ouvert. Envoie-moi : journalctl -u caddy -n 30"
+elif systemctl enable -q portail-ports.service && systemctl restart portail-ports.service; then
+  ok "mot de passe demande, port direct ferme aux autres appareils"
+else
+  attention "le port direct de Media2Hub n'a pas pu etre ferme. Envoie-moi : journalctl -u portail-ports -n 20"
+fi
+
 titre "Controle"
+systemctl restart portail-admin.service; sleep 1   # oublie les controles faits pendant l'installation
 python3 -I /opt/portail/verifier.py tout $PORT || true
 exit 0
 __ARCHIVE__

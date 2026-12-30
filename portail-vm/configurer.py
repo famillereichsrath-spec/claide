@@ -4,9 +4,12 @@ import glob
 import json
 import os
 import re
+import shutil
 import socket
 import subprocess
 import sys
+import urllib.error
+import urllib.request
 
 FICHIER = "/etc/portail/config.json"
 
@@ -95,15 +98,95 @@ def caddy():
     print("# Cree par le portail maison. Affiche les applis dans le portail, sur le reseau local et le VPN seulement.")
     for a in c["applis"]:
         if a.get("cadre") and a["cadre"] != a["port"]:
+            # Appli protegee : Caddy demande au portail si ce navigateur a le droit d'entrer. Portail arrete = acces refuse.
+            garde = f"\n\t\tforward_auth 127.0.0.1:{c['port']} {{\n\t\t\turi /api/passe\n\t\t}}" if a.get("protege") else ""
+            cookie = '\n\t\t\theader_up Cookie "portail_passe=[^;]*" "portail_passe=-"' if a.get("protege") else ""
             print(f"""
 http://:{a['cadre']} {{
 	@dehors not remote_ip 192.168.0.0/16 172.16.0.0/12 10.0.0.0/8 127.0.0.0/8
-	abort @dehors
-	reverse_proxy 127.0.0.1:{a['port']} {{
-		header_down -X-Frame-Options
-		header_down Content-Security-Policy "frame-ancestors[^;]*" "frame-ancestors *"
+	route {{
+		abort @dehors{garde}
+		reverse_proxy 127.0.0.1:{a['port']} {{{cookie}
+			header_down -X-Frame-Options
+			header_down Content-Security-Policy "frame-ancestors[^;]*" "frame-ancestors *"
+		}}
 	}}
 }}""")
+
+
+def proteger():
+    """Media2Hub n'a pas de mot de passe a lui : il passe derriere celui du portail. Mettre "protege": false dans config.json pour l'enlever."""
+    with open(FICHIER, encoding="utf-8") as f:
+        conf = json.load(f)
+    for a in conf["applis"]:
+        if a["cle"] == "media2hub" and "protege" not in a and a.get("cadre") and a["cadre"] != a["port"]:
+            a["protege"] = True
+    for a in conf["applis"]:   # l'adresse affichee suit : le port direct est ferme quand l'appli est protegee
+        if "protege" in a:
+            for l in conf["liens"]:
+                if l["nom"] == a["nom"]:
+                    l["local"] = l["local"].rsplit(":", 1)[0] + ":%d" % (a["cadre"] if a["protege"] else a["port"])
+    ecrire(conf)
+
+
+def ports_directs():
+    """Ferme le port direct des applis protegees, sauf pour la VM elle-meme. Refuse si le passage par Caddy ne marche pas."""
+    ouvrir_ports()
+    with open(FICHIER, encoding="utf-8") as f:
+        protegees = [a for a in json.load(f)["applis"] if a.get("protege")]
+    if not protegees:
+        return
+    ports = ", ".join(str(a["port"]) for a in protegees)
+    if shutil.which("nft"):
+        regles = f"""table inet portail {{
+	chain entree {{
+		type filter hook input priority -5; policy accept;
+		iifname != "lo" tcp dport {{ {ports} }} reject with tcp reset
+	}}
+}}
+"""
+        r = subprocess.run(["nft", "-f", "-"], input=regles, capture_output=True, text=True)
+        if r.returncode:
+            sys.exit("nft : " + r.stderr.strip()[:300])
+    elif shutil.which("iptables"):
+        for outil in ("iptables", "ip6tables"):
+            for a in protegees:
+                r = subprocess.run([outil, "-I", "INPUT", *regle_iptables(a["port"])], capture_output=True, text=True)
+                if r.returncode and outil == "iptables":
+                    sys.exit("iptables : " + r.stderr.strip()[:300])
+    else:
+        sys.exit("ni nft ni iptables sur cette VM")
+
+
+def regle_iptables(port):
+    return ["!", "-i", "lo", "-p", "tcp", "--dport", str(port), "-m", "comment", "--comment", "portail", "-j", "REJECT", "--reject-with", "tcp-reset"]
+
+
+def ouvrir_ports():
+    if shutil.which("nft"):
+        subprocess.run(["nft", "delete", "table", "inet", "portail"], capture_output=True)
+    with open(FICHIER, encoding="utf-8") as f:
+        ports = [a["port"] for a in json.load(f)["applis"] if "protege" in a]
+    for outil in ("iptables", "ip6tables"):
+        for port in ports if shutil.which(outil) else []:
+            while subprocess.run([outil, "-D", "INPUT", *regle_iptables(port)], capture_output=True).returncode == 0:
+                pass
+
+
+def protection_active():
+    """Vrai si Caddy refuse bien l'entree sans passe, et si le portail repond."""
+    with open(FICHIER, encoding="utf-8") as f:
+        protegees = [a for a in json.load(f)["applis"] if a.get("protege")]
+    for a in protegees:
+        try:
+            urllib.request.build_opener(urllib.request.ProxyHandler({})).open(f"http://127.0.0.1:{a['cadre']}/", timeout=10).close()
+            return False
+        except urllib.error.HTTPError as e:
+            if e.code != 401:
+                return False
+        except OSError:
+            return False
+    return bool(protegees)
 
 
 def ajouter_raccourcis():
@@ -181,5 +264,13 @@ if __name__ == "__main__":
         ajouter_prowlarr()
     elif sys.argv[1] == "--raccourcis":
         ajouter_raccourcis()
+    elif sys.argv[1] == "--proteger":
+        proteger()
+    elif sys.argv[1] == "--protection-active":
+        sys.exit(0 if protection_active() else 1)
+    elif sys.argv[1] == "--fermer-ports":
+        ports_directs()
+    elif sys.argv[1] == "--ouvrir-ports":
+        ouvrir_ports()
     else:
         creer(int(sys.argv[1]))

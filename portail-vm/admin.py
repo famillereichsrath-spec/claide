@@ -109,6 +109,8 @@ def noter(texte):
 
 _verrou_auth = threading.Lock()
 _jetons, _echecs, _empreinte_vue = {}, {}, None
+_passes = {}                          # acces aux applis protegees : passe -> (derniere utilisation, creation)
+PASSE_REPOS, PASSE_MAX = 1800, 43200  # 30 min sans utilisation, 12 h au total
 
 
 def hacher(mdp, sel):
@@ -161,9 +163,31 @@ def _purger():
     empreinte = (lire("mdp.json", {}) or {}).get("hash")
     if empreinte != _empreinte_vue:
         _jetons.clear()
+        _passes.clear()
         _empreinte_vue = empreinte
     for j in [j for j, v in _jetons.items() if v["fin"] < time.monotonic()]:
         del _jetons[j]
+    t = time.monotonic()
+    for p in [p for p, (vu, cree) in _passes.items() if t - vu > PASSE_REPOS or t - cree > PASSE_MAX]:
+        del _passes[p]
+
+
+def creer_passe():
+    """Laisse entrer ce navigateur dans les applis protegees. Ne donne aucun droit d'administration."""
+    with _verrou_auth:
+        _purger()
+        passe = secrets.token_urlsafe(32)
+        _passes[passe] = (time.monotonic(),) * 2
+        return {"passe": passe, "message": "Accès ouvert."}
+
+
+def passe_valide(passe, prolonger):
+    with _verrou_auth:
+        _purger()
+        v = _passes.get(passe) if isinstance(passe, str) else None
+        if v and prolonger:
+            _passes[passe] = (time.monotonic(), v[1])
+        return {"valide": bool(v)}
 
 
 def ouvrir(ip):
@@ -687,6 +711,99 @@ def verifier_libre():
 
 # ---------- etat general ----------
 
+# ---------- Caddy et disques ----------
+
+DISTANTS = {"cifs", "smb3", "nfs", "nfs4", "fuse.sshfs", "davfs", "fuse.davfs2"}
+_bloques, _infra, _verrou_infra = {}, {"t": None, "valeur": None, "calcul": None}, threading.Lock()
+
+
+def montages(fichier):
+    """Lignes (source, dossier, type, options) d'un fichier fstab ou /proc/mounts."""
+    clair = lambda x: re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)), x)
+    res = []
+    with contextlib.suppress(OSError), open(fichier, encoding="utf-8", errors="replace") as f:
+        for l in f:
+            c = l.split()
+            if len(c) >= 4 and not l.lstrip().startswith("#"):
+                res.append((clair(c[0]), clair(c[1]).rstrip("/") or "/", c[2], c[3].split(",")))
+    return res
+
+
+def disques_attendus():
+    """Disques declares dans fstab, disques reseau montes, et dossier de sauvegarde."""
+    l = [d for _, d, t, o in montages("/etc/fstab") if d.startswith(("/mnt/", "/media/")) and t not in ("tmpfs", "swap") and "bind" not in o
+         and ("noauto" not in o or "x-systemd.automount" in o)]
+    l += [d for _, d, t, _ in montages("/proc/mounts") if t in DISTANTS]
+    if config()["sauvegarde"].get("montage"):
+        l.append(config()["sauvegarde"]["montage"].rstrip("/"))
+    return sorted(set(l))
+
+
+def voir_disque(dossier):
+    """Un disque reseau perdu peut bloquer toute lecture : elle se fait dans un processus a part, qu'on n'attend jamais plus de 8 s."""
+    d = {"nom": re.sub(r"^/(mnt|media)/", "", dossier).replace("/", " · "), "dossier": dossier, "statut": "absent"}
+    vieux = _bloques.get(dossier)
+    if vieux and vieux.poll() is None:
+        return d
+    p = _bloques[dossier] = subprocess.Popen(["stat", "-f", "-c", "%S %b %a", "--", dossier], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    try:
+        p.wait(8)
+    except subprocess.TimeoutExpired:
+        p.kill()
+        return d
+    sortie = p.stdout.read().split()
+    p.stdout.close()
+    # Le dossier repond aussi quand rien n'est monte dessus : il faut un vrai montage.
+    if p.returncode == 0 and any(m == dossier and t != "autofs" for _, m, t, _ in montages("/proc/mounts")):
+        bloc, total, libre = map(int, sortie)
+        d.update(statut="ok", total=bloc * total, libre=bloc * libre)
+    return d
+
+
+def voir_infra():
+    disques = disques_attendus()
+    res = [None] * len(disques)
+
+    def voir(i, dossier):
+        res[i] = voir_disque(dossier)
+    fils = [threading.Thread(target=voir, args=x, daemon=True) for x in enumerate(disques)]
+    for f in fils:
+        f.start()
+    for f in fils:
+        f.join()
+    caddy = None
+    relayes = [a["cadre"] for a in config()["applis"] if a.get("cadre") and a["cadre"] != a.get("port")]
+    if relayes:
+        actif = lancer("systemctl", "is-active", "--quiet", "caddy")[0] == 0
+        caddy = "arrete" if not actif else "ok" if repond(relayes[0]) else "panne"
+    return {"caddy": caddy, "disques": [d for d in res if d]}
+
+
+def infra():
+    """Dernier controle connu, refait toutes les 60 s (15 s en cas de souci) en arriere-plan tant que le portail est consulte."""
+    def calculer():
+        try:
+            valeur = voir_infra()
+        except Exception as e:
+            print("controle des disques :", repr(e), file=sys.stderr, flush=True)
+            valeur = None
+        with _verrou_infra:
+            _infra.update(t=time.monotonic(), valeur=valeur, calcul=None)
+    with _verrou_infra:
+        age = time.monotonic() - _infra["t"] if _infra["t"] is not None else 1e9
+        v = _infra["valeur"]
+        sain = v and v["caddy"] in (None, "ok") and all(d["statut"] == "ok" for d in v["disques"])
+        if age > (60 if sain else 15) and not _infra["calcul"]:
+            _infra["calcul"] = threading.Thread(target=calculer, daemon=True)
+            _infra["calcul"].start()
+        calcul = _infra["calcul"]
+    if calcul and age > 150:   # rien de recent a montrer : on attend le resultat
+        calcul.join(12)
+        with _verrou_infra:
+            return None if _infra["calcul"] else _infra["valeur"]
+    return _infra["valeur"]
+
+
 def etat():
     conf = config()
     connues = unites()
@@ -716,9 +833,13 @@ def tout():
     bans = garde("bans", 15, f2b_bans)
     ev += [{"t": b["debut"], "texte": f"{b['ip']} bannie ({b['prison']})"} for b in bans[:5]]
     sv = config()["sauvegarde"]
-    return {"applis": garde("etat", 5, etat), "bans": bans, "confiance": lire("confiance.json", []),
+    inf = infra()
+    # NAS absent : ne pas lire son dossier, la lecture pourrait bloquer la page.
+    nas_absent = inf is None or any(x["dossier"] == (sv.get("montage") or "").rstrip("/") and x["statut"] != "ok" for x in inf["disques"])
+    return {"infra": inf and {**inf, "disques": [{k: v for k, v in x.items() if k != "dossier"} for x in inf["disques"]]},
+            "applis": garde("etat", 5, etat), "bans": bans, "confiance": lire("confiance.json", []),
             "evenements": sorted(ev, key=lambda e: -e["t"])[:8],
-            "sauvegarde": {"dernier": lire("sauvegarde.json", {}), "archives": garde("archives", 20, archives),
+            "sauvegarde": {"dernier": lire("sauvegarde.json", {}), "archives": [] if nas_absent else garde("archives", 20, archives),
                            "dossier": sv.get("dossier"), "garder": sv.get("garder", 7), "heure": sv.get("heure", "04:00")},
             "duree": reglages()["duree"], "jellyfin": bool(reglages()["jellyfin_cle"])}
 
@@ -737,7 +858,10 @@ def traiter(d):
     if verbe == "fermer":
         with _verrou_auth:
             _jetons.pop(d.get("jeton"), None)
+            _passes.pop(d.get("passe"), None)
         return {}
+    if verbe == "passe":
+        return passe_valide(d.get("passe"), d.get("prolonger") is True)
     # Reglages de securite : toujours le mot de passe, meme si le portail est deverrouille.
     if verbe == "duree":
         if d.get("duree") not in DUREES or isinstance(d.get("duree"), bool):
@@ -763,7 +887,7 @@ def traiter(d):
             return {"message": "Clé enregistrée, mais Jellyfin ne l'accepte pas ou ne répond pas."}
         return {"message": "Clé Jellyfin enregistrée." if cle else "Clé Jellyfin supprimée."}
     # Actions : jeton de deverrouillage exige.
-    if verbe not in ("redemarrer", "journaux", "debannir", "retirer", "adresses", "sauvegarder", "restaurer"):
+    if verbe not in ("redemarrer", "journaux", "debannir", "retirer", "adresses", "acces", "sauvegarder", "restaurer"):
         raise Refus("Demande inconnue.")
     exiger_jeton(d.get("jeton"), ip)
     if verbe == "redemarrer":
@@ -776,6 +900,8 @@ def traiter(d):
         return retirer_confiance(d.get("adresse"))
     if verbe == "adresses":
         return {"liens": config().get("liens", []), "ssh": config().get("ssh", "")}
+    if verbe == "acces":
+        return creer_passe()
     verifier_libre()
     if verbe == "sauvegarder":
         en_fond(sauvegarder)

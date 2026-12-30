@@ -34,6 +34,7 @@ function icone(d) {
 }
 const garde = { lire(k) { try { return localStorage.getItem(k); } catch { return null; } }, ecrire(k, v) { try { localStorage.setItem(k, v); } catch { /* sans importance */ } } };
 const taille = (o) => o >= 1e9 ? (o / 1e9).toLocaleString('fr', { maximumFractionDigits: 1 }) + ' Go' : Math.max(1, Math.round(o / 1e6)) + ' Mo';
+const espace = (o) => o >= 1e12 ? (o / 1e12).toLocaleString('fr', { maximumFractionDigits: 1 }) + ' To' : Math.round(o / 1e9) + ' Go';
 const go = (o) => (o / 2 ** 30).toLocaleString('fr', { maximumFractionDigits: 1 });
 function quand(t) {
   const d = new Date(t * 1000), j = new Date(), hier = new Date(j.getFullYear(), j.getMonth(), j.getDate() - 1);
@@ -141,14 +142,35 @@ function dessiner(id, donnees, faire) {
 const STATUTS = { ok: 'En ligne', panne: 'Ne répond pas', arrete: 'Arrêté', demarrage: 'Démarrage en cours' };
 const nom = (cle) => conf.applis.find((a) => a.cle === cle).nom;
 
+// Ce qui n'est pas un service mais peut les faire tomber : accès, disques, sauvegarde.
+function soucis() {
+  const i = etat.infra, s = etat.sauvegarde, l = [];
+  if (!i) l.push(['Disques', 'Contrôle impossible']);
+  else {
+    if (i.caddy && i.caddy !== 'ok') l.push(['Caddy', STATUTS[i.caddy]]);
+    for (const d of i.disques) if (d.statut !== 'ok') l.push(['Disque ' + d.nom, 'Absent']);
+  }
+  if (etat.machine.disque_utilise / etat.machine.disque_total > 0.95) l.push(['Disque système', 'Plein']);
+  if (s.dossier && (s.dernier.etat === 'erreur' || (s.archives[0] && Date.now() / 1000 - s.archives[0].t > 172800))) l.push(['Sauvegarde', s.dernier.etat === 'erreur' ? 'En échec' : 'Trop ancienne']);
+  return l;
+}
+let deplie = '';
+function deplier(e, c) {
+  const l = e.currentTarget.closest('.service'), oui = !l.classList.contains('ouvert');
+  for (const x of l.parentNode.querySelectorAll('.ouvert')) { x.classList.remove('ouvert'); x.querySelector('.deplier').setAttribute('aria-expanded', 'false'); }
+  l.classList.toggle('ouvert', oui); e.currentTarget.setAttribute('aria-expanded', String(oui)); deplie = oui ? c : '';
+}
 function accueil() {
   const mal = etat.applis.filter((a) => a.statut !== 'ok'), n = etat.applis.length, ips = new Set(etat.bans.map((b) => b.ip)).size;
   const infos = { fail2ban: ips ? `${ips} IP bannie${ips > 1 ? 's' : ''}` : 'Aucune IP bannie', jellyfin: lectures == null ? '' : lectures ? `${lectures} lecture${lectures > 1 ? 's' : ''} en cours` : 'Aucune lecture en cours' };
+  const noms = [...mal.map((a) => nom(a.cle)), ...soucis().map((x) => x[0])];
   return [
-    h('div', { class: 'tete' }, h('div', {}, h('h1', {}, mal.length ? (mal.length > 1 ? `${mal.length} services à vérifier` : `${nom(mal[0].cle)} est à vérifier`) : 'Tout fonctionne'),
+    h('div', { class: 'tete' }, h('div', {}, h('h1', {}, noms.length ? (noms.length > 1 ? `${noms.length} points à vérifier` : `À vérifier : ${noms[0]}`) : 'Tout fonctionne'),
+      noms.length > 1 && h('p', {}, noms.join(', ')),
       h('p', { class: 'doux' }, `${n - mal.length} service${n - mal.length > 1 ? 's' : ''} en ligne sur ${n}`))),
     h('div', { class: 'colonnes' },
-      h('div', { class: 'carte services' }, etat.applis.map((a) => h('div', { class: 'service' },
+      h('div', { class: 'carte services' }, etat.applis.map((a) => h('div', { class: 'service' + (deplie === a.cle ? ' ouvert' : '') },
+        h('button', { class: 'deplier mobile', 'data-k': 'd' + a.cle, 'aria-expanded': String(deplie === a.cle), 'aria-label': 'Actions pour ' + nom(a.cle), onclick: (e) => deplier(e, a.cle) }, icone('M6 9l6 6 6-6')),
         h('div', { class: 'nom' }, h('b', {}, nom(a.cle)), h('div', { class: a.statut === 'ok' ? '' : 'mal' }, (a.statut === 'ok' && infos[a.cle]) || STATUTS[a.statut])),
         h('div', { class: 'histo' }, a.histo ? [h('div', { class: 'barres', role: 'img', 'aria-label': 'Jours avec incident sur 30 : ' + a.histo.jours.filter((j) => j === 'panne').length },
           a.histo.jours.map((j) => h('i', { class: j }))), a.histo.pct.toLocaleString('fr') + ' % sur 30 jours'] : a.cle === 'fail2ban' ? '' : "Pas d'historique dans Uptime"),
@@ -156,12 +178,25 @@ function accueil() {
           h('button', { class: 'b', 'data-k': 'j' + a.cle, disabled: !a.pilotable, onclick: () => journaux(a.cle) }, 'Journaux'),
           h('button', { class: 'b', 'data-k': 'r' + a.cle, disabled: !a.pilotable, onclick: () => agir({ verbe: 'redemarrer', titre: `Redémarrer ${nom(a.cle)} ?`, texte: 'Le service sera coupé un moment.', cta: 'Redémarrer', corps: () => ({ appli: a.cle }) }) }, 'Redémarrer'),
           h('button', { class: 'b cyan', 'data-k': 'o' + a.cle, onclick: () => ouvrirAppli(a.cle) }, 'Ouvrir')))),
-        (conf.raccourcis || []).map((r) => h('div', { class: 'service' }, h('div', { class: 'nom' }, h('b', {}, r.nom), h('div', {}, "S'ouvre à part, hors de la VM")),
+        (conf.raccourcis || []).map((r) => h('div', { class: 'service raccourci' }, h('div', { class: 'nom' }, h('b', {}, r.nom), h('div', {}, "S'ouvre à part, hors de la VM")),
           h('div', { class: 'boutons' }, h('a', { class: 'b cyan', href: r.url, target: '_blank', rel: 'noopener' }, 'Ouvrir'))))),
-      h('div', { class: 'lateral' }, h('div', { class: 'carte', id: 'machine' }),
+      h('div', { class: 'lateral' }, h('div', { class: 'carte', id: 'machine' }), carteDisques(),
         h('div', { class: 'carte' }, h('h2', {}, 'Derniers événements'), h('div', { class: 'evs' }, etat.evenements.length ? etat.evenements.map((e) => h('div', {}, e.texte, h('div', { class: 'doux petit' }, quand(e.t)))) : h('div', { class: 'doux' }, 'Rien à signaler.'))),
         h('button', { class: 'b mobile', onclick: () => aller('sauvegarde') }, 'Sauvegarde'), h('button', { class: 'b mobile', onclick: () => aller('adresses') }, 'Adresses'), h('button', { class: 'b mobile', onclick: () => aller('reglages') }, 'Réglages'))),
   ];
+}
+function carteDisques() {
+  const i = etat.infra, s = etat.sauvegarde;
+  const ligne = (n, v, mal) => h('div', { class: 'ligne' }, h('span', {}, n), h('b', { class: mal ? 'mal' : '' }, v));
+  return h('div', { class: 'carte', id: 'disques' }, h('h2', {}, 'Accès et disques'),
+    i?.caddy && ligne('Caddy (accès aux applis)', STATUTS[i.caddy], i.caddy !== 'ok'),
+    s.dossier && ligne('Dernière sauvegarde', s.dernier.etat === 'erreur' ? 'En échec' : s.archives[0] ? quand(s.archives[0].t) : 'Inconnue', soucis().some((x) => x[0] === 'Sauvegarde')),
+    !i && ligne('Disques', 'Contrôle impossible', true),
+    (i?.disques || []).map((d) => {
+      if (d.statut !== 'ok') return ligne(d.nom, 'Absent', true);
+      const p = 1 - d.libre / d.total, b = h('i', { class: p > 0.95 ? 'haut' : '' }); b.style.width = Math.round(p * 100) + '%';
+      return h('div', { class: 'jauge' }, h('div', {}, h('span', {}, d.nom), h('b', {}, `${espace(d.libre)} libres sur ${espace(d.total)}`)), h('div', { class: 'piste' }, b));
+    }));
 }
 function machine() {
   const m = etat.machine, l = [['Mémoire', `${go(m.mem_utilisee)} sur ${go(m.mem_totale)} Go`, m.mem_utilisee / m.mem_totale], ['Processeur', m.cpu + ' %', m.cpu / 100], ['Disque système', `${go(m.disque_utilise)} sur ${go(m.disque_total)} Go`, m.disque_utilise / m.disque_total]];
@@ -268,14 +303,31 @@ const active = () => (vue === 'medias' ? onglet : vue);
 const adresse = (a, port) => `http://${location.hostname}:${port}/`;
 function ouvrirAppli(c) { if (MEDIAS.some((m) => m[0] === c)) { onglet = c; aller('medias'); } else aller(c); }
 function aller(v) { if (location.hash.slice(1) === v) afficher(); else location.hash = v; }
-function montrerCadre() {
+// Appli protégée : le navigateur doit avoir un passe, obtenu avec le mot de passe admin.
+let passe = false;
+function demanderAcces() {
   const a = conf.applis.find((x) => x.cle === active());
+  agir({ verbe: 'acces', titre: `Ouvrir ${a.nom}`, texte: "L'accès se referme après 30 minutes sans utilisation.", cta: 'Ouvrir', direct: true, corps: () => ({}),
+    fini: () => { passe = true; $('boite').close(); if (enAppli()) montrerCadre(); } });
+}
+function retirerPasse() { passe = false; for (const a of conf.applis) if (a.protege) $('c-' + a.cle)?.remove(); if (enAppli()) montrerCadre(); }
+async function verifierPasse() {
+  if (!conf?.applis.some((a) => a.protege)) return;
+  let v;
+  try { v = (await api('acces')).valide; } catch { return; }
+  if (v && !passe) { passe = true; if (enAppli()) montrerCadre(); } else if (!v && passe) retirerPasse();
+}
+$('entrer').addEventListener('click', demanderAcces);
+function montrerCadre() {
+  const a = conf.applis.find((x) => x.cle === active()), ferme = Boolean(a.protege && !passe);
   let c = $('c-' + a.cle);
-  if (!c) { c = h('iframe', { id: 'c-' + a.cle, title: a.nom, allow: 'fullscreen *; autoplay *; picture-in-picture *; clipboard-write *; encrypted-media *', src: adresse(a, a.cadre) }); $('cadres').append(c); }
+  $('ferme').hidden = !ferme; $('f-titre').textContent = a.nom + ' est protégé';
+  if (!c && !ferme) { c = h('iframe', { id: 'c-' + a.cle, title: a.nom, allow: 'fullscreen *; autoplay *; picture-in-picture *; clipboard-write *; encrypted-media *', src: adresse(a, a.cadre) }); $('cadres').append(c); }
   for (const f of $('cadres').children) f.hidden = f !== c;
   $('titre').textContent = vue === 'medias' ? 'Médias' : a.nom;
-  $('ouvrir').href = adresse(a, a.port);
+  $('ouvrir').href = adresse(a, a.protege ? a.cadre : a.port);
   $('onglets').replaceChildren(...(vue === 'medias' ? MEDIAS.filter(([k]) => conf.applis.some((x) => x.cle === k)).map(([k, t, n]) => h('button', { 'aria-pressed': String(k === onglet), onclick: () => { onglet = k; montrerCadre(); } }, innerWidth > 800 ? `${t} (${n})` : t)) : []));
+  if (ferme && ouvert()) demanderAcces();
 }
 function afficher() {
   const v = location.hash.slice(1);
@@ -307,7 +359,7 @@ function dessinerMenu() {
   for (const b of $('menu').querySelectorAll('button')) {
     const cles = b.dataset.v === 'medias' ? MEDIAS.map((m) => m[0]) : [b.dataset.v], mal = etat.applis.some((a) => cles.includes(a.cle) && a.statut !== 'ok'), p = b.lastChild;
     const n = new Set(etat.bans.map((x) => x.ip)).size;
-    p.textContent = mal || (b.dataset.v === 'sauvegarde' && etat.sauvegarde.dernier.etat === 'erreur') ? '!' : b.dataset.v === 'fail2ban' && n ? n : '';
+    p.textContent = mal || (b.dataset.v === 'sauvegarde' && soucis().some((x) => x[0] === 'Sauvegarde')) || (b.dataset.v === 'accueil' && soucis().length) ? '!' : b.dataset.v === 'fail2ban' && n ? n : '';
     p.className = 'pastille' + (p.textContent === '!' ? ' mal' : '');
     p.title = p.textContent === '!' ? 'À vérifier' : '';
   }
@@ -334,19 +386,19 @@ async function suivreFilm() {
 async function actualiser() {
   if (document.hidden) return;
   try { etat = await api('etat'); $('alerte').hidden = true; } catch (e) { $('alerte').textContent = e.message; $('alerte').hidden = false; return; }
-  dessinerMenu(); if (!enAppli()) dessinerPage();
+  dessinerMenu(); if (!enAppli()) dessinerPage(); verifierPasse();
 }
 function menuCache(oui) { document.body.classList.toggle('menu-cache', oui); garde.ecrire('menu', oui ? '0' : '1'); }
 $('cacher').addEventListener('click', () => { menuCache(true); $('montrer').focus(); });
 $('montrer').addEventListener('click', () => { menuCache(false); $('cacher').focus(); });
-$('recharger').addEventListener('click', () => { $('c-' + active()).remove(); montrerCadre(); });
-$('verrouiller').addEventListener('click', () => { api('fermer', { jeton: cle?.jeton }).catch(() => {}); garderCle(null); note('Portail verrouillé.'); });
+$('recharger').addEventListener('click', () => { $('c-' + active())?.remove(); montrerCadre(); });
+$('verrouiller').addEventListener('click', () => { api('fermer', { jeton: cle?.jeton }).catch(() => {}); garderCle(null); retirerPasse(); note('Portail verrouillé.'); });
 addEventListener('hashchange', afficher);
 document.addEventListener('visibilitychange', actualiser);
 (async () => {
   document.body.classList.toggle('menu-cache', garde.lire('menu') === '0');
   dessinerMenu(); dessinerVerrou();
   try { conf = await api('config'); } catch (e) { $('alerte').textContent = e.message; $('alerte').hidden = false; return; }
-  dessinerMenu(); afficher(); await actualiser(); suivreFilm();
+  await verifierPasse(); dessinerMenu(); afficher(); await actualiser(); suivreFilm();
   setInterval(actualiser, 10000); setInterval(suivreFilm, 3000); setInterval(dessinerVerrou, 5000);
 })();

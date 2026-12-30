@@ -37,11 +37,17 @@ for a, e in zip(conf["applis"], etat["applis"]):
             r = err
         except Exception:
             r = None
-        if r is None:
+        if a.get("protege") and r is not None:
+            notes.append("demande le mot de passe admin" if r.status == 401 else "PROTECTION INACTIVE")
+        elif r is None:
             notes.append(f"affichage dans le portail impossible (port {a['cadre']})")
         elif r.headers.get("X-Frame-Options") or "frame-ancestors" in (r.headers.get("Content-Security-Policy") or "").replace("frame-ancestors *", ""):
             notes.append("refuse l'affichage dans le portail")
     print(f"   {a['nom']:<11}{MOTS[e['statut']]:<15}{' ; '.join(notes)}")
+inf = etat["infra"]
+print(f"   Caddy : {MOTS.get(inf['caddy'], 'non utilise') if inf else 'controle en cours'}")
+for d in inf["disques"] if inf else []:
+    print(f"   Disque {d['nom']} : " + (f"{d['libre'] / 1e9:.0f} Go libres sur {d['total'] / 1e9:.0f}" if d["statut"] == "ok" else "ABSENT"))
 print(f"   Fail2ban : {len(etat['bans'])} ban(s) en cours")
 print(f"   Sauvegarde : {etat['sauvegarde']['dossier'] or 'NON CONFIGUREE'}")
 print(f"\nPortail pret : {next(l['local'] for l in json.load(open('/etc/portail/config.json', encoding='utf-8'))['liens'] if l['nom'] == 'Portail')}")

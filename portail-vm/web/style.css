@@ -64,6 +64,9 @@ input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--cyan)}
 .jauge{margin-top:16px}
 .jauge div:first-child{display:flex;justify-content:space-between;gap:12px}
 .jauge b{font-weight:600}
+.ligne{display:flex;justify-content:space-between;gap:12px;margin-top:14px}
+.ligne b{font-weight:600;text-align:right}
+.ligne .mal{color:var(--corail)}
 .piste{margin-top:7px;height:8px;border-radius:4px;background:#343c3f;overflow:hidden}
 .piste i{display:block;height:100%;border-radius:4px;background:var(--cyan)}
 .piste .haut{background:var(--corail)}
@@ -101,6 +104,7 @@ ol{margin:0;padding-left:20px;color:#c6cecc}
 #scene{position:relative;flex:1;background:#000}
 #cadres,#cadres iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #cadres iframe{background:#fff}
+#ferme{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:var(--fond);text-align:center}
 #quitter{display:none;position:absolute;left:0;top:50%;transform:translateY(-50%);padding:0 14px 0 10px;border-radius:0 12px 12px 0;background:#1c2230;opacity:.45}
 #quitter:hover,#quitter:focus-visible{opacity:1}
 .plein #cote,.plein #barre,.plein #outils,.plein #alerte{display:none}
@@ -143,9 +147,18 @@ dialog::backdrop{background:#080b0cb8}
   .services,.table{padding-block:4px}
   #alerte{margin:12px 16px 0}
   .histo{display:none}
-  .service{padding:12px 0}
-  .service>.nom{flex-basis:100%}
-  .boutons,.boutons .b{flex:1}
+  .service{position:relative;padding:0;gap:0}
+  .service>.nom{flex:1 1 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding-right:36px}
+  .nom b{flex:none;font-size:17px}
+  .nom div{text-align:right;font-size:14px}
+  .deplier{position:absolute;inset:0 0 auto;z-index:1;height:52px;display:flex;align-items:center;justify-content:flex-end;padding:0;border:0;border-radius:8px;background:none;color:var(--doux);cursor:pointer}
+  .ouvert .deplier svg{transform:rotate(180deg)}
+  .service .boutons{display:none;flex-basis:100%;padding-bottom:12px}
+  .ouvert .boutons{display:flex}
+  .boutons .b{flex:1}
+  .raccourci>.nom{padding:0}
+  .raccourci .nom div{display:none}
+  .service.raccourci .boutons{display:flex;flex:none;padding:0}
   #outils{padding:8px 16px}
   #actions{margin:0;width:100%}
   #actions .b{flex:1;padding:0 8px}
