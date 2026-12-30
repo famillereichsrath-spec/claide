@@ -30,5 +30,22 @@ echo "OK  portail affiché"; sleep 4; photo 3-portail
 adb shell am start -W -a $P.CONNEXION -n $P/.MainActivity
 attendre "Nom du tunnel WireGuard"; photo 4-connexion
 adb shell input keyevent BACK; sleep 2; photo 5-retour
+# Avec la vraie appli WireGuard : autorisation, envoi de l'ordre, puis message clair si le tunnel ne monte pas.
+B=https://download.wireguard.com/android-client/
+WG=$(curl -fsSL "$B" | grep -oE 'com\.wireguard\.android-[0-9.]+\.apk' | sort -V | tail -1)
+curl -fsSL -o /tmp/wg.apk "$B$WG"; echo "WireGuard : $WG"
+adb install -r /tmp/wg.apk
+kill $S; sleep 1
+adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity
+attendre "Connecter le VPN"; photo 6-vpn
+toucher "Connecter le VPN"
+attendre "Allow"; photo 7-autorisation
+toucher "Allow"
+attendre "Connexion du VPN"
+sleep 3
+adb shell dumpsys activity broadcasts history | grep -m1 "SET_TUNNEL_UP" || { echo "KO  ordre non envoyé"; exit 1; }
+echo "OK  ordre envoyé à WireGuard"
+attendre "Autoriser le contrôle"; photo 8-explication
+
 if adb logcat -d | grep -A15 "FATAL EXCEPTION"; then echo "KO  plantage"; exit 1; fi
 echo "OK  aucun plantage"

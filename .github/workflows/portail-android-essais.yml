@@ -38,6 +38,13 @@ jobs:
           profile: pixel_7
           disable-animations: true
           script: bash portail-android/tests/emulateur.sh
+      - name: Aperçu des écrans dans le journal
+        if: always()
+        working-directory: portail-android/captures-essai
+        run: |
+          sudo apt-get install -y -qq imagemagick >/dev/null
+          montage *.png -resize 300x -tile 4x -geometry +8+8 -background gray -quality 70 /tmp/ecrans.jpg
+          echo APERCU; base64 -w 1000 /tmp/ecrans.jpg; echo FIN-APERCU
       - uses: actions/upload-artifact@v4
         if: always()
         with:
