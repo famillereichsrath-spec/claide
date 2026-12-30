@@ -20,19 +20,20 @@ TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=u
          ".jpg": "image/jpeg", ".png": "image/png", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json"}
 FICHIERS = {"/" + n: n for n in os.listdir(WEB) if os.path.splitext(n)[1] in TYPES}
 FICHIERS["/"] = "index.html"
-VERBES = {"oubli", "reinitialiser", "ouvrir", "fermer", "duree", "mdp", "jellyfin", "redemarrer", "journaux", "debannir", "retirer", "adresses", "acces", "sauvegarder", "restaurer", "lecture"}
+VERBES = {"oubli", "reinitialiser", "ouvrir", "fermer", "duree", "mdp", "jellyfin", "redemarrer", "journaux", "debannir", "retirer", "adresses", "connexion", "deconnexion", "comptes", "compte_ajouter", "compte_modifier", "compte_supprimer", "sauvegarder", "restaurer", "lecture"}
 with open(CONFIG, encoding="utf-8") as f:
     CONF = json.load(f)
 MACHINE = {"cpu": 0}
 ENTREE = """<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Accès protégé</title>
 <style nonce="%(nonce)s">*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#15181a;color:#eef1f0;font:16px/1.45 system-ui,sans-serif}
 main{width:100%%;max-width:380px}h1{margin:0 0 8px;font-size:28px}p{margin:0;color:#aab3b1}label{display:block;margin:24px 0 6px;font-weight:600}
-input,button{width:100%%;min-height:48px;padding:0 14px;border-radius:10px;font:inherit}input{border:1px solid #7b888b;background:#15181a;color:inherit}
+input,select,button{width:100%%;min-height:48px;padding:0 14px;border-radius:10px;font:inherit}input,select{border:1px solid #7b888b;background:#15181a;color:inherit}
 button{margin:14px 0 20px;border:0;background:#7ccbd8;color:#0f2024;font-weight:700;cursor:pointer}a{display:inline-block;padding:10px 0;color:#9adbe6}.erreur{margin-top:10px;color:#ffb49c}</style>
-<main><h1>Accès protégé</h1><p>Cette application demande le mot de passe admin du portail.</p>
-<form method="post" action="/portail-entrer"><label for="mdp">Mot de passe admin</label><input id="mdp" name="mdp" type="password" autocomplete="current-password" maxlength="200" required autofocus>%(erreur)s<button>Entrer</button></form>
-<p><a href="http://%(portail)s/" target="_top">Ouvrir le portail</a></p><p><a href="http://%(portail)s/#oubli" target="_top">Mot de passe oublié ?</a></p></main></html>"""
+<main><h1>%(titre)s</h1><p>%(texte)s</p>
+<form method="post" action="/portail-entrer"><label for="compte">Compte</label><select id="compte" name="compte">%(comptes)s</select><label for="mdp">Mot de passe</label><input id="mdp" name="mdp" type="password" autocomplete="current-password" maxlength="200" required autofocus>%(erreur)s<button>Entrer</button></form>
+<p><a href="http://%(portail)s/" target="_top">Ouvrir le portail</a></p></main></html>"""
 COOKIE = "portail_passe=%s; Path=/; HttpOnly; SameSite=Strict; Max-Age=%d"
+MOIS = 30 * 86400
 
 
 def mesurer():
@@ -118,18 +119,22 @@ class Page(BaseHTTPRequestHandler):
         self.repondre(code, json.dumps(valeur, ensure_ascii=False).encode(), entetes=entetes)
 
     def passe(self):
-        """Passe d'acces aux applis protegees, garde dans un cookie illisible par les pages."""
+        """Connexion de ce navigateur, gardee dans un cookie illisible par les pages."""
         for c in self.headers.get("Cookie", "").split(";"):
             k, _, v = c.strip().partition("=")
             if k == "portail_passe":
                 return v[:100]
         return None
 
-    def passe_valide(self, prolonger):
+    def demande_admin(self, d):
+        """Transmet une demande avec le cookie de connexion. Le navigateur ne peut pas fournir lui-meme ces champs."""
+        ip = self.client_address[0]
+        if ipaddress.ip_address(ip).is_loopback and "X-Portail-Appli" in self.headers:   # transmise par Caddy, qui a vu le vrai visiteur
+            ip = self.headers.get("X-Forwarded-For", ip).split(",")[-1].strip()[:64]
         try:
-            return admin({"verbe": "passe", "passe": self.passe(), "prolonger": prolonger})["data"]["valide"]
-        except (OSError, ValueError, KeyError):
-            return False
+            return admin({**{k: v for k, v in d.items() if k != "interne"}, "passe": self.passe(), "ip_client": ip})
+        except (OSError, ValueError):
+            return {"ok": False, "erreur": "Le service d'administration ne répond pas."}
 
     def permis(self):
         if adresse_locale(self.client_address[0]) and self.hote():
@@ -138,60 +143,61 @@ class Page(BaseHTTPRequestHandler):
         self.json(403, {"ok": False, "erreur": "Accès réservé au réseau local ou au VPN."})
         return False
 
-    def page_entree(self, erreur=""):
-        """Demande le mot de passe a l'adresse directe d'une appli protegee."""
+    def page_entree(self, code, titre, texte, erreur=""):
+        """Page de connexion, a l'adresse directe d'une appli protegee."""
+        r = self.demande_admin({"verbe": "moi", "sans": True})
+        comptes = (r["data"].get("comptes") if r["ok"] else None) or [{"id": "admin", "nom": "Admin"}]
         nonce = secrets.token_urlsafe(16)
-        page = ENTREE % {"nonce": nonce, "portail": f"{self.hote()}:{CONF['port']}", "erreur": f'<p class="erreur" role="alert">{escape(erreur)}</p>' if erreur else ""}
-        self.repondre(401, page.encode(), "text/html; charset=utf-8", cadre=True, nonce=nonce)
+        page = ENTREE % {"nonce": nonce, "portail": f"{self.hote()}:{CONF['port']}", "titre": escape(titre), "texte": escape(texte), "erreur": f'<p class="erreur" role="alert">{escape(erreur)}</p>' if erreur else "",
+                         "comptes": "".join(f'<option value="{escape(c["id"])}">{escape(c["nom"])}</option>' for c in comptes)}
+        self.repondre(code, page.encode(), "text/html; charset=utf-8", cadre=True, nonce=nonce)
+
+    def garder(self, cle):
+        """Reponse a Caddy, avant chaque acces a une appli protegee."""
+        r = self.demande_admin({"verbe": "passe", "appli": cle})
+        if r["ok"] and r["data"]["valide"]:
+            return self.repondre(200, b"", "text/plain")
+        nom = next((a["nom"] for a in CONF["applis"] if a["cle"] == cle), "Cette application")
+        if r["ok"] and r["data"]["connecte"]:
+            return self.page_entree(403, "Accès refusé", f"Le compte {r['data']['nom']} n'a pas accès à {nom}. Connecte-toi avec un autre compte.")
+        self.page_entree(401, "Connexion", f"{nom} demande un compte du portail.")
 
     def entrer(self, taille):
-        """Formulaire de cette page, transmis par Caddy : l'adresse du visiteur est celle que Caddy a vue."""
-        ip = self.client_address[0]
-        if ipaddress.ip_address(ip).is_loopback:
-            ip = self.headers.get("X-Forwarded-For", ip).split(",")[-1].strip()[:64]
-        mdp = urllib.parse.parse_qs(self.rfile.read(taille).decode("utf-8", "replace")).get("mdp", [""])[0]
-        try:
-            r = admin({"verbe": "entrer", "mdp": mdp, "ip_client": ip})
-        except (OSError, ValueError):
-            r = {"ok": False, "erreur": "Le service d'administration ne répond pas."}
+        """Formulaire de cette page, transmis par Caddy."""
+        champs = urllib.parse.parse_qs(self.rfile.read(taille).decode("utf-8", "replace"))
+        r = self.demande_admin({"verbe": "connexion", "compte": champs.get("compte", [""])[0], "mdp": champs.get("mdp", [""])[0], "jeton": False})
         if not r["ok"]:
-            return self.page_entree(r["erreur"])
-        self.repondre(303, b"", "text/plain", entetes={"Location": "/", "Set-Cookie": COOKIE % (r["data"]["passe"], 43200)})
+            return self.page_entree(401, "Connexion", "Cette application demande un compte du portail.", r["erreur"])
+        self.repondre(303, b"", "text/plain", entetes={"Location": "/", "Set-Cookie": COOKIE % (r["data"]["passe"], MOIS)})
 
     def demander(self, d):
-        entetes = None
-        try:
-            if d["verbe"] == "fermer":
-                d = {**d, "passe": self.passe()}
-                entetes = {"Set-Cookie": COOKIE % ("", 0)}
-            r = admin({**d, "ip_client": self.client_address[0]})
-            if d["verbe"] == "acces" and r["ok"]:
-                entetes = {"Set-Cookie": COOKIE % (r["data"].pop("passe"), 43200)}
-            self.json(200, r, entetes)
-        except (OSError, ValueError):
-            self.json(200, {"ok": False, "erreur": "Le service d'administration ne répond pas."})
+        r, entetes = self.demande_admin(d), None
+        if d["verbe"] == "connexion" and r["ok"]:
+            entetes = {"Set-Cookie": COOKIE % (r["data"].pop("passe"), MOIS)}
+        elif d["verbe"] == "deconnexion":
+            entetes = {"Set-Cookie": COOKIE % ("", 0)}
+        self.json(200, r, entetes)
 
     def do_GET(self):
         if not self.permis():
             return
         chemin = self.path.split("?")[0]
-        if chemin == "/api/config":
-            return self.json(200, {"ok": True, "data": {"applis": [{k: a[k] for k in ("cle", "nom", "port", "cadre", "protege") if k in a} for a in CONF["applis"]],
-                                                     "raccourcis": [{"nom": r["nom"], "url": r["url"]} for r in CONF.get("raccourcis", []) if r["url"].startswith("https://")]}})
-        if chemin == "/api/passe":   # question posee par Caddy avant chaque acces a une appli protegee
-            if self.passe_valide(True):
-                return self.repondre(200, b"", "text/plain")
-            return self.page_entree()
+        if chemin == "/api/config":   # l'appli Android reconnait le portail au champ "applis"
+            r = self.demande_admin({"verbe": "moi"})
+            if r["ok"]:
+                droits = r["data"].pop("droits", [])
+                voit = droits + (["fail2ban"] if r["data"].get("admin") else [])
+                r["data"]["applis"] = [{k: a[k] for k in ("cle", "nom", "port", "cadre", "protege") if k in a} for a in CONF["applis"] if a["cle"] in voit]
+                r["data"]["raccourcis"] = [{"nom": x["nom"], "url": x["url"]} for x in CONF.get("raccourcis", []) if x["url"].startswith("https://") and "lien:" + x["nom"] in droits]
+                r["data"]["droits"] = droits
+            return self.json(200, r)
+        if chemin == "/api/passe":
+            return self.garder(urllib.parse.parse_qs(self.path.partition("?")[2]).get("appli", [""])[0])
         if chemin == "/portail-entrer":
             return self.repondre(303, b"", "text/plain", entetes={"Location": "/"})
-        if chemin == "/api/acces":
-            return self.json(200, {"ok": True, "data": {"valide": self.passe_valide(False)}})
         if chemin == "/api/etat":
-            try:
-                r = admin({"verbe": "etat", "ip_client": self.client_address[0]})
-            except (OSError, ValueError):
-                r = {"ok": False, "erreur": "Le service d'administration ne répond pas."}
-            if r["ok"]:
+            r = self.demande_admin({"verbe": "etat"})
+            if r["ok"] and r["data"]["admin"]:
                 r["data"]["machine"] = machine()
             return self.json(200, r)
         nom = FICHIERS.get(chemin)

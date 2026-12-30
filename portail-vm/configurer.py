@@ -99,7 +99,7 @@ def caddy():
     for a in c["applis"]:
         if a.get("cadre") and a["cadre"] != a["port"]:
             # Appli protegee : Caddy demande au portail si ce navigateur a le droit d'entrer. Portail arrete = acces refuse.
-            garde = f"\n\t\treverse_proxy /portail-entrer 127.0.0.1:{c['port']}\n\t\tforward_auth 127.0.0.1:{c['port']} {{\n\t\t\turi /api/passe\n\t\t}}" if a.get("protege") else ""
+            garde = f"\n\t\treverse_proxy /portail-entrer 127.0.0.1:{c['port']} {{\n\t\t\theader_up X-Portail-Appli {a['cle']}\n\t\t}}\n\t\tforward_auth 127.0.0.1:{c['port']} {{\n\t\t\turi /api/passe?appli={a['cle']}\n\t\t\theader_up X-Portail-Appli {a['cle']}\n\t\t}}" if a.get("protege") else ""
             cookie = '\n\t\t\theader_up Cookie "portail_passe=[^;]*" "portail_passe=-"' if a.get("protege") else ""
             print(f"""
 http://:{a['cadre']} {{
@@ -115,11 +115,12 @@ http://:{a['cadre']} {{
 
 
 def proteger():
-    """Media2Hub n'a pas de mot de passe a lui : il passe derriere celui du portail. Mettre "protege": false dans config.json pour l'enlever."""
+    """Applis web ouvertes selon le compte du portail. Jellyfin et Navidrome gardent leurs propres comptes, que leurs applis de telephone et de
+    television utilisent. Mettre "protege": false sur une appli dans config.json la laisse ouverte a tout le reseau local."""
     with open(FICHIER, encoding="utf-8") as f:
         conf = json.load(f)
     for a in conf["applis"]:
-        if a["cle"] == "media2hub" and "protege" not in a and a.get("cadre") and a["cadre"] != a["port"]:
+        if a["cle"] in ("media2hub", "mediahub", "prowlarr", "uptime") and "protege" not in a and a.get("cadre") and a["cadre"] != a["port"]:
             a["protege"] = True
     for a in conf["applis"]:   # l'adresse directe reste la meme : elle passe par la page du mot de passe
         if "protege" in a:

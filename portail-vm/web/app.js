@@ -6,12 +6,14 @@ const ICONES = {
   medias: 'M12 4v10M8 10l4 4 4-4M4 16v4h16v-4', uptime: 'M3 12h4l3-7 4 14 3-7h4', fail2ban: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',
   sauvegarde: 'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6', adresses: 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',
   raccourci: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M12 6a6 6 0 0 1 6 6',
+  comptes: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21c0-4 3-7 7-7s7 3 7 7M16 3.5a4 4 0 0 1 0 7M18 14.5c2.5 1 4 3.5 4 6.5',
   reglages: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
 };
 const MENU = [['accueil', 'Accueil'], ['jellyfin', 'Jellyfin'], ['navidrome', 'Navidrome'], ['medias', 'Médias'], ['uptime', 'Uptime'], ['fail2ban', 'Fail2ban'],
-  ['sauvegarde', 'Sauvegarde', 1], ['adresses', 'Adresses', 1], ['reglages', 'Réglages', 1]];
+  ['sauvegarde', 'Sauvegarde', 1], ['adresses', 'Adresses', 1], ['comptes', 'Comptes', 1], ['reglages', 'Réglages', 1]];
 const MEDIAS = [['prowlarr', 'Trackers', 'Prowlarr'], ['media2hub', 'Rechercher', 'Media2Hub'], ['mediahub', 'Ranger', 'Media hub']];
 const DUREES = [[0, 'À chaque action'], [5, '5 minutes'], [10, '10 minutes'], [30, '30 minutes'], [60, '1 heure']];
+let groupes = null; // comptes : même règle que les adresses
 let liens = null, liensFin = 0; // adresses : gardées en mémoire tant que le portail est déverrouillé
 let conf = null, etat = null, lectures = null, vue = '', onglet = 'media2hub', filtre = '';
 
@@ -65,9 +67,10 @@ async function api(chemin, corps) {
 let cle = null;
 try { cle = JSON.parse(sessionStorage.getItem('cle')); } catch { cle = null; }
 const ouvert = () => cle && cle.fin > Date.now();
-function garderCle(c) { cle = c; if (!c) { liens = null; if (vue === 'adresses') dessinerPage(); } try { c ? sessionStorage.setItem('cle', JSON.stringify(c)) : sessionStorage.removeItem('cle'); } catch { /* memoire seule */ } dessinerVerrou(); }
+function garderCle(c) { cle = c; if (!c) { liens = groupes = null; if (vue === 'adresses' || vue === 'comptes') dessinerPage(); } try { c ? sessionStorage.setItem('cle', JSON.stringify(c)) : sessionStorage.removeItem('cle'); } catch { /* memoire seule */ } dessinerVerrou(); }
 function dessinerVerrou() {
   $('verrou').hidden = !ouvert();
+  if (groupes && liensFin < Date.now()) { groupes = null; if (vue === 'comptes') dessinerPage(); }
   if (liens && liensFin < Date.now()) { liens = null; if (vue === 'adresses') dessinerPage(); }
   if (ouvert()) $('reste').textContent = 'Déverrouillé, encore ' + Math.ceil((cle.fin - Date.now()) / 60000) + ' min';
 }
@@ -103,7 +106,7 @@ $('boite').addEventListener('close', () => { $('b-champs').replaceChildren(); $(
 
 // Mot de passe oublié : un code part à l'adresse enregistrée, et seulement à elle.
 function oubli() {
-  if (!etat?.recuperation) return boite({ titre: 'Mot de passe oublié', texte: "La récupération par courriel n'est pas encore active. Connecte-toi à la VM en SSH, puis lance portail-motdepasse pour choisir un nouveau mot de passe, ou portail-courriel pour activer la récupération." });
+  if (!conf?.recuperation) return boite({ titre: 'Mot de passe oublié', texte: "La récupération par courriel n'est pas encore active. Connecte-toi à la VM en SSH, puis lance portail-motdepasse pour choisir un nouveau mot de passe, ou portail-courriel pour activer la récupération." });
   boite({ titre: 'Mot de passe oublié', texte: "Saisis l'adresse courriel enregistrée. Aucune autre adresse ne fonctionne.", cta: 'Recevoir un code',
     champs: champ('adresse', 'Adresse courriel', { type: 'email', autocomplete: 'email', required: true }), faire: async () => {
       const r = await api('oubli', { adresse: $('adresse').value });
@@ -112,7 +115,7 @@ function oubli() {
         faire: async () => {
           if ($('n1').value !== $('n2').value) throw new Error('Les deux nouveaux mots de passe sont différents.');
           const x = await api('reinitialiser', { code: $('code').value, nouveau: $('n1').value });
-          garderCle(null); retirerPasse(); $('boite').close(); note(x.message); actualiser();
+          $('boite').close(); await demarrer(); note(x.message);
         } });
     } });
 }
@@ -140,7 +143,7 @@ function regler({ verbe, titre, texte, cta = 'Enregistrer', extra = [], corps, a
     if (avant) avant();
     const r = await api(verbe, { ...corps(), mdp: $('mdp').value });
     if (verbe !== 'jellyfin') garderCle(null);
-    $('boite').close(); note(r.message); actualiser();
+    $('boite').close(); if (verbe === 'mdp') await demarrer(); note(r.message); actualiser();
   } });
   if (annuler) $('boite').addEventListener('close', annuler, { once: true });
 }
@@ -176,6 +179,16 @@ function deplier(e, c) {
   for (const x of l.parentNode.querySelectorAll('.ouvert')) { x.classList.remove('ouvert'); x.querySelector('.deplier').setAttribute('aria-expanded', 'false'); }
   l.classList.toggle('ouvert', oui); e.currentTarget.setAttribute('aria-expanded', String(oui)); deplie = oui ? c : '';
 }
+function accueilGroupe() {
+  const l = [...etat.applis.map((a) => h('div', { class: 'service raccourci' }, h('div', { class: 'nom' }, h('b', {}, nom(a.cle)), h('div', { class: a.statut === 'ok' ? '' : 'mal' }, STATUTS[a.statut])),
+    h('div', { class: 'boutons' }, h('button', { class: 'b cyan', 'data-k': 'o' + a.cle, onclick: () => ouvrirAppli(a.cle) }, 'Ouvrir')))),
+  ...conf.raccourcis.map((r) => h('div', { class: 'service raccourci' }, h('div', { class: 'nom' }, h('b', {}, r.nom), h('div', {}, "S'ouvre à part")), h('div', { class: 'boutons' }, h('a', { class: 'b cyan', href: r.url, target: '_blank', rel: 'noopener' }, 'Ouvrir'))))];
+  return [h('div', {}, h('h1', {}, conf.nom), h('p', { class: 'doux' }, l.length ? `${l.length} application${l.length > 1 ? 's' : ''} disponible${l.length > 1 ? 's' : ''}` : "Aucune application n'est encore ouverte à ce compte.")),
+    l.length > 0 && h('div', { class: 'carte services etroit' }, l),
+    conf.droits.some((d) => d === 'jellyfin' || d === 'navidrome') && h('p', { class: 'doux' }, 'Jellyfin et Navidrome demandent ensuite ton propre compte.'),
+    /PortailAndroid/.test(navigator.userAgent) && h('a', { class: 'b', href: 'portail://connexion' }, "Adresse et VPN de l'appli"),
+    h('button', { class: 'b mobile', onclick: sortir }, 'Se déconnecter')].filter(Boolean);
+}
 function accueil() {
   const mal = etat.applis.filter((a) => a.statut !== 'ok'), n = etat.applis.length, ips = new Set(etat.bans.map((b) => b.ip)).size;
   const infos = { fail2ban: ips ? `${ips} IP bannie${ips > 1 ? 's' : ''}` : 'Aucune IP bannie', jellyfin: lectures == null ? '' : lectures ? `${lectures} lecture${lectures > 1 ? 's' : ''} en cours` : 'Aucune lecture en cours' };
@@ -198,7 +211,7 @@ function accueil() {
           h('div', { class: 'boutons' }, h('a', { class: 'b cyan', href: r.url, target: '_blank', rel: 'noopener' }, 'Ouvrir'))))),
       h('div', { class: 'lateral' }, h('div', { class: 'carte', id: 'machine' }), carteDisques(),
         h('div', { class: 'carte' }, h('h2', {}, 'Derniers événements'), h('div', { class: 'evs' }, etat.evenements.length ? etat.evenements.map((e) => h('div', {}, e.texte, h('div', { class: 'doux petit' }, quand(e.t)))) : h('div', { class: 'doux' }, 'Rien à signaler.'))),
-        h('button', { class: 'b mobile', onclick: () => aller('sauvegarde') }, 'Sauvegarde'), h('button', { class: 'b mobile', onclick: () => aller('adresses') }, 'Adresses'), h('button', { class: 'b mobile', onclick: () => aller('reglages') }, 'Réglages'))),
+        h('button', { class: 'b mobile', onclick: () => aller('sauvegarde') }, 'Sauvegarde'), h('button', { class: 'b mobile', onclick: () => aller('adresses') }, 'Adresses'), h('button', { class: 'b mobile', onclick: () => aller('comptes') }, 'Comptes'), h('button', { class: 'b mobile', onclick: () => aller('reglages') }, 'Réglages'), h('button', { class: 'b mobile', onclick: sortir }, 'Se déconnecter'))),
   ];
 }
 function carteDisques() {
@@ -289,8 +302,45 @@ function pageAdresses() {
   return [
     h('div', {}, h('h1', {}, 'Adresses'), h('p', { class: 'doux' }, 'Pour ouvrir chaque application sans passer par le portail.')),
     h('div', { class: 'carte table' }, h('table', {}, h('thead', {}, h('tr', {}, ['Application', 'À la maison ou par VPN', 'Depuis Internet'].map((t) => h('th', { scope: 'col' }, t)))),
-      h('tbody', {}, liens.liens.map((l) => h('tr', {}, h('th', { scope: 'row' }, l.nom, conf.applis.some((a) => a.protege && a.nom === l.nom) && h('div', { class: 'doux petit' }, 'Demande le mot de passe admin')), cellule(l.local, 'Maison ou VPN'), cellule(l.externe, 'Depuis Internet')))))),
+      h('tbody', {}, liens.liens.map((l) => h('tr', {}, h('th', { scope: 'row' }, l.nom, conf.applis.some((a) => a.protege && a.nom === l.nom) && h('div', { class: 'doux petit' }, 'Selon le compte')), cellule(l.local, 'Maison ou VPN'), cellule(l.externe, 'Depuis Internet')))))),
     h('p', { class: 'doux' }, "Fail2ban n'a pas de page web : il se gère seulement depuis ce portail. Accès technique à la VM : ", h('code', {}, liens.ssh)),
+  ];
+}
+// ---------- comptes ----------
+function majComptes(r) { groupes = r; liensFin = ouvert() ? cle.fin : Date.now() + 60000; if ($('boite').open) $('boite').close(); if (r.message) note(r.message); dessinerPage(); }
+function voirComptes() { agir({ verbe: 'comptes', titre: 'Ouvrir les comptes', texte: "Seul l'admin peut les voir et les changer.", cta: 'Ouvrir', direct: true, corps: () => ({}), fini: majComptes }); }
+const choixDuree = (garder) => {
+  const s = h('select', { id: 'jours' }, garder && h('option', { value: '' }, 'Garder la durée actuelle'), [[0, 'Sans limite'], [1, '1 jour'], [3, '3 jours'], [7, '7 jours']].map(([v, t]) => h('option', { value: v }, t)));
+  return [h('label', { for: 'jours' }, 'Accès ouvert pendant'), s];
+};
+const champNouveau = (exige) => champ('nouveau', exige ? 'Mot de passe, 12 caractères minimum' : 'Nouveau mot de passe (vide pour garder l\'actuel)', { autocomplete: 'new-password', minlength: 12, maxlength: 200, required: exige });
+function ajouterGroupe() {
+  agir({ verbe: 'compte_ajouter', titre: 'Ajouter un groupe', texte: 'Il ne voit rien tant que tu ne coches aucune application.', cta: 'Ajouter',
+    extra: [...champ('g-nom', 'Nom du groupe', { type: 'text', autocomplete: 'off', maxlength: 30, required: true }), ...champNouveau(true), ...choixDuree(false)],
+    corps: () => ({ nom: $('g-nom').value, mdp: $('nouveau').value, jours: Number($('jours').value) }), fini: majComptes });
+}
+function gererGroupe(g) {
+  const ferme = g.statut !== 'ouvert';
+  const desactiver = () => agir({ verbe: 'compte_modifier', titre: `Désactiver ${g.nom} ?`, texte: 'Ses appareils sont déconnectés du portail. Son mot de passe et ses droits sont gardés. Les comptes Jellyfin et Navidrome de chacun ne changent pas.', cta: 'Désactiver', corps: () => ({ id: g.id, actif: false }), fini: majComptes });
+  const supprimer = () => agir({ verbe: 'compte_supprimer', titre: `Supprimer ${g.nom} ?`, texte: 'Ses droits et son mot de passe sont effacés, et ses appareils déconnectés du portail. Les comptes Jellyfin et Navidrome de chacun ne changent pas.', cta: 'Supprimer', corps: () => ({ id: g.id }), fini: majComptes });
+  agir({ verbe: 'compte_modifier', titre: (ferme ? 'Ouvrir ' : 'Gérer ') + g.nom, texte: ferme ? 'Une fois ouvert, ce groupe peut se connecter au portail.' : 'Changer le mot de passe déconnecte tous les appareils du groupe.', cta: ferme ? 'Ouvrir' : 'Enregistrer',
+    extra: [...champNouveau(!g.mdp), ...choixDuree(!ferme), h('div', { class: 'double' }, !ferme && h('button', { type: 'button', class: 'b', onclick: desactiver }, 'Désactiver'), h('button', { type: 'button', class: 'b danger', onclick: supprimer }, 'Supprimer'))],
+    corps: () => ({ id: g.id, ...($('nouveau').value && { mdp: $('nouveau').value }), ...($('jours').value !== '' && { jours: Number($('jours').value) }), ...(ferme && { actif: true }) }), fini: majComptes });
+}
+function pageComptes() {
+  const titre = h('div', {}, h('h1', {}, 'Comptes'), h('p', { class: 'doux' }, groupes ? 'Un compte par groupe. Coche les applications que chaque groupe peut ouvrir.' : "Réservés à l'admin."));
+  if (!groupes) return [titre, h('div', {}, h('button', { class: 'b cyan', 'data-k': 'voirc', onclick: voirComptes }, 'Afficher les comptes'))];
+  const etats = (g) => g.statut === 'expire' ? ['Accès terminé', 1] : g.statut === 'ferme' ? [g.mdp ? 'Désactivé' : 'Mot de passe à choisir', 1] : [g.fin ? "Ouvert jusqu'au " + new Date(g.fin * 1000).toLocaleString('fr', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : 'Ouvert, sans limite', 0];
+  const changer = (g, a) => (e) => { const c = e.currentTarget, oui = c.checked; c.checked = !oui; agir({ verbe: 'compte_modifier', titre: `${g.nom} : ${a.nom}`, texte: 'Le changement s\'applique tout de suite.', cta: 'Appliquer', direct: true, corps: () => ({ id: g.id, appli: a.cle, oui }), fini: majComptes }); };
+  return [
+    h('div', { class: 'tete' }, titre, h('button', { class: 'b cyan', 'data-k': 'gplus', onclick: ajouterGroupe }, 'Ajouter un groupe')),
+    h('div', { class: 'carte table' }, h('table', { class: 'droits' }, h('thead', {}, h('tr', {}, ['Groupe', ...groupes.applis.map((a) => a.nom), 'Compte'].map((t) => h('th', { scope: 'col' }, t)))),
+      h('tbody', {}, h('tr', { class: 'admin' }, h('th', { scope: 'row' }, 'Admin', h('div', { class: 'doux petit' }, 'Toi, toujours actif')), groupes.applis.map((a) => h('td', { 'data-l': a.nom }, h('span', { class: 'oui', role: 'img', 'aria-label': 'Toujours autorisé' }, icone('M5 12.5l5 5L19 7')))), h('td', { class: 'fin' }, h('button', { class: 'b', onclick: () => aller('reglages') }, 'Réglages'))),
+        groupes.groupes.map((g) => { const [t, mal] = etats(g); return h('tr', {}, h('th', { scope: 'row' }, g.nom, h('div', { class: mal ? 'mal petit' : 'doux petit' }, t)),
+          groupes.applis.map((a) => { const c = h('input', { type: 'checkbox', 'data-k': g.id + a.cle, 'aria-label': `${a.nom} pour ${g.nom}` }); c.checked = g.droits.includes(a.cle); c.addEventListener('change', changer(g, a)); return h('td', { 'data-l': a.nom }, h('label', {}, c)); }),
+          h('td', { class: 'fin' }, h('button', { class: 'b' + (g.statut === 'ouvert' ? '' : ' cyan'), 'data-k': 'g' + g.id, 'aria-label': `${g.statut === 'ouvert' ? 'Gérer' : 'Ouvrir'} ${g.nom}`, onclick: () => gererGroupe(g) }, g.statut === 'ouvert' ? 'Gérer' : 'Ouvrir'))); })))),
+    h('p', { class: 'doux' }, "Pour Jellyfin et Navidrome, la case affiche seulement l'application : chacun s'y connecte avec son propre compte. Le DJ mixer est un site public, la case affiche seulement son lien."),
+    h('p', { class: 'doux' }, "Redémarrages, journaux, Fail2ban, sauvegarde, adresses, réglages et comptes restent réservés à l'admin."),
   ];
 }
 function pageReglages() {
@@ -319,46 +369,34 @@ const active = () => (vue === 'medias' ? onglet : vue);
 const adresse = (a, port) => `http://${location.hostname}:${port}/`;
 function ouvrirAppli(c) { if (MEDIAS.some((m) => m[0] === c)) { onglet = c; aller('medias'); } else aller(c); }
 function aller(v) { if (location.hash.slice(1) === v) afficher(); else location.hash = v; }
-// Appli protégée : le navigateur doit avoir un passe, obtenu avec le mot de passe admin.
-let passe = false;
-function demanderAcces() {
-  const a = conf.applis.find((x) => x.cle === active());
-  agir({ verbe: 'acces', titre: `Ouvrir ${a.nom}`, texte: "L'accès se referme après 30 minutes sans utilisation.", cta: 'Ouvrir', direct: true, corps: () => ({}),
-    fini: () => { passe = true; $('boite').close(); if (enAppli()) montrerCadre(); } });
-}
-function retirerPasse() { passe = false; for (const a of conf.applis) if (a.protege) $('c-' + a.cle)?.remove(); if (enAppli()) montrerCadre(); }
-async function verifierPasse() {
-  if (!conf?.applis.some((a) => a.protege)) return;
-  let v;
-  try { v = (await api('acces')).valide; } catch { return; }
-  if (v && !passe) { passe = true; if (enAppli()) montrerCadre(); } else if (!v && passe) retirerPasse();
-}
-$('entrer').addEventListener('click', demanderAcces);
+const menu = () => MENU.filter(([k, , b]) => conf?.admin || k === 'accueil' || (k === 'medias' ? MEDIAS.some((m) => conf?.droits?.includes(m[0])) : !b && conf?.droits?.includes(k)));
 function montrerCadre() {
-  const a = conf.applis.find((x) => x.cle === active()), ferme = Boolean(a.protege && !passe);
+  if (vue === 'medias' && !conf.droits.includes(onglet)) onglet = MEDIAS.find((m) => conf.droits.includes(m[0]))[0];
+  const a = conf.applis.find((x) => x.cle === active());
   let c = $('c-' + a.cle);
-  $('ferme').hidden = !ferme; $('f-titre').textContent = a.nom + ' est protégé';
-  if (!c && !ferme) { c = h('iframe', { id: 'c-' + a.cle, title: a.nom, allow: 'fullscreen *; autoplay *; picture-in-picture *; clipboard-write *; encrypted-media *', src: adresse(a, a.cadre) }); $('cadres').append(c); }
+  if (!c) { c = h('iframe', { id: 'c-' + a.cle, title: a.nom, allow: 'fullscreen *; autoplay *; picture-in-picture *; clipboard-write *; encrypted-media *', src: adresse(a, a.cadre) }); $('cadres').append(c); }
   for (const f of $('cadres').children) f.hidden = f !== c;
   $('titre').textContent = vue === 'medias' ? 'Médias' : a.nom;
   $('ouvrir').href = adresse(a, a.protege ? a.cadre : a.port);
   $('onglets').replaceChildren(...(vue === 'medias' ? MEDIAS.filter(([k]) => conf.applis.some((x) => x.cle === k)).map(([k, t, n]) => h('button', { 'aria-pressed': String(k === onglet), onclick: () => { onglet = k; montrerCadre(); } }, innerWidth > 800 ? `${t} (${n})` : t)) : []));
-  if (ferme && ouvert()) demanderAcces();
 }
 function afficher() {
   const v = location.hash.slice(1);
   if (v === 'oubli') { history.replaceState(null, '', '#accueil'); afficher(); return oubli(); }
-  vue = MENU.some((m) => m[0] === v) ? v : 'accueil';
+  if (!conf?.connecte) return;
+  vue = menu().some((m) => m[0] === v) ? v : 'accueil';
   fenetre(false);
   for (const b of $('menu').children) b.dataset.v === vue ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   for (const p of document.querySelectorAll('.page')) p.hidden = p.id !== 'v-' + vue;
   $('v-appli').hidden = !enAppli();
   document.title = MENU.find((m) => m[0] === vue)[1] + ' · Portail maison';
-  if (enAppli()) montrerCadre(); else { $('principal').scrollTop = 0; dessinerPage(); if (vue === 'adresses' && !liens && ouvert()) voirAdresses(); }
+  if (enAppli()) montrerCadre(); else { $('principal').scrollTop = 0; dessinerPage(); if (vue === 'adresses' && !liens && ouvert()) voirAdresses(); if (vue === 'comptes' && !groupes && ouvert()) voirComptes(); }
 }
 function dessinerPage() {
+  if (vue === 'comptes') dessiner('v-comptes', groupes, pageComptes);
   if (vue === 'adresses') dessiner('v-adresses', liens, pageAdresses);
   if (!etat) return;
+  if (!conf.admin) { if (vue === 'accueil') dessiner('v-accueil', [conf, etat.applis], accueilGroupe); return; }
   const { machine: m, ...reste } = etat, minute = Math.floor(Date.now() / 60000);
   if (vue === 'accueil') { dessiner('v-accueil', [reste, lectures], accueil); machine(); }
   if (vue === 'fail2ban') dessiner('v-fail2ban', [reste.bans, reste.confiance, minute], pageFail2ban);
@@ -367,16 +405,16 @@ function dessinerPage() {
 }
 function dessinerMenu() {
   if (!$('menu').children.length) {
-    $('menu').append(...MENU.map(([k, t, b]) => h('button', { 'data-v': k, class: b ? 'bureau' : '', onclick: () => aller(k) }, icone(ICONES[k]), h('span', {}, t), h('span', { class: 'pastille' }))));
+    $('menu').append(...menu().map(([k, t, b]) => h('button', { 'data-v': k, class: b ? 'bureau' : '', onclick: () => aller(k) }, icone(ICONES[k]), h('span', {}, t), h('span', { class: 'pastille' }))));
   }
   if (conf?.raccourcis?.length && !$('menu').querySelector('a')) {
-    $('menu').querySelector('[data-v=navidrome]').after(...conf.raccourcis.map((r) => h('a', { class: 'bureau', href: r.url, target: '_blank', rel: 'noopener', title: "S'ouvre dans un nouvel onglet" }, icone(ICONES.raccourci), h('span', {}, r.nom), h('span', { class: 'pastille', 'aria-hidden': 'true' }, '↗'))));
+    ($('menu').querySelector('[data-v=navidrome]') || $('menu').lastChild).after(...conf.raccourcis.map((r) => h('a', { class: 'bureau', href: r.url, target: '_blank', rel: 'noopener', title: "S'ouvre dans un nouvel onglet" }, icone(ICONES.raccourci), h('span', {}, r.nom), h('span', { class: 'pastille', 'aria-hidden': 'true' }, '↗'))));
   }
   if (!etat) return;
   for (const b of $('menu').querySelectorAll('button')) {
     const cles = b.dataset.v === 'medias' ? MEDIAS.map((m) => m[0]) : [b.dataset.v], mal = etat.applis.some((a) => cles.includes(a.cle) && a.statut !== 'ok'), p = b.lastChild;
-    const n = new Set(etat.bans.map((x) => x.ip)).size;
-    p.textContent = mal || (b.dataset.v === 'sauvegarde' && soucis().some((x) => x[0] === 'Sauvegarde')) || (b.dataset.v === 'accueil' && soucis().length) ? '!' : b.dataset.v === 'fail2ban' && n ? n : '';
+    const n = conf.admin ? new Set(etat.bans.map((x) => x.ip)).size : 0;
+    p.textContent = mal || (conf.admin && b.dataset.v === 'sauvegarde' && soucis().some((x) => x[0] === 'Sauvegarde')) || (conf.admin && b.dataset.v === 'accueil' && soucis().length) ? '!' : b.dataset.v === 'fail2ban' && n ? n : '';
     p.className = 'pastille' + (p.textContent === '!' ? ' mal' : '');
     p.title = p.textContent === '!' ? 'À vérifier' : '';
   }
@@ -403,21 +441,60 @@ async function suivreFilm() {
 let suite;
 async function actualiser() {
   if (document.hidden) return;
-  try { etat = await api('etat'); $('alerte').hidden = true; } catch (e) { $('alerte').textContent = e.message; $('alerte').hidden = false; return; }
-  dessinerMenu(); if (!enAppli()) dessinerPage(); verifierPasse();
+  if (!conf?.connecte) return;
+  try {
+    etat = await api('etat'); $('alerte').hidden = true;
+    if (etat.droits.join() !== conf.droits.join() || etat.admin !== conf.admin) return demarrer(); // droits changés par l'admin
+  } catch (e) { if (e.message === 'deconnecte') return demarrer(); $('alerte').textContent = e.message; $('alerte').hidden = false; return; }
+  dessinerMenu(); if (!enAppli()) dessinerPage();
   if (etat.infra?.en_cours) { clearTimeout(suite); suite = setTimeout(actualiser, 3000); }
 }
 function menuCache(oui) { document.body.classList.toggle('menu-cache', oui); garde.ecrire('menu', oui ? '0' : '1'); }
 $('cacher').addEventListener('click', () => { menuCache(true); $('montrer').focus(); });
 $('montrer').addEventListener('click', () => { menuCache(false); $('cacher').focus(); });
 $('recharger').addEventListener('click', () => { $('c-' + active())?.remove(); montrerCadre(); });
-$('verrouiller').addEventListener('click', () => { api('fermer', { jeton: cle?.jeton }).catch(() => {}); garderCle(null); retirerPasse(); note('Portail verrouillé.'); });
+$('verrouiller').addEventListener('click', () => { api('fermer', { jeton: cle?.jeton }).catch(() => {}); garderCle(null); note('Portail verrouillé.'); });
 addEventListener('hashchange', afficher);
 document.addEventListener('visibilitychange', actualiser);
+// Connexion : un compte par groupe, et l'admin.
+function sortir() { api('deconnexion', { jeton: cle?.jeton }).catch(() => {}).finally(demarrer); }
+$('sortir').addEventListener('click', sortir);
+$('c-compte').addEventListener('change', () => { garde.ecrire('compte', $('c-compte').value); $('c-oubli').hidden = $('c-compte').value !== 'admin'; $('c-mdp').value = ''; $('c-erreur').textContent = ''; });
+$('c-oubli').addEventListener('click', oubli);
+$('c-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if ($('c-oui').disabled) return;
+  $('c-oui').disabled = true; $('c-erreur').textContent = '';
+  try {
+    const r = await api('connexion', { compte: $('c-compte').value, mdp: $('c-mdp').value });
+    await demarrer();
+    if (r.cle) garderCle({ jeton: r.cle.jeton, fin: Date.now() + r.cle.secondes * 1000 });
+  } catch (err) { $('c-erreur').textContent = err.message; $('c-mdp').select(); } finally { $('c-oui').disabled = false; }
+});
+/** Relit le compte connecté et redessine tout : au départ, à la connexion, à la déconnexion, et quand l'admin change les droits. */
+async function demarrer() {
+  let c;
+  try { c = await api('config'); $('alerte').hidden = true; } catch (e) { $('alerte').textContent = e.message; $('alerte').hidden = false; return; }
+  const autre = !conf?.connecte || !c.connecte || conf.nom !== c.nom;
+  conf = c;
+  for (const f of [...$('cadres').children]) if (autre || !conf.applis.some((a) => 'c-' + a.cle === f.id)) f.remove();
+  $('menu').replaceChildren(); document.body.classList.toggle('dehors', !conf.connecte); $('v-connexion').hidden = conf.connecte;
+  if (autre) { etat = null; lectures = null; for (const k of Object.keys(memo)) delete memo[k]; for (const p of document.querySelectorAll('.page')) p.replaceChildren(); }
+  if (!conf.connecte || !conf.admin) garderCle(null);
+  if (!conf.connecte) {
+    fenetre(false); vue = ''; $('v-appli').hidden = true; for (const p of document.querySelectorAll('.page')) p.hidden = true;
+    const choix = garde.lire('compte');
+    $('c-compte').replaceChildren(...conf.comptes.map((x) => h('option', { value: x.id }, x.nom)));
+    if (conf.comptes.some((x) => x.id === choix)) $('c-compte').value = choix;
+    $('c-oubli').hidden = $('c-compte').value !== 'admin'; $('c-mdp').value = ''; document.title = 'Connexion · Portail maison';
+    if (location.hash === '#oubli') { history.replaceState(null, '', '#accueil'); oubli(); } else if (!$('boite').open) $('c-mdp').focus();
+    return;
+  }
+  $('m-nom').textContent = 'Connecté : ' + conf.nom;
+  dessinerMenu(); await actualiser(); afficher(); suivreFilm();
+}
 (async () => {
   document.body.classList.toggle('menu-cache', garde.lire('menu') === '0');
-  dessinerMenu(); dessinerVerrou();
-  try { conf = await api('config'); } catch (e) { $('alerte').textContent = e.message; $('alerte').hidden = false; return; }
-  await verifierPasse(); await actualiser(); afficher(); suivreFilm();
+  dessinerVerrou(); await demarrer();
   setInterval(actualiser, 10000); setInterval(suivreFilm, 3000); setInterval(dessinerVerrou, 5000);
 })();

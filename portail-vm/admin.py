@@ -114,8 +114,6 @@ def noter(texte):
 
 _verrou_auth = threading.Lock()
 _jetons, _echecs, _empreinte_vue = {}, {}, None
-_passes = {}                          # acces aux applis protegees : passe -> (derniere utilisation, creation)
-PASSE_REPOS, PASSE_MAX = 1800, 43200  # 30 min sans utilisation, 12 h au total
 
 
 def hacher(mdp, sel):
@@ -131,19 +129,25 @@ def definir_mdp(mdp):
     ecrire("mdp.json", {"sel": sel.hex(), "hash": hacher(mdp, sel).hex()})
 
 
-def verifier_mdp(mdp, ip):
-    """Leve Refus si le mot de passe est faux. Attente de 5 minutes apres 5 erreurs."""
+def correspond(mdp, ref):
+    return hmac.compare_digest(hacher(mdp, bytes.fromhex(ref["sel"])).hex(), ref["hash"])
+
+
+def verifier_mdp(mdp, adresse, groupe=None):
+    """Leve Refus si le mot de passe est faux. Attente de 5 minutes apres 5 erreurs, comptees par appareil et par compte :
+    sinon, un groupe pourrait effacer ses erreurs sur le compte admin en se connectant au sien."""
+    ip = (adresse, groupe["id"] if groupe else "admin")
     if not isinstance(mdp, str) or not 0 < len(mdp) <= 200:
-        raise Refus("Saisis le mot de passe admin.")
+        raise Refus("Saisis le mot de passe." if groupe else "Saisis le mot de passe admin.")
     with _verrou_auth:
         nb, jusqua = _echecs.get(ip, (0, 0))
         reste = jusqua - time.monotonic()
         if reste > 0:
             raise Refus(f"Trop d'erreurs. Réessaie dans {int(reste // 60) + 1} min.")
-        ref = lire("mdp.json", None)
+        ref = groupe or lire("mdp.json", None)
         if not ref:
             raise Refus("Aucun mot de passe défini. Lance portail-motdepasse sur la VM.")
-        if hmac.compare_digest(hacher(mdp, bytes.fromhex(ref["sel"])).hex(), ref["hash"]):
+        if correspond(mdp, ref):
             _echecs.pop(ip, None)
             return
         nb += 1
@@ -151,7 +155,7 @@ def verifier_mdp(mdp, ip):
         if len(_echecs) > 500:
             _echecs.clear()
     if nb >= 5:
-        noter(f"5 mots de passe faux depuis {ip}")
+        noter(f"5 mots de passe faux depuis {adresse} (compte {groupe['nom'] if groupe else 'Admin'})")
         raise Refus("Trop d'erreurs. Réessaie dans 5 min.")
     raise Refus("Mot de passe incorrect.")
 
@@ -168,31 +172,9 @@ def _purger():
     empreinte = (lire("mdp.json", {}) or {}).get("hash")
     if empreinte != _empreinte_vue:
         _jetons.clear()
-        _passes.clear()
         _empreinte_vue = empreinte
     for j in [j for j, v in _jetons.items() if v["fin"] < time.monotonic()]:
         del _jetons[j]
-    t = time.monotonic()
-    for p in [p for p, (vu, cree) in _passes.items() if t - vu > PASSE_REPOS or t - cree > PASSE_MAX]:
-        del _passes[p]
-
-
-def creer_passe():
-    """Laisse entrer ce navigateur dans les applis protegees. Ne donne aucun droit d'administration."""
-    with _verrou_auth:
-        _purger()
-        passe = secrets.token_urlsafe(32)
-        _passes[passe] = (time.monotonic(),) * 2
-        return {"passe": passe, "message": "Accès ouvert."}
-
-
-def passe_valide(passe, prolonger):
-    with _verrou_auth:
-        _purger()
-        v = _passes.get(passe) if isinstance(passe, str) else None
-        if v and prolonger:
-            _passes[passe] = (time.monotonic(), v[1])
-        return {"valide": bool(v)}
 
 
 def ouvrir(ip):
@@ -212,6 +194,167 @@ def exiger_jeton(jeton, ip):
             raise Refus("verrouille")
         if v["unique"]:
             del _jetons[jeton]
+
+
+# ---------- comptes par groupe et connexions ----------
+
+SESSION_REPOS = 30 * 86400            # une connexion inutilisee pendant 30 jours est oubliee
+DUREES_ACCES = (0, 1, 3, 7)           # en jours, 0 : sans limite
+_verrou_comptes = threading.RLock()
+_sessions = None                      # empreinte du cookie -> {"g": groupe ou "admin", "vu": date, "e": debut du hash du mot de passe}
+
+
+def droits_possibles():
+    c = config()
+    return [{"cle": a["cle"], "nom": a["nom"]} for a in c["applis"] if a.get("port")] + [{"cle": "lien:" + r["nom"], "nom": r["nom"]} for r in c.get("raccourcis", [])]
+
+
+def groupes():
+    l = lire("groupes.json", None)
+    if l is None:   # premiers groupes, sans mot de passe : personne ne peut s'y connecter avant que l'admin en choisisse un
+        existe = [d["cle"] for d in droits_possibles()]
+        depart = (("Famille", ("jellyfin", "navidrome", "lien:DJ mixer", "media2hub")), ("Amis", ("jellyfin", "navidrome", "lien:DJ mixer")), ("Invités", ("jellyfin", "lien:DJ mixer")))
+        l = [{"id": secrets.token_hex(4), "nom": n, "actif": False, "fin": None, "droits": [x for x in d if x in existe], "sel": "", "hash": ""} for n, d in depart]
+        ecrire("groupes.json", l)
+    return l
+
+
+def accessible(g):
+    return bool(g["actif"] and g["hash"] and (g["fin"] is None or g["fin"] > time.time()))
+
+
+def sessions():
+    global _sessions
+    if _sessions is None:
+        _sessions = lire("sessions.json", {})
+    return _sessions
+
+
+def deconnecter(qui):
+    """Oublie toutes les connexions d'un compte."""
+    s = sessions()
+    partis = [k for k, v in s.items() if v["g"] == qui]
+    for k in partis:
+        del s[k]
+    if partis:
+        ecrire("sessions.json", s)
+
+
+def empreinte(passe):
+    return hashlib.sha256(passe.encode()).hexdigest() if isinstance(passe, str) and passe else ""
+
+
+def session(passe, prolonger=False):
+    """Compte connecte dans ce navigateur, verifie a chaque demande : None, ou {"admin", "nom", "droits"}."""
+    with _verrou_comptes:
+        s, k, t = sessions(), empreinte(passe), time.time()
+        v = s.get(k)
+        if not v:
+            return None
+        if v["g"] == "admin":
+            ref, compte = lire("mdp.json", {}).get("hash"), {"admin": True, "nom": "Admin", "droits": [d["cle"] for d in droits_possibles()]}
+        else:
+            g = next((g for g in groupes() if g["id"] == v["g"]), None)
+            ref = g["hash"] if g and accessible(g) else None
+            compte = g and {"admin": False, "nom": g["nom"], "droits": [d["cle"] for d in droits_possibles() if d["cle"] in g["droits"]]}
+        if not ref or ref[:16] != v["e"] or t - v["vu"] > SESSION_REPOS:
+            del s[k]
+            ecrire("sessions.json", s)
+            return None
+        if prolonger and t - v["vu"] > 3600:
+            v["vu"] = int(t)
+            ecrire("sessions.json", s)
+        return compte
+
+
+def exiger_session(passe):
+    c = session(passe, True)
+    if not c:
+        raise Refus("deconnecte")
+    return c
+
+
+def connecter(qui, mdp, ip, avec_jeton):
+    g = None
+    if qui != "admin":
+        g = next((g for g in groupes() if g["id"] == qui and accessible(g)), None)
+        if not g:
+            raise Refus("Ce compte n'est pas ouvert.")
+    verifier_mdp(mdp, ip, g)
+    with _verrou_comptes:
+        s, passe, t = sessions(), secrets.token_urlsafe(32), int(time.time())
+        for k in [k for k, v in s.items() if t - v["vu"] > SESSION_REPOS]:
+            del s[k]
+        s[empreinte(passe)] = {"g": qui, "vu": t, "e": (g or lire("mdp.json", {}))["hash"][:16]}
+        ecrire("sessions.json", s)
+    return {"passe": passe, **({"cle": ouvrir(ip)} if qui == "admin" and avec_jeton and reglages()["duree"] else {})}
+
+
+def comptes():
+    t = time.time()
+    return {"applis": droits_possibles(), "groupes": [{"id": g["id"], "nom": g["nom"], "droits": g["droits"], "mdp": bool(g["hash"]), "fin": g["fin"],
+                                                      "statut": "ouvert" if accessible(g) else "expire" if g["actif"] and g["fin"] and g["fin"] <= t else "ferme"} for g in groupes()]}
+
+
+def modifier_compte(d):
+    """Creation, changement et suppression : l'admin a deja prouve son mot de passe (jeton)."""
+    with _verrou_comptes:
+        l, verbe = groupes(), d["verbe"]
+        if verbe == "compte_ajouter":
+            if len(l) >= 20:
+                raise Refus("20 groupes au maximum.")
+            g = {"id": secrets.token_hex(4), "nom": "", "actif": True, "fin": None, "droits": [], "sel": "", "hash": ""}
+        else:
+            g = next((g for g in l if g["id"] == d.get("id")), None)
+            if not g:
+                raise Refus("Ce groupe n'existe plus.")
+        if verbe == "compte_supprimer":
+            ecrire("groupes.json", [x for x in l if x is not g])
+            deconnecter(g["id"])
+            noter(f"Compte {g['nom']} supprimé")
+            return {"message": f"{g['nom']} est supprimé.", **comptes()}
+        avant, message = accessible(g), f"{g['nom']} : enregistré."
+        if "nom" in d:
+            nom = " ".join(str(d["nom"]).split())
+            if not 0 < len(nom) <= 30:
+                raise Refus("Donne au groupe un nom de 30 caractères maximum.")
+            if nom.casefold() in ["admin"] + [x["nom"].casefold() for x in l if x is not g]:
+                raise Refus("Ce nom est déjà pris.")
+            g["nom"] = nom
+        if d.get("mdp"):
+            mdp = d["mdp"]
+            if not isinstance(mdp, str) or not MDP_MIN <= len(mdp) <= 200:
+                raise Refus(f"Le mot de passe doit faire au moins {MDP_MIN} caractères.")
+            ref = lire("mdp.json", None)
+            if ref and correspond(mdp, ref):
+                raise Refus("Choisis un mot de passe différent de celui de l'admin.")
+            sel = secrets.token_bytes(16)
+            g.update(sel=sel.hex(), hash=hacher(mdp, sel).hex())
+            message = f"{g['nom']} : mot de passe changé, ses appareils sont déconnectés."
+        if "appli" in d:   # une case a la fois : deux clics rapides ne s'annulent pas
+            existe = {x["cle"]: x["nom"] for x in droits_possibles()}
+            if d["appli"] not in existe:
+                raise Refus("Application inconnue.")
+            oui = d.get("oui") is True
+            g["droits"] = [x for x in existe if (oui if x == d["appli"] else x in g["droits"])]
+            message = f"{g['nom']} {'peut ouvrir' if oui else 'ne peut plus ouvrir'} {existe[d['appli']]}."
+        if "jours" in d:
+            if d["jours"] not in DUREES_ACCES or isinstance(d["jours"], bool):
+                raise Refus("Durée non valide.")
+            g["fin"] = int(time.time()) + d["jours"] * 86400 if d["jours"] else None
+        if "actif" in d:
+            g["actif"] = d["actif"] is True
+            message = f"{g['nom']} est {'ouvert' if g['actif'] else 'désactivé. Ses appareils sont déconnectés'}."
+        if g["actif"] and not g["hash"]:
+            raise Refus("Choisis d'abord un mot de passe pour ce groupe.")
+        if verbe == "compte_ajouter":
+            l.append(g)
+            message = f"{g['nom']} est ajouté. Coche maintenant ses applications."
+        ecrire("groupes.json", l)
+        if d.get("mdp") or not (avant and accessible(g)):   # rouvrir un compte ne reconnecte pas les anciens appareils
+            deconnecter(g["id"])
+        noter(f"Compte {g['nom']} " + ("ajouté" if verbe == "compte_ajouter" else "modifié"))
+        return {"message": message, **comptes()}
 
 
 # ---------- mot de passe oublie ----------
@@ -300,7 +443,7 @@ def reinitialiser(code, nouveau):
         with contextlib.suppress(Exception):
             envoyer_courriel(c, "Portail maison : mot de passe changé", "Le mot de passe admin vient d'être changé avec un code de récupération.\n\nSi ce n'est pas toi, connecte-toi à la VM et lance portail-motdepasse.\n")
     threading.Thread(target=avis, daemon=True).start()
-    return {"message": "Mot de passe changé. Tous les appareils sont reverrouillés."}
+    return {"message": "Mot de passe changé. Tous les appareils admin sont déconnectés."}
 
 
 def configurer_courriel():
@@ -1057,7 +1200,7 @@ def tout():
     inf = infra()
     # NAS absent : ne pas lire son dossier, la lecture pourrait bloquer la page.
     nas_absent = not inf or "en_cours" in inf or any((sv.get("montage") or "").rstrip("/") in x["dossiers"] and x["statut"] != "ok" for x in inf["disques"])
-    return {"infra": inf if not inf or "en_cours" in inf else {**inf, "disques": [{k: v for k, v in x.items() if k not in ("dossier", "dossiers")} for x in inf["disques"]]},
+    return {"admin": True, "droits": [x["cle"] for x in droits_possibles()], "infra": inf if not inf or "en_cours" in inf else {**inf, "disques": [{k: v for k, v in x.items() if k not in ("dossier", "dossiers")} for x in inf["disques"]]},
             "applis": garde("etat", 5, etat), "bans": bans, "confiance": lire("confiance.json", []),
             "evenements": sorted(ev, key=lambda e: -e["t"])[:8],
             "sauvegarde": {"dernier": lire("sauvegarde.json", {}), "archives": [] if nas_absent else garde("archives", 20, archives),
@@ -1069,10 +1212,34 @@ def tout():
 
 def traiter(d):
     verbe, ip = d.get("verbe"), str(d.get("ip_client", ""))[:64]
+    if verbe == "moi":
+        c = session(d.get("passe"), True)
+        ouverts = [{"id": g["id"], "nom": g["nom"]} for g in groupes() if accessible(g)]
+        return {"connecte": bool(c), "recuperation": os.path.exists(os.path.join(ETAT, "courriel.json")), **((not d.get("sans") and c) or {"comptes": ouverts + [{"id": "admin", "nom": "Admin"}]})}
+    if verbe == "passe":
+        c = session(d.get("passe"), True)
+        return {"connecte": bool(c), "nom": c and c["nom"], "valide": bool(c and d.get("appli") in c["droits"])}
+    if verbe == "connexion":
+        return connecter(d.get("compte"), d.get("mdp"), ip, d.get("jeton") is not False)
+    if verbe == "deconnexion":
+        with _verrou_auth:
+            _jetons.pop(d.get("jeton"), None)
+        with _verrou_comptes:
+            if sessions().pop(empreinte(d.get("passe")), None):
+                ecrire("sessions.json", sessions())
+        return {"message": "Déconnecté."}
     if verbe == "etat":
-        return tout()
+        c = {"admin": True} if d.get("interne") is True else exiger_session(d.get("passe"))
+        if c["admin"]:
+            return tout()
+        return {"admin": False, "droits": c["droits"], "applis": [{"cle": a["cle"], "statut": a["statut"]} for a in garde("etat", 5, etat) if a["cle"] in c["droits"]],
+                "jellyfin": "jellyfin" in c["droits"] and bool(reglages()["jellyfin_cle"])}
     if verbe == "lecture":
-        return lecture(ip)
+        c = exiger_session(d.get("passe"))
+        if "jellyfin" not in c["droits"]:
+            raise Refus("Accès refusé.")
+        l = lecture(ip)
+        return l if c["admin"] else {**l, "connu": False, "nombre": 0}   # un groupe sait seulement si lui-meme regarde un film
     if verbe == "ouvrir":
         verifier_mdp(d.get("mdp"), ip)
         return ouvrir(ip)
@@ -1080,16 +1247,10 @@ def traiter(d):
         return oubli(d.get("adresse", ""), ip)
     if verbe == "reinitialiser":
         return reinitialiser(d.get("code", ""), d.get("nouveau"))
-    if verbe == "entrer":
-        verifier_mdp(d.get("mdp"), ip)
-        return creer_passe()
     if verbe == "fermer":
         with _verrou_auth:
             _jetons.pop(d.get("jeton"), None)
-            _passes.pop(d.get("passe"), None)
         return {}
-    if verbe == "passe":
-        return passe_valide(d.get("passe"), d.get("prolonger") is True)
     # Reglages de securite : toujours le mot de passe, meme si le portail est deverrouille.
     if verbe == "duree":
         if d.get("duree") not in DUREES or isinstance(d.get("duree"), bool):
@@ -1103,7 +1264,7 @@ def traiter(d):
         verifier_mdp(d.get("mdp"), ip)
         definir_mdp(str(d.get("nouveau", "")))
         noter("Mot de passe admin changé")
-        return {"message": "Mot de passe changé. Tous les appareils sont reverrouillés."}
+        return {"message": "Mot de passe changé. Tous les appareils admin sont déconnectés."}
     if verbe == "jellyfin":
         cle = str(d.get("cle", "")).strip()
         if cle and not re.fullmatch(r"[0-9a-fA-F]{32}", cle):
@@ -1115,7 +1276,7 @@ def traiter(d):
             return {"message": "Clé enregistrée, mais Jellyfin ne l'accepte pas ou ne répond pas."}
         return {"message": "Clé Jellyfin enregistrée." if cle else "Clé Jellyfin supprimée."}
     # Actions : jeton de deverrouillage exige.
-    if verbe not in ("redemarrer", "journaux", "debannir", "retirer", "adresses", "acces", "sauvegarder", "restaurer"):
+    if verbe not in ("redemarrer", "journaux", "debannir", "retirer", "adresses", "comptes", "compte_ajouter", "compte_modifier", "compte_supprimer", "sauvegarder", "restaurer"):
         raise Refus("Demande inconnue.")
     exiger_jeton(d.get("jeton"), ip)
     if verbe == "redemarrer":
@@ -1128,8 +1289,10 @@ def traiter(d):
         return retirer_confiance(d.get("adresse"))
     if verbe == "adresses":
         return {"liens": config().get("liens", []), "ssh": config().get("ssh", "")}
-    if verbe == "acces":
-        return creer_passe()
+    if verbe == "comptes":
+        return comptes()
+    if verbe.startswith("compte_"):
+        return modifier_compte(d)
     verifier_libre()
     if verbe == "sauvegarder":
         en_fond(sauvegarder)

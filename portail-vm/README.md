@@ -11,4 +11,4 @@ Mot de passe oublié : bouton dans le portail, qui envoie un code à la seule ad
 
 L'accueil surveille aussi Caddy, les disques (fstab et partages réseau montés) et l'âge de la dernière sauvegarde.
 
-Media2Hub n'a pas de mot de passe à lui : il passe derrière celui du portail (Caddy, `forward_auth`), et son adresse directe mène à la même demande de mot de passe (service `portail-ports`). Pour revenir en arrière : `"protege": false` sur Media2Hub dans `/etc/portail/config.json`, puis relancer l'installateur.
+Chaque groupe (Famille, Amis, Invités…) a son compte, ses applications, et une durée si besoin. Seul l'admin les gère, dans la page Comptes. Media2Hub, Media hub, Prowlarr et Uptime vérifient ce compte à chaque accès (Caddy, `forward_auth`), y compris à leur adresse directe (service `portail-ports`). Jellyfin et Navidrome gardent leurs propres comptes. Pour revenir en arrière : `"protege": false` sur l'application dans `/etc/portail/config.json`, puis relancer l'installateur.

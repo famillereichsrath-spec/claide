@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Controle apres installation : ce que le portail voit, en clair."""
 import json
+import socket
 import sys
 import time
 import urllib.error
@@ -10,13 +11,22 @@ ouvrir = urllib.request.build_opener(urllib.request.ProxyHandler({})).open
 base = f"http://127.0.0.1:{sys.argv[2]}"
 
 
-def lire(chemin):
-    with ouvrir(base + chemin, timeout=60) as r:
-        return json.load(r)
+def demander_etat():
+    """Directement au service d'administration : par le web, il faudrait un compte."""
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+        s.settimeout(60)
+        s.connect("/run/portail/admin.sock")
+        s.sendall(b'{"verbe": "etat", "interne": true}\n')
+        with s.makefile("rb") as f:
+            return json.loads(f.readline())
 
 
 try:
-    conf, etat = lire("/api/config")["data"], lire("/api/etat")
+    with ouvrir(base + "/api/config", timeout=60) as r:
+        assert json.load(r)["ok"]
+    with open("/etc/portail/config.json", encoding="utf-8") as f:
+        conf = json.load(f)
+    etat = demander_etat()
 except Exception:
     sys.exit(1)
 if not etat["ok"]:
@@ -28,7 +38,7 @@ for _ in range(8):   # laisse finir le controle des disques
     if not (etat["infra"] or {}).get("en_cours"):
         break
     time.sleep(2)
-    etat = lire("/api/etat")["data"]
+    etat = demander_etat()["data"]
 if (etat["infra"] or {}).get("en_cours"):
     etat["infra"] = None
 MOTS = {"ok": "en ligne", "panne": "NE REPOND PAS", "arrete": "ARRETE", "demarrage": "demarrage"}
@@ -46,7 +56,7 @@ for a, e in zip(conf["applis"], etat["applis"]):
         except Exception:
             r = None
         if a.get("protege") and r is not None:
-            notes.append("demande le mot de passe admin" if r.status == 401 else "PROTECTION INACTIVE")
+            notes.append("demande un compte du portail" if r.status == 401 else "PROTECTION INACTIVE")
         elif r is None:
             notes.append(f"affichage dans le portail impossible (port {a['cadre']})")
         elif r.headers.get("X-Frame-Options") or "frame-ancestors" in (r.headers.get("Content-Security-Policy") or "").replace("frame-ancestors *", ""):

@@ -70,7 +70,7 @@ else
 fi
 python3 -I /opt/portail/configurer.py --prowlarr || attention "Prowlarr n'a pas pu etre ajoute"
 python3 -I /opt/portail/configurer.py --raccourcis || attention "les raccourcis n'ont pas pu etre ajoutes"
-python3 -I /opt/portail/configurer.py --proteger || attention "Media2Hub n'a pas pu etre protege"
+python3 -I /opt/portail/configurer.py --proteger || attention "les applis n'ont pas pu etre protegees"
 chown -R root:portail /etc/portail; chmod 750 /etc/portail; chmod 640 /etc/portail/config.json
 
 titre "Mot de passe admin"
@@ -191,17 +191,17 @@ else
   attention "Caddy est absent : utilise le bouton Nouvel onglet du portail pour les applis qui ne s'affichent pas."
 fi
 
-titre "Media2Hub derriere le mot de passe admin"
+titre "Acces aux applis selon le compte"
 if ! grep -q '"protege": true' /etc/portail/config.json; then
   systemctl disable -q --now portail-ports.service 2>/dev/null || true
-  attention "protection desactivee ou impossible sans Caddy : Media2Hub reste ouvert sur le reseau local"
+  attention "protection desactivee ou impossible sans Caddy : les applis restent ouvertes sur le reseau local"
 elif ! python3 -I /opt/portail/configurer.py --protection-active; then
   systemctl disable -q --now portail-ports.service 2>/dev/null || true
-  attention "le passage par Caddy ne marche pas : le port direct de Media2Hub reste ouvert. Envoie-moi : journalctl -u caddy -n 30"
+  attention "le passage par Caddy ne marche pas : les adresses directes restent ouvertes. Envoie-moi : journalctl -u caddy -n 30"
 elif systemctl enable -q portail-ports.service && systemctl restart portail-ports.service; then
-  ok "mot de passe demande, dans le portail comme a son adresse directe"
+  ok "compte demande, dans le portail comme aux adresses directes"
 else
-  attention "l'adresse directe de Media2Hub n'a pas pu etre protegee. Envoie-moi : journalctl -u portail-ports -n 20"
+  attention "les adresses directes n'ont pas pu etre protegees. Envoie-moi : journalctl -u portail-ports -n 20"
 fi
 
 titre "Controle"

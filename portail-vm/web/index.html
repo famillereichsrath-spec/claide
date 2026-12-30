@@ -11,25 +11,29 @@
 <link rel="manifest" href="portail.webmanifest">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="dehors">
 <header id="cote">
   <button id="cacher" class="b" aria-label="Masquer le menu" title="Masquer le menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 6l-6 6 6 6M19 6l-6 6 6 6"/></svg></button>
   <div id="marque"><img src="loup.jpg" alt="" id="loup"><img src="texte.png" alt="All Intelligent" id="texte"><div>Portail maison</div></div>
   <nav id="menu" aria-label="Services"></nav>
-  <div id="pied"><div id="verrou" hidden><span id="reste"></span><button class="b" id="verrouiller">Verrouiller</button></div><span>Accès local ou VPN uniquement</span></div>
+  <div id="pied"><div id="verrou" hidden><span id="reste"></span><button class="b" id="verrouiller">Verrouiller</button></div><div id="moi"><span id="m-nom"></span><button class="b" id="sortir">Se déconnecter</button></div><span>Accès local ou VPN uniquement</span></div>
 </header>
 <main id="principal">
   <div id="barre"><button class="b" id="montrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button></div>
   <div id="alerte" role="alert" hidden></div>
   <div id="note" role="status"></div>
+  <section id="v-connexion" hidden><form id="c-form"><img src="loup.jpg" alt=""><img src="texte.png" alt="All Intelligent"><h1>Connexion</h1>
+    <div><label for="c-compte">Compte</label><select id="c-compte"></select></div><div><label for="c-mdp">Mot de passe</label><input id="c-mdp" type="password" autocomplete="current-password" maxlength="200" required></div>
+    <div id="c-erreur" role="alert"></div><button class="b cyan" id="c-oui">Entrer</button><button type="button" class="lien-simple" id="c-oubli">Mot de passe oublié ?</button></form></section>
   <section id="v-accueil" class="page" hidden></section>
   <section id="v-fail2ban" class="page" hidden></section>
   <section id="v-sauvegarde" class="page" hidden></section>
   <section id="v-adresses" class="page" hidden></section>
+  <section id="v-comptes" class="page" hidden></section>
   <section id="v-reglages" class="page" hidden></section>
   <section id="v-appli" hidden>
     <div id="outils"><h1 id="titre"></h1><div id="onglets"></div><div id="actions"><button class="b" id="recharger">Recharger</button><a class="b" id="ouvrir" target="_blank" rel="noopener">Nouvel onglet</a><button class="b" id="plein">Plein écran</button></div></div>
-    <div id="scene"><div id="cadres"></div><div id="ferme" hidden><h2 id="f-titre"></h2><p>Le mot de passe admin est demandé pour entrer.</p><button class="b cyan" id="entrer">Déverrouiller</button></div><button class="b" id="quitter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button></div>
+    <div id="scene"><div id="cadres"></div><button class="b" id="quitter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button></div>
   </section>
 </main>
 <dialog id="boite" aria-labelledby="b-titre"><form method="dialog" id="b-form"><h2 id="b-titre"></h2><p id="b-texte"></p><pre id="b-pre" tabindex="0" hidden></pre><div id="b-champs"></div><div id="b-erreur" role="alert"></div><div id="b-boutons"><button type="button" class="b" id="b-non">Annuler</button><button type="submit" class="b fort" id="b-oui"></button></div></form></dialog>
