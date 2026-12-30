@@ -52,6 +52,7 @@ class MainActivity : Activity() {
     private var finVideo: WebChromeClient.CustomViewCallback? = null
     private var charge = false          // le portail est affiché
     private var essai = 0               // annule les vérifications dépassées
+    private var visible = false
     private var enConfig = false        // l'écran de réglage est ouvert
     private var vpnEnCours = false      // un ordre vient de partir vers WireGuard, ou l'autorisation est demandée
 
@@ -86,8 +87,11 @@ class MainActivity : Activity() {
         if (i.action == ACTION_CONNEXION) configurer()
     }
 
+    override fun onPause() { visible = false; super.onPause() }
+
     override fun onResume() {
         super.onResume()
+        visible = true
         // Retour dans l'appli : le téléphone a pu quitter la maison, ou le VPN être activé entre-temps.
         if (adresse.isNotEmpty() && !enConfig && !vpnEnCours) verifier(auto)
     }
@@ -226,9 +230,16 @@ class MainActivity : Activity() {
         message("Connexion du VPN « $tunnel »…")
         Vpn.commander(this, tunnel, true)
         thread {
-            val fin = System.currentTimeMillis() + 15000
+            val debut = System.currentTimeMillis()
             var ok = false
-            while (!ok && n == essai && System.currentTimeMillis() < fin) { Thread.sleep(700); ok = Adresse.repond(cible, 2000) }
+            var secours = false
+            while (!ok && n == essai && System.currentTimeMillis() - debut < 20000) {
+                Thread.sleep(700); ok = Adresse.repond(cible, 1500)
+                if (!ok && !secours && System.currentTimeMillis() - debut > 3000) {
+                    secours = true
+                    if (!Vpn.actif(this)) fil.post { if (n == essai && visible) passerParWireGuard() }
+                }
+            }
             fil.post {
                 vpnEnCours = false
                 if (n != essai || isDestroyed) return@post
@@ -237,6 +248,16 @@ class MainActivity : Activity() {
                                  else "Le VPN ne s'est pas activé. Dans WireGuard, ouvre ⋮ puis Paramètres, et active « Autoriser les applications de contrôle à distance ». Vérifie aussi que le tunnel s'appelle bien « $tunnel ».")
             }
         }
+    }
+
+    /**
+     * Android interdit à WireGuard de démarrer un VPN depuis l'arrière-plan, sauf si sa batterie est « sans restriction ».
+     * On l'affiche donc un court instant, on renvoie l'ordre, puis on revient ici.
+     */
+    private fun passerParWireGuard() {
+        if (!Vpn.ouvrir(this)) return
+        fil.postDelayed({ Vpn.commander(this, tunnel, true) }, 1500)
+        fil.postDelayed({ if (!isDestroyed) startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)) }, 3500)
     }
 
     override fun onRequestPermissionsResult(code: Int, noms: Array<out String>, r: IntArray) {

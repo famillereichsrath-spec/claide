@@ -65,7 +65,7 @@ adb shell am force-stop $W
 tunnel() { adb shell ip -o addr show 2>/dev/null | grep -c '10\.99\.0\.2' || true; }
 [ "$(tunnel)" = 0 ] || { echo "KO  tunnel déjà actif"; exit 1; }
 toucher "Connecter le VPN"
-for _ in $(seq 20); do [ "$(tunnel)" != 0 ] && break; sleep 1; done
+for _ in $(seq 25); do [ "$(tunnel)" != 0 ] && break; sleep 1; done
 [ "$(tunnel)" != 0 ] || { photo echec; adb logcat -d | grep -iE 'wireguard|BroadcastQueue' | tail -40; echo "KO  le tunnel ne monte pas"; exit 1; }
 echo "OK  tunnel WireGuard activé par l'appli"
 attendre "Le VPN est actif"; photo 9-vpn-actif

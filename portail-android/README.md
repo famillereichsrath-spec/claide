@@ -9,6 +9,9 @@ L'appli pilote l'appli **WireGuard officielle**, elle ne voit ni tes clés ni ta
 2. Portail › **Connecter le VPN** : accepte l'autorisation demandée la première fois.
 3. Le nom du tunnel doit être identique à celui de WireGuard, majuscules comprises.
 
+Android empêche WireGuard de démarrer un VPN depuis l'arrière-plan : l'appli l'affiche alors deux secondes, puis revient.
+Pour éviter ce passage : Paramètres Android › Applications › WireGuard › Batterie › Aucune restriction.
+
 Si le tunnel ne s'active pas, **Ouvrir WireGuard** permet de le faire à la main ; l'appli réessaie au retour.
 Réglages accessibles par un appui long sur l'icône, ou depuis la page Réglages du portail.
 
