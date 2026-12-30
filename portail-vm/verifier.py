@@ -56,6 +56,18 @@ inf = etat["infra"]
 print(f"   Caddy : {MOTS.get(inf['caddy'], 'non utilise') if inf else 'controle impossible'}")
 for d in inf["disques"] if inf else []:
     print(f"   Disque {d['nom']} : " + (f"{d['libre'] / 1e9:.0f} Go libres sur {d['total'] / 1e9:.0f}" if d["statut"] == "ok" else "ABSENT"))
-print(f"   Fail2ban : {len(etat['bans'])} ban(s) en cours")
+print("\n   Adresses directes, testees depuis la VM")
+for l in json.load(open("/etc/portail/config.json", encoding="utf-8"))["liens"]:
+    for url in dict.fromkeys(u for u in (l.get("local"), l.get("externe")) if u):
+        try:
+            ouvrir(url, timeout=8).close()
+            bon = True
+        except urllib.error.HTTPError as err:
+            bon = err.code < 500
+        except Exception:
+            bon = False
+        print(f"   {'ok' if bon else 'SANS REPONSE':<13}{l['nom']:<13}{url}")
+print(f"\n   Fail2ban : {len(etat['bans'])} ban(s) en cours")
 print(f"   Sauvegarde : {etat['sauvegarde']['dossier'] or 'NON CONFIGUREE'}")
+print("   Mot de passe oublie : " + ("actif, par courriel" if etat["recuperation"] else "pas encore actif, lance : portail-courriel"))
 print(f"\nPortail pret : {next(l['local'] for l in json.load(open('/etc/portail/config.json', encoding='utf-8'))['liens'] if l['nom'] == 'Portail')}")

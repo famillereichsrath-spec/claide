@@ -25,7 +25,7 @@ if [ "${1:-}" = "--desinstaller" ]; then
   [ "$rep" = oui ] || echec "rien n'a ete change."
   systemctl disable --now portail-ports.service 2>/dev/null || true
   systemctl disable --now portail.service portail-admin.service portail-sauvegarde.timer 2>/dev/null || true
-  rm -f /etc/systemd/system/portail.service /etc/systemd/system/portail-admin.service /etc/systemd/system/portail-sauvegarde.service /etc/systemd/system/portail-sauvegarde.timer /etc/systemd/system/portail-ports.service /usr/local/bin/portail-motdepasse
+  rm -f /etc/systemd/system/portail.service /etc/systemd/system/portail-admin.service /etc/systemd/system/portail-sauvegarde.service /etc/systemd/system/portail-sauvegarde.timer /etc/systemd/system/portail-ports.service /usr/local/bin/portail-motdepasse /usr/local/bin/portail-courriel
   systemctl daemon-reload
   if [ -f "$CADDYFILE" ] && grep -qxF "$IMPORT" "$CADDYFILE"; then
     sed -i "\|^$IMPORT\$|d" "$CADDYFILE"
@@ -75,7 +75,8 @@ chown -R root:portail /etc/portail; chmod 750 /etc/portail; chmod 640 /etc/porta
 
 titre "Mot de passe admin"
 printf '#!/bin/sh\nexec python3 -I /opt/portail/admin.py motdepasse\n' > /usr/local/bin/portail-motdepasse
-chmod 755 /usr/local/bin/portail-motdepasse
+printf '#!/bin/sh\nexec python3 -I /opt/portail/admin.py courriel\n' > /usr/local/bin/portail-courriel
+chmod 755 /usr/local/bin/portail-motdepasse /usr/local/bin/portail-courriel
 if [ -f /var/lib/portail/mdp.json ]; then ok "mot de passe existant conserve"; else portail-motdepasse; fi
 
 titre "Services"
@@ -132,7 +133,7 @@ IOSchedulingClass=idle
 EOF
 cat > /etc/systemd/system/portail-ports.service <<'EOF'
 [Unit]
-Description=Portail maison, port direct des applis protegees reserve a la VM
+Description=Portail maison, mot de passe a l'adresse directe des applis protegees
 After=network.target nftables.service
 
 [Service]
@@ -198,9 +199,9 @@ elif ! python3 -I /opt/portail/configurer.py --protection-active; then
   systemctl disable -q --now portail-ports.service 2>/dev/null || true
   attention "le passage par Caddy ne marche pas : le port direct de Media2Hub reste ouvert. Envoie-moi : journalctl -u caddy -n 30"
 elif systemctl enable -q portail-ports.service && systemctl restart portail-ports.service; then
-  ok "mot de passe demande, port direct ferme aux autres appareils"
+  ok "mot de passe demande, dans le portail comme a son adresse directe"
 else
-  attention "le port direct de Media2Hub n'a pas pu etre ferme. Envoie-moi : journalctl -u portail-ports -n 20"
+  attention "l'adresse directe de Media2Hub n'a pas pu etre protegee. Envoie-moi : journalctl -u portail-ports -n 20"
 fi
 
 titre "Controle"

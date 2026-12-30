@@ -99,7 +99,7 @@ def caddy():
     for a in c["applis"]:
         if a.get("cadre") and a["cadre"] != a["port"]:
             # Appli protegee : Caddy demande au portail si ce navigateur a le droit d'entrer. Portail arrete = acces refuse.
-            garde = f"\n\t\tforward_auth 127.0.0.1:{c['port']} {{\n\t\t\turi /api/passe\n\t\t}}" if a.get("protege") else ""
+            garde = f"\n\t\treverse_proxy /portail-entrer 127.0.0.1:{c['port']}\n\t\tforward_auth 127.0.0.1:{c['port']} {{\n\t\t\turi /api/passe\n\t\t}}" if a.get("protege") else ""
             cookie = '\n\t\t\theader_up Cookie "portail_passe=[^;]*" "portail_passe=-"' if a.get("protege") else ""
             print(f"""
 http://:{a['cadre']} {{
@@ -121,16 +121,17 @@ def proteger():
     for a in conf["applis"]:
         if a["cle"] == "media2hub" and "protege" not in a and a.get("cadre") and a["cadre"] != a["port"]:
             a["protege"] = True
-    for a in conf["applis"]:   # l'adresse affichee suit : le port direct est ferme quand l'appli est protegee
+    for a in conf["applis"]:   # l'adresse directe reste la meme : elle passe par la page du mot de passe
         if "protege" in a:
             for l in conf["liens"]:
                 if l["nom"] == a["nom"]:
-                    l["local"] = l["local"].rsplit(":", 1)[0] + ":%d" % (a["cadre"] if a["protege"] else a["port"])
+                    l["local"] = l["local"].rsplit(":", 1)[0] + ":%d" % a["port"]
     ecrire(conf)
 
 
 def ports_directs():
-    """Ferme le port direct des applis protegees, sauf pour la VM elle-meme. Refuse si le passage par Caddy ne marche pas."""
+    """Depuis un autre appareil, le port direct d'une appli protegee mene a Caddy, qui demande le mot de passe.
+    La VM elle-meme (Caddy, Uptime) garde l'acces direct. Le rejet qui suit ne sert que si la redirection manquait."""
     ouvrir_ports()
     with open(FICHIER, encoding="utf-8") as f:
         protegees = [a for a in json.load(f)["applis"] if a.get("protege")]
@@ -138,7 +139,12 @@ def ports_directs():
         return
     ports = ", ".join(str(a["port"]) for a in protegees)
     if shutil.which("nft"):
+        renvois = "\n".join(f'\t\tiifname != "lo" tcp dport {a["port"]} redirect to :{a["cadre"]}' for a in protegees)
         regles = f"""table inet portail {{
+	chain redirection {{
+		type nat hook prerouting priority -100; policy accept;
+{renvois}
+	}}
 	chain entree {{
 		type filter hook input priority -5; policy accept;
 		iifname != "lo" tcp dport {{ {ports} }} reject with tcp reset
@@ -155,6 +161,8 @@ def ports_directs():
                 sys.exit(outil + " est absent")
             for a in protegees:
                 r = subprocess.run([outil, "-I", "INPUT", *regle_iptables(a["port"])], capture_output=True, text=True)
+                if r.returncode == 0:
+                    r = subprocess.run([outil, "-t", "nat", "-I", "PREROUTING", *renvoi_iptables(a)], capture_output=True, text=True)
                 if r.returncode:
                     sys.exit(f"{outil} : {r.stderr.strip()[:300]}")
     else:
@@ -165,15 +173,20 @@ def regle_iptables(port):
     return ["!", "-i", "lo", "-p", "tcp", "--dport", str(port), "-m", "comment", "--comment", "portail", "-j", "REJECT", "--reject-with", "tcp-reset"]
 
 
+def renvoi_iptables(a):
+    return ["!", "-i", "lo", "-p", "tcp", "--dport", str(a["port"]), "-m", "comment", "--comment", "portail", "-j", "REDIRECT", "--to-ports", str(a["cadre"])]
+
+
 def ouvrir_ports():
     if shutil.which("nft"):
         subprocess.run(["nft", "delete", "table", "inet", "portail"], capture_output=True)
     with open(FICHIER, encoding="utf-8") as f:
-        ports = [a["port"] for a in json.load(f)["applis"] if "protege" in a]
+        applis = [a for a in json.load(f)["applis"] if "protege" in a]
     for outil in ("iptables", "ip6tables"):
-        for port in ports if shutil.which(outil) else []:
-            while subprocess.run([outil, "-D", "INPUT", *regle_iptables(port)], capture_output=True).returncode == 0:
-                pass
+        for a in applis if shutil.which(outil) else []:
+            for regle in (["-D", "INPUT", *regle_iptables(a["port"])], ["-t", "nat", "-D", "PREROUTING", *renvoi_iptables(a)]):
+                while subprocess.run([outil, *regle], capture_output=True).returncode == 0:
+                    pass
 
 
 def protection_active():

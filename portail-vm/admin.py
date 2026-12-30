@@ -8,6 +8,8 @@ jeton de deverrouillage, verifies ici et jamais par le service web.
 import contextlib
 import fcntl
 import getpass
+import email.message
+import email.utils
 import glob
 import gzip
 import hashlib
@@ -19,8 +21,10 @@ import os
 import re
 import secrets
 import shutil
+import smtplib
 import socketserver
 import sqlite3
+import ssl
 import stat
 import subprocess
 import sys
@@ -208,6 +212,138 @@ def exiger_jeton(jeton, ip):
             raise Refus("verrouille")
         if v["unique"]:
             del _jetons[jeton]
+
+
+# ---------- mot de passe oublie ----------
+
+FOURNISSEURS = {"gmail.com": "smtp.gmail.com", "googlemail.com": "smtp.gmail.com", "free.fr": "smtp.free.fr", "orange.fr": "smtp.orange.fr", "wanadoo.fr": "smtp.orange.fr",
+                "sfr.fr": "smtp.sfr.fr", "laposte.net": "smtp.laposte.net", "yahoo.fr": "smtp.mail.yahoo.com", "yahoo.com": "smtp.mail.yahoo.com"}
+CODE_DUREE, CODE_ESSAIS, ENVOIS_JOUR = 900, 5, 10
+_oubli = {"code": None, "fin": 0, "essais": 0, "envois": [], "demandes": {}}
+_verrou_oubli = threading.Lock()
+
+
+def envoyer_courriel(c, sujet, texte):
+    m = email.message.EmailMessage()
+    m["Subject"], m["From"], m["To"] = sujet, f"Portail maison <{c['compte']}>", c["adresse"]
+    m["Date"], m["Message-ID"] = email.utils.formatdate(localtime=True), email.utils.make_msgid(domain=c["compte"].rsplit("@", 1)[-1])
+    m.set_content(texte)
+    contexte = ssl.create_default_context()
+    if c["port"] == 465:
+        s = smtplib.SMTP_SSL(c["serveur"], 465, timeout=20, context=contexte)
+    else:
+        s = smtplib.SMTP(c["serveur"], c["port"], timeout=20)
+    with s:
+        if c["port"] != 465:
+            s.starttls(context=contexte)
+        s.login(c["compte"], c["secret"])
+        s.send_message(m)
+
+
+def nouveau_code():
+    return "%08d" % secrets.randbelow(10 ** 8)
+
+
+def oubli(adresse, ip):
+    """Meme reponse que l'adresse soit la bonne ou non, pour ne pas la reveler. L'envoi se fait a part, pour la meme raison."""
+    c = lire("courriel.json", None)
+    if not c:
+        raise Refus("La récupération par courriel n'est pas configurée. Lance portail-courriel sur la VM.")
+    t = time.monotonic()
+    with _verrou_oubli:
+        d = _oubli["demandes"]
+        for vieux in [i for i, quand in d.items() if t - quand > 60]:
+            del d[vieux]
+        if ip in d:
+            raise Refus("Attends une minute avant de demander un autre code.")
+        d[ip] = t
+        noter(f"Mot de passe oublié : code demandé depuis {ip}")   # meme texte que l'adresse soit bonne ou non
+        _oubli["envois"] = [x for x in _oubli["envois"] if t - x < 86400]
+        bonne = hmac.compare_digest(str(adresse).strip().casefold().encode()[:300], c["adresse"].casefold().encode())
+        if bonne and len(_oubli["envois"]) < ENVOIS_JOUR:
+            _oubli["envois"].append(t)
+            code = nouveau_code()
+            _oubli.update(code=hashlib.sha256(code.encode()).hexdigest(), fin=t + CODE_DUREE, essais=CODE_ESSAIS)
+
+            def envoi():
+                try:
+                    envoyer_courriel(c, "Portail maison : code de récupération", f"Code : {code}\n\nIl permet de choisir un nouveau mot de passe admin. Il est valable 15 minutes et ne sert qu'une fois."
+                                     f"\n\nDemande faite depuis l'appareil {ip}. Si ce n'est pas toi, ne donne ce code à personne : ton mot de passe actuel reste valable.\n")
+                except Exception as e:
+                    print("courriel :", repr(e), file=sys.stderr, flush=True)
+                    noter("Le code de récupération n'a pas pu être envoyé")
+            threading.Thread(target=envoi, daemon=True).start()
+    return {"message": "Si c'est l'adresse enregistrée, un code arrive dans une minute."}
+
+
+def reinitialiser(code, nouveau):
+    if not isinstance(nouveau, str) or not MDP_MIN <= len(nouveau) <= 200:
+        raise Refus(f"Le mot de passe doit faire au moins {MDP_MIN} caractères.")
+    with _verrou_oubli:
+        if not _oubli["code"] or time.monotonic() > _oubli["fin"]:
+            raise Refus("Code expiré ou inconnu. Demande un nouveau code.")
+        if not hmac.compare_digest(hashlib.sha256(re.sub(r"\s", "", str(code)).encode()).hexdigest(), _oubli["code"]):
+            _oubli["essais"] -= 1
+            if _oubli["essais"] <= 0:
+                _oubli["code"] = None
+                noter("5 codes de récupération faux : code annulé")
+                raise Refus("Trop d'erreurs, ce code est annulé. Demande un nouveau code.")
+            raise Refus("Code incorrect.")
+        _oubli["code"] = None
+        definir_mdp(nouveau)
+    with _verrou_auth:
+        _echecs.clear()
+    noter("Mot de passe admin changé par récupération")
+    c = lire("courriel.json", None)
+
+    def avis():
+        with contextlib.suppress(Exception):
+            envoyer_courriel(c, "Portail maison : mot de passe changé", "Le mot de passe admin vient d'être changé avec un code de récupération.\n\nSi ce n'est pas toi, connecte-toi à la VM et lance portail-motdepasse.\n")
+    threading.Thread(target=avis, daemon=True).start()
+    return {"message": "Mot de passe changé. Tous les appareils sont reverrouillés."}
+
+
+def configurer_courriel():
+    """Commande portail-courriel : rien n'est enregistre avant d'avoir recu un vrai courriel."""
+    deja = lire("courriel.json", None)
+    print("Récupération du mot de passe par courriel." + (f" Adresse actuelle : {deja['adresse']}" if deja else ""))
+    adresse = input("Adresse qui recevra les codes (vide pour " + ("tout supprimer" if deja else "annuler") + ") : ").strip()
+    if not adresse:
+        if deja:
+            os.unlink(os.path.join(ETAT, "courriel.json"))
+            print("Récupération par courriel supprimée.")
+        return
+    forme = r"[^@\s<>,;]+@[^@\s<>,;]+\.[^@\s<>,;]+"
+    if not re.fullmatch(forme, adresse):
+        raise Refus("Cette adresse n'est pas valide.")
+    compte = input(f"Compte qui envoie les courriels (vide pour {adresse}) : ").strip() or adresse
+    if not re.fullmatch(forme, compte):
+        raise Refus("Cette adresse n'est pas valide.")
+    serveur = FOURNISSEURS.get(compte.rsplit("@", 1)[-1].lower())
+    port = 465
+    if not serveur:
+        serveur = input("Serveur d'envoi SMTP (par exemple smtp.exemple.fr) : ").strip()
+        port = int(input("Port, 465 ou 587 (vide pour 465) : ").strip() or 465)
+        if port not in (465, 587) or not serveur:
+            raise Refus("Serveur ou port non valide.")
+    if serveur == "smtp.gmail.com":
+        print("Gmail demande un « mot de passe d'application », pas ton mot de passe habituel : https://myaccount.google.com/apppasswords")
+    c = {"adresse": adresse, "compte": compte, "serveur": serveur, "port": port, "secret": re.sub(r"\s", "", getpass.getpass("Mot de passe d'envoi (rien ne s'affiche) : "))}
+    code = nouveau_code()
+    print("Envoi d'un courriel d'essai...")
+    try:
+        envoyer_courriel(c, "Portail maison : code d'essai", f"Code : {code}\n\nRecopie-le sur la VM pour activer la récupération du mot de passe.\n")
+    except smtplib.SMTPAuthenticationError:
+        raise Refus("Le compte d'envoi a refusé ce mot de passe. Rien n'est enregistré.")
+    except (OSError, smtplib.SMTPException) as e:
+        raise Refus(f"Envoi impossible : {str(e)[:200]}. Rien n'est enregistré.")
+    for _ in range(3):
+        if input(f"Code reçu à {adresse} : ").strip() == code:
+            ecrire("courriel.json", c)
+            print("C'est prêt : « Mot de passe oublié ? » fonctionne dans le portail.")
+            return
+        print("Ce n'est pas le bon code.")
+    raise Refus("Rien n'est enregistré.")
 
 
 # ---------- services ----------
@@ -846,7 +982,22 @@ def voir_infra():
     if relayes:
         actif = lancer("systemctl", "is-active", "--quiet", "caddy")[0] == 0
         caddy = "arrete" if not actif else "ok" if repond(relayes[0], relais=True) else "panne"
-    return {"caddy": caddy, "disques": [d for d in res if d]}
+    return {"caddy": caddy, "disques": regrouper([d for d in res if d])}
+
+
+def regrouper(disques):
+    """Plusieurs partages d'un meme volume du NAS : une seule ligne."""
+    serveur = {m: s.split("/")[2] for s, m, t, _ in montages("/proc/mounts") if t in DISTANTS and s.startswith("//")}
+    res = []
+    for d in disques:
+        meme = next((x for x in res if d["statut"] == x["statut"] == "ok" and serveur.get(d["dossier"]) and serveur.get(d["dossier"]) == serveur.get(x["dossier"])
+                     and d["total"] == x["total"] and abs(d["libre"] - x["libre"]) < 50 << 20), None)
+        if meme:
+            meme["nom"] += ", " + d["nom"].rsplit(" · ", 1)[-1]
+            meme["dossiers"].append(d["dossier"])
+        else:
+            res.append({**d, "dossiers": [d["dossier"]]})
+    return res
 
 
 def infra():
@@ -905,13 +1056,13 @@ def tout():
     sv = config()["sauvegarde"]
     inf = infra()
     # NAS absent : ne pas lire son dossier, la lecture pourrait bloquer la page.
-    nas_absent = not inf or "en_cours" in inf or any(x["dossier"] == (sv.get("montage") or "").rstrip("/") and x["statut"] != "ok" for x in inf["disques"])
-    return {"infra": inf if not inf or "en_cours" in inf else {**inf, "disques": [{k: v for k, v in x.items() if k != "dossier"} for x in inf["disques"]]},
+    nas_absent = not inf or "en_cours" in inf or any((sv.get("montage") or "").rstrip("/") in x["dossiers"] and x["statut"] != "ok" for x in inf["disques"])
+    return {"infra": inf if not inf or "en_cours" in inf else {**inf, "disques": [{k: v for k, v in x.items() if k not in ("dossier", "dossiers")} for x in inf["disques"]]},
             "applis": garde("etat", 5, etat), "bans": bans, "confiance": lire("confiance.json", []),
             "evenements": sorted(ev, key=lambda e: -e["t"])[:8],
             "sauvegarde": {"dernier": lire("sauvegarde.json", {}), "archives": [] if nas_absent else garde("archives", 20, archives),
                            "dossier": sv.get("dossier"), "garder": sv.get("garder", 7), "heure": sv.get("heure", "04:00")},
-            "duree": reglages()["duree"], "jellyfin": bool(reglages()["jellyfin_cle"])}
+            "duree": reglages()["duree"], "jellyfin": bool(reglages()["jellyfin_cle"]), "recuperation": os.path.exists(os.path.join(ETAT, "courriel.json"))}
 
 
 # ---------- demandes recues du service web ----------
@@ -925,6 +1076,13 @@ def traiter(d):
     if verbe == "ouvrir":
         verifier_mdp(d.get("mdp"), ip)
         return ouvrir(ip)
+    if verbe == "oubli":
+        return oubli(d.get("adresse", ""), ip)
+    if verbe == "reinitialiser":
+        return reinitialiser(d.get("code", ""), d.get("nouveau"))
+    if verbe == "entrer":
+        verifier_mdp(d.get("mdp"), ip)
+        return creer_passe()
     if verbe == "fermer":
         with _verrou_auth:
             _jetons.pop(d.get("jeton"), None)
@@ -1042,7 +1200,7 @@ if __name__ == "__main__":
     action = sys.argv[1] if len(sys.argv) > 1 else "servir"
     os.umask(0o077)
     try:
-        {"servir": servir, "motdepasse": demander_mdp, "sauvegarder": sauvegarder}[action]()
+        {"servir": servir, "motdepasse": demander_mdp, "courriel": configurer_courriel, "sauvegarder": sauvegarder}[action]()
     except Refus as e:
         sys.exit(str(e))
     except KeyboardInterrupt:

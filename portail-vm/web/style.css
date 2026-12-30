@@ -18,7 +18,7 @@ button,input,select{font:inherit}
 .b.cyan{background:var(--cyan);color:#0f2024;font-weight:700}.b.cyan:hover{background:#97d8e2}
 .b.fort{background:var(--corail);color:#30130a;font-weight:700}.b.fort:hover{background:#ffb199}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-input[type=text],input[type=password],select{width:100%;min-height:48px;padding:0 14px;border:1px solid #7b888b;border-radius:10px;background:var(--fond);color:var(--texte)}
+input[type=text],input[type=password],input[type=email],select{width:100%;min-height:48px;padding:0 14px;border:1px solid #7b888b;border-radius:10px;background:var(--fond);color:var(--texte)}
 input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--cyan)}
 
 #cote{position:relative;flex:0 0 236px;display:flex;flex-direction:column;gap:18px;padding:16px;background:var(--menu);overflow-y:auto}
@@ -118,8 +118,7 @@ dialog::backdrop{background:#080b0cb8}
 #b-pre{max-height:60vh;margin:18px 0 0;padding:14px 16px;border-radius:10px;background:var(--fond);font:13px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere}
 #b-champs label{display:block;margin:18px 0 6px;font-weight:600}
 #b-champs .coche{display:flex;align-items:center;gap:12px;min-height:44px;margin-bottom:0;font-weight:500}
-#b-champs details{margin-top:12px;color:#c6cecc}
-#b-champs summary{min-height:44px;padding-block:10px;cursor:pointer}
+.lien-simple{min-height:44px;margin-top:8px;padding:0;border:0;background:none;color:#9adbe6;text-decoration:underline;cursor:pointer}
 #b-erreur{min-height:24px;margin-top:10px;color:#ffb49c}
 #b-boutons{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
 

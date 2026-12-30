@@ -81,7 +81,7 @@ async function deverrouiller(mdp) {
 // ---------- boite de dialogue ----------
 function champ(id, libelle, props) { return [h('label', { for: id }, libelle), h('input', { id, type: 'password', ...props })]; }
 const champMdp = () => [...champ('mdp', 'Mot de passe admin', { autocomplete: 'current-password', required: true }),
-  h('details', {}, h('summary', {}, 'Mot de passe oublié ?'), 'Connecte-toi à la VM en SSH, puis lance ', h('code', {}, 'portail-motdepasse'), '.')];
+  h('button', { type: 'button', class: 'lien-simple', onclick: oubli }, 'Mot de passe oublié ?')];
 let valider = null;
 function boite({ titre, texte = '', champs = [], cta, large, pre, faire }) {
   $('b-titre').textContent = titre; $('b-texte').textContent = texte; $('b-erreur').textContent = '';
@@ -100,6 +100,22 @@ $('b-form').addEventListener('submit', async (e) => {
 });
 $('b-non').addEventListener('click', () => $('boite').close());
 $('boite').addEventListener('close', () => { $('b-champs').replaceChildren(); $('b-pre').textContent = ''; valider = null; });
+
+// Mot de passe oublié : un code part à l'adresse enregistrée, et seulement à elle.
+function oubli() {
+  if (!etat?.recuperation) return boite({ titre: 'Mot de passe oublié', texte: "La récupération par courriel n'est pas encore active. Connecte-toi à la VM en SSH, puis lance portail-motdepasse pour choisir un nouveau mot de passe, ou portail-courriel pour activer la récupération." });
+  boite({ titre: 'Mot de passe oublié', texte: "Saisis l'adresse courriel enregistrée. Aucune autre adresse ne fonctionne.", cta: 'Recevoir un code',
+    champs: champ('adresse', 'Adresse courriel', { type: 'email', autocomplete: 'email', required: true }), faire: async () => {
+      const r = await api('oubli', { adresse: $('adresse').value });
+      boite({ titre: 'Choisir un nouveau mot de passe', texte: r.message + ' Il est valable 15 minutes.', cta: 'Changer',
+        champs: [...champ('code', 'Code reçu', { type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 12, required: true }), ...champ('n1', 'Nouveau mot de passe, 12 caractères minimum', { autocomplete: 'new-password', minlength: 12, required: true }), ...champ('n2', 'Encore une fois', { autocomplete: 'new-password', required: true })],
+        faire: async () => {
+          if ($('n1').value !== $('n2').value) throw new Error('Les deux nouveaux mots de passe sont différents.');
+          const x = await api('reinitialiser', { code: $('code').value, nouveau: $('n1').value });
+          garderCle(null); retirerPasse(); $('boite').close(); note(x.message); actualiser();
+        } });
+    } });
+}
 
 // Action d'administration : confirmation, et mot de passe si le portail est verrouille.
 function agir({ verbe, titre, texte, cta, extra = [], corps, fini, direct }) {
@@ -273,7 +289,7 @@ function pageAdresses() {
   return [
     h('div', {}, h('h1', {}, 'Adresses'), h('p', { class: 'doux' }, 'Pour ouvrir chaque application sans passer par le portail.')),
     h('div', { class: 'carte table' }, h('table', {}, h('thead', {}, h('tr', {}, ['Application', 'À la maison ou par VPN', 'Depuis Internet'].map((t) => h('th', { scope: 'col' }, t)))),
-      h('tbody', {}, liens.liens.map((l) => h('tr', {}, h('th', { scope: 'row' }, l.nom), cellule(l.local, 'Maison ou VPN'), cellule(l.externe, 'Depuis Internet')))))),
+      h('tbody', {}, liens.liens.map((l) => h('tr', {}, h('th', { scope: 'row' }, l.nom, conf.applis.some((a) => a.protege && a.nom === l.nom) && h('div', { class: 'doux petit' }, 'Demande le mot de passe admin')), cellule(l.local, 'Maison ou VPN'), cellule(l.externe, 'Depuis Internet')))))),
     h('p', { class: 'doux' }, "Fail2ban n'a pas de page web : il se gère seulement depuis ce portail. Accès technique à la VM : ", h('code', {}, liens.ssh)),
   ];
 }
@@ -287,7 +303,7 @@ function pageReglages() {
   return [
     h('div', {}, h('h1', {}, 'Réglages'), h('p', { class: 'doux' }, 'Les réglages de sécurité demandent toujours le mot de passe admin.')),
     h('div', { class: 'carte reglage' }, h('div', {}, h('h2', {}, h('label', { for: 'duree' }, 'Rester déverrouillé')), h('p', {}, "Durée pendant laquelle le mot de passe admin n'est plus redemandé.")), duree),
-    h('div', { class: 'carte reglage' }, h('div', {}, h('h2', {}, 'Mot de passe admin'), h('p', {}, 'Oublié ? Lance ', h('code', {}, 'portail-motdepasse'), ' sur la VM.')),
+    h('div', { class: 'carte reglage' }, h('div', {}, h('h2', {}, 'Mot de passe admin'), h('p', {}, etat.recuperation ? 'Récupération par courriel active.' : ['Récupération par courriel à activer : lance ', h('code', {}, 'portail-courriel'), ' sur la VM.'])),
       h('button', { class: 'b', 'data-k': 'mdp', onclick: () => regler({ verbe: 'mdp', titre: 'Changer le mot de passe', texte: '12 caractères minimum. Tous les appareils seront reverrouillés.', extra: [...champ('n1', 'Nouveau mot de passe', { autocomplete: 'new-password', minlength: 12, required: true }), ...champ('n2', 'Encore une fois', { autocomplete: 'new-password', required: true })],
         avant: () => { if ($('n1').value !== $('n2').value) throw new Error('Les deux nouveaux mots de passe sont différents.'); }, corps: () => ({ nouveau: $('n1').value }) }) }, 'Changer')),
     h('div', { class: 'carte reglage' }, h('div', {}, h('h2', {}, 'Clé API Jellyfin'), h('p', {}, etat.jellyfin ? 'Enregistrée. Le portail voit les lectures en cours.' : 'À créer dans Jellyfin, Tableau de bord, Clés API. Sert à afficher les lectures et à passer en pleine fenêtre.')),
@@ -331,6 +347,7 @@ function montrerCadre() {
 }
 function afficher() {
   const v = location.hash.slice(1);
+  if (v === 'oubli') { history.replaceState(null, '', '#accueil'); afficher(); return oubli(); }
   vue = MENU.some((m) => m[0] === v) ? v : 'accueil';
   fenetre(false);
   for (const b of $('menu').children) b.dataset.v === vue ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
@@ -346,7 +363,7 @@ function dessinerPage() {
   if (vue === 'accueil') { dessiner('v-accueil', [reste, lectures], accueil); machine(); }
   if (vue === 'fail2ban') dessiner('v-fail2ban', [reste.bans, reste.confiance, minute], pageFail2ban);
   if (vue === 'sauvegarde') dessiner('v-sauvegarde', reste.sauvegarde, pageSauvegarde);
-  if (vue === 'reglages') dessiner('v-reglages', [reste.duree, reste.jellyfin], pageReglages);
+  if (vue === 'reglages') dessiner('v-reglages', [reste.duree, reste.jellyfin, reste.recuperation], pageReglages);
 }
 function dessinerMenu() {
   if (!$('menu').children.length) {
@@ -401,6 +418,6 @@ document.addEventListener('visibilitychange', actualiser);
   document.body.classList.toggle('menu-cache', garde.lire('menu') === '0');
   dessinerMenu(); dessinerVerrou();
   try { conf = await api('config'); } catch (e) { $('alerte').textContent = e.message; $('alerte').hidden = false; return; }
-  await verifierPasse(); dessinerMenu(); afficher(); await actualiser(); suivreFilm();
+  await verifierPasse(); await actualiser(); afficher(); suivreFilm();
   setInterval(actualiser, 10000); setInterval(suivreFilm, 3000); setInterval(dessinerVerrou, 5000);
 })();
