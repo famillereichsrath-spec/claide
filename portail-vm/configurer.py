@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""Cree la configuration du portail d'apres ce qui est present sur la VM."""
+import glob
+import json
+import os
+import re
+import socket
+import subprocess
+import sys
+
+FICHIER = "/etc/portail/config.json"
+
+
+def dire(marque, texte):
+    print(f"   {marque:<5} {texte}")
+
+
+def adresse_ip():
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        try:
+            s.connect(("192.0.2.1", 9))   # n'envoie rien : sert a connaitre l'adresse locale
+            return s.getsockname()[0]
+        except OSError:
+            sys.exit("   !     adresse IP de la VM introuvable")
+
+
+def lire(fichier):
+    try:
+        with open(fichier, encoding="utf-8", errors="replace") as f:
+            return f.read()
+    except OSError:
+        return ""
+
+
+def passerelle():
+    r = subprocess.run(["ip", "-4", "route", "show", "default"], capture_output=True, text=True)
+    m = re.search(r"via (\S+)", r.stdout)
+    return m.group(1) if m else None
+
+
+def service_present(unite):
+    r = subprocess.run(["systemctl", "show", "-p", "LoadState", unite], capture_output=True, text=True)
+    return "LoadState=loaded" in r.stdout
+
+
+def port_libre(port):
+    with socket.socket() as s:
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            s.bind(("0.0.0.0", port))
+            return True
+        except OSError:
+            return False
+
+
+def ecrire(conf):
+    with open(FICHIER + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(conf, f, ensure_ascii=False, indent=2)
+    if os.path.exists(FICHIER):
+        st = os.stat(FICHIER)
+        os.chown(FICHIER + ".tmp", st.st_uid, st.st_gid)
+        os.chmod(FICHIER + ".tmp", st.st_mode & 0o777)
+    os.replace(FICHIER + ".tmp", FICHIER)
+
+
+def ajouter_prowlarr():
+    """Ajoute Prowlarr (trackers) a une configuration existante, s'il est installe."""
+    with open(FICHIER, encoding="utf-8") as f:
+        conf = json.load(f)
+    if any(a["cle"] == "prowlarr" for a in conf["applis"]):
+        return
+    if not service_present("prowlarr"):
+        dire("!", "Prowlarr introuvable : installe-le avec dietpi-software, puis relance ce script pour l'ajouter")
+        return
+    donnees = "/mnt/dietpi_userdata/prowlarr"
+    m = re.search(r"<Port>(\d+)</Port>", lire(donnees + "/config.xml"))
+    port = int(m.group(1)) if m else 9696
+    par_caddy = any(a.get("cadre") and a["cadre"] != a["port"] for a in conf["applis"])
+    if par_caddy and not port_libre(8105):
+        dire("!", "port 8105 deja pris : Prowlarr s'affichera dans un nouvel onglet")
+        par_caddy = False
+    place = next((i for i, a in enumerate(conf["applis"]) if a["cle"] == "media2hub"), len(conf["applis"]))
+    conf["applis"].insert(place, {"cle": "prowlarr", "nom": "Prowlarr", "unite": "prowlarr", "port": port, "cadre": 8105 if par_caddy else port})
+    base = next(l["local"] for l in conf["liens"] if l["nom"] == "Portail").rsplit(":", 1)[0]
+    place = next((i for i, l in enumerate(conf["liens"]) if l["nom"] == "Media2Hub"), len(conf["liens"]))
+    conf["liens"].insert(place, {"nom": "Prowlarr", "local": f"{base}:{port}"})
+    if os.path.isdir(donnees) and donnees not in conf["sauvegarde"]["donnees"]:
+        conf["sauvegarde"]["donnees"].append(donnees)
+    ecrire(conf)
+    dire("ok", f"Prowlarr ajoute (port {port})")
+
+
+def caddy():
+    c = json.load(open(FICHIER, encoding="utf-8"))
+    print("# Cree par le portail maison. Affiche les applis dans le portail, sur le reseau local et le VPN seulement.")
+    for a in c["applis"]:
+        if a.get("cadre") and a["cadre"] != a["port"]:
+            print(f"""
+http://:{a['cadre']} {{
+	@dehors not remote_ip 192.168.0.0/16 172.16.0.0/12 10.0.0.0/8 127.0.0.0/8
+	abort @dehors
+	reverse_proxy 127.0.0.1:{a['port']} {{
+		header_down -X-Frame-Options
+		header_down Content-Security-Policy "frame-ancestors[^;]*" "frame-ancestors *"
+	}}
+}}""")
+
+
+def creer(port):
+    ip = adresse_ip()
+    applis = [
+        {"cle": "jellyfin", "nom": "Jellyfin", "unite": "jellyfin", "port": 8097, "cadre": 8097, "port_externe": 8920},
+        {"cle": "navidrome", "nom": "Navidrome", "unite": "navidrome", "port": 4533, "cadre": 8101, "port_externe": 8443},
+        {"cle": "media2hub", "nom": "Media2Hub", "unite": "media2freebox", "port": 8787, "cadre": 8102},
+        {"cle": "mediahub", "nom": "Media hub", "unite": "media-hub", "port": 8095, "cadre": 8103},
+        {"cle": "uptime", "nom": "Uptime", "unite": "uptime-kuma", "port": 3002, "cadre": 8104},
+        {"cle": "fail2ban", "nom": "Fail2ban", "unite": "fail2ban"},
+    ]
+    # Le nom de domaine et les adresses sont lus sur la VM : rien de personnel dans ce fichier.
+    m = re.search(r"\b[\w-]+\.(?:freeboxos|fbxos)\.fr\b", lire("/etc/caddy/Caddyfile"))
+    externe = "https://" + m.group(0) if m else None
+    liens = [{"nom": "Portail", "local": f"http://{ip}:{port}"}]
+    liens += [{"nom": a["nom"], "local": f"http://{ip}:{a['port']}", **({"externe": f"{externe}:{a['port_externe']}"} if externe and a.get("port_externe") else {})} for a in applis if a.get("port")]
+    if passerelle():
+        liens.append({"nom": "Freebox OS", "local": "http://" + passerelle()})
+    m = re.search(r"^//([\d.]+)/\S* /mnt/synology/", lire("/proc/mounts"), re.M)
+    if m:
+        liens.append({"nom": "NAS Synology", "local": f"http://{m.group(1)}:5000"})
+
+    kuma = next((f for m in ("/mnt/dietpi_userdata/uptime-kuma/kuma.db", "/mnt/dietpi_userdata/uptime-kuma/data/kuma.db", "/opt/uptime-kuma/data/kuma.db", "/var/lib/uptime-kuma/kuma.db") for f in glob.glob(m)), None)
+    dire("ok" if kuma else "!", f"donnees d'Uptime : {kuma or 'introuvables, pas d historique sur l accueil'}")
+    pistes = ["/mnt/dietpi_userdata/jellyfin", "/var/lib/jellyfin", "/etc/jellyfin", "/mnt/dietpi_userdata/navidrome", "/var/lib/navidrome", "/etc/navidrome",
+              "/var/lib/media-hub", "/root/.media2freebox"] + ([os.path.dirname(kuma)] if kuma else [])
+    donnees = [p for p in pistes if os.path.isdir(p) and not os.path.islink(p)]
+    for p in donnees:
+        dire("ok", "a sauvegarder : " + p)
+
+    sauvegarde = {"dossier": "", "montage": "", "heure": "04:00", "garder": 7, "donnees": donnees,
+                  "systeme": ["/etc", "/boot/dietpi", "/boot/dietpi.txt", "/usr/local/bin", "/usr/local/sbin", "/var/spool/cron", "/opt/media-hub", "/root/media2freebox"]}
+    for m in ("/mnt/synology/4TO", "/mnt/synology/2TO"):
+        if not os.path.ismount(m):
+            continue
+        d = m + "/Sauvegardes-DietPi"
+        try:
+            os.makedirs(d, exist_ok=True)
+            essai = os.path.join(d, ".essai-portail")
+            with open(essai, "w") as f:
+                f.write("essai")
+            os.unlink(essai)
+        except OSError as e:
+            dire("!", f"{m} n'accepte pas l'ecriture ({e.strerror})")
+            continue
+        sauvegarde.update(dossier=d, montage=m)
+        break
+    dire("ok" if sauvegarde["dossier"] else "!", "sauvegardes : " + (sauvegarde["dossier"] or "NAS non accessible en ecriture, sauvegarde desactivee"))
+
+    conf = {"port": port, "ecoute": "0.0.0.0", "noms": [], "ssh": f"ssh root@{ip}", "applis": applis, "liens": liens, "kuma_db": kuma or "", "sauvegarde": sauvegarde}
+    if subprocess.run(["sh", "-c", "command -v caddy"], capture_output=True).returncode or not os.path.isfile("/etc/caddy/Caddyfile"):
+        for a in applis:
+            if a.get("cadre"):
+                a["cadre"] = a["port"]
+    ecrire(conf)
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "--caddy":
+        caddy()
+    elif sys.argv[1] == "--prowlarr":
+        ajouter_prowlarr()
+    else:
+        creer(int(sys.argv[1]))

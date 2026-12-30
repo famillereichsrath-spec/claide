@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b14">
+<meta name="robots" content="noindex">
+<title>Portail maison</title>
+<link rel="icon" href="icone.png">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="manifest" href="portail.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="cote">
+  <button id="cacher" class="b" aria-label="Masquer le menu" title="Masquer le menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 6l-6 6 6 6M19 6l-6 6 6 6"/></svg></button>
+  <div id="marque"><img src="loup.jpg" alt="" id="loup"><img src="texte.png" alt="All Intelligent" id="texte"><div>Portail maison</div></div>
+  <nav id="menu" aria-label="Services"></nav>
+  <div id="pied"><div id="verrou" hidden><span id="reste"></span><button class="b" id="verrouiller">Verrouiller</button></div><span>Accès local ou VPN uniquement</span></div>
+</header>
+<main id="principal">
+  <div id="barre"><button class="b" id="montrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button></div>
+  <div id="alerte" role="alert" hidden></div>
+  <div id="note" role="status"></div>
+  <section id="v-accueil" class="page" hidden></section>
+  <section id="v-fail2ban" class="page" hidden></section>
+  <section id="v-sauvegarde" class="page" hidden></section>
+  <section id="v-adresses" class="page" hidden></section>
+  <section id="v-reglages" class="page" hidden></section>
+  <section id="v-appli" hidden>
+    <div id="outils"><h1 id="titre"></h1><div id="onglets"></div><div id="actions"><button class="b" id="recharger">Recharger</button><a class="b" id="ouvrir" target="_blank" rel="noopener">Nouvel onglet</a><button class="b" id="plein">Plein écran</button></div></div>
+    <div id="scene"><div id="cadres"></div><button class="b" id="quitter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button></div>
+  </section>
+</main>
+<dialog id="boite" aria-labelledby="b-titre"><form method="dialog" id="b-form"><h2 id="b-titre"></h2><p id="b-texte"></p><pre id="b-pre" tabindex="0" hidden></pre><div id="b-champs"></div><div id="b-erreur" role="alert"></div><div id="b-boutons"><button type="button" class="b" id="b-non">Annuler</button><button type="submit" class="b fort" id="b-oui"></button></div></form></dialog>
+<script src="app.js"></script>
+</body>
+</html>
