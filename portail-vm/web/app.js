@@ -5,6 +5,7 @@ const ICONES = {
   navidrome: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
   medias: 'M12 4v10M8 10l4 4 4-4M4 16v4h16v-4', uptime: 'M3 12h4l3-7 4 14 3-7h4', fail2ban: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',
   sauvegarde: 'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6', adresses: 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',
+  raccourci: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M12 6a6 6 0 0 1 6 6',
   reglages: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
 };
 const MENU = [['accueil', 'Accueil'], ['jellyfin', 'Jellyfin'], ['navidrome', 'Navidrome'], ['medias', 'Médias'], ['uptime', 'Uptime'], ['fail2ban', 'Fail2ban'],
@@ -154,7 +155,9 @@ function accueil() {
         h('div', { class: 'boutons' },
           h('button', { class: 'b', 'data-k': 'j' + a.cle, disabled: !a.pilotable, onclick: () => journaux(a.cle) }, 'Journaux'),
           h('button', { class: 'b', 'data-k': 'r' + a.cle, disabled: !a.pilotable, onclick: () => agir({ verbe: 'redemarrer', titre: `Redémarrer ${nom(a.cle)} ?`, texte: 'Le service sera coupé un moment.', cta: 'Redémarrer', corps: () => ({ appli: a.cle }) }) }, 'Redémarrer'),
-          h('button', { class: 'b cyan', 'data-k': 'o' + a.cle, onclick: () => ouvrirAppli(a.cle) }, 'Ouvrir'))))),
+          h('button', { class: 'b cyan', 'data-k': 'o' + a.cle, onclick: () => ouvrirAppli(a.cle) }, 'Ouvrir')))),
+        (conf.raccourcis || []).map((r) => h('div', { class: 'service' }, h('div', { class: 'nom' }, h('b', {}, r.nom), h('div', {}, "S'ouvre à part, hors de la VM")),
+          h('div', { class: 'boutons' }, h('a', { class: 'b cyan', href: r.url, target: '_blank', rel: 'noopener' }, 'Ouvrir'))))),
       h('div', { class: 'lateral' }, h('div', { class: 'carte', id: 'machine' }),
         h('div', { class: 'carte' }, h('h2', {}, 'Derniers événements'), h('div', { class: 'evs' }, etat.evenements.length ? etat.evenements.map((e) => h('div', {}, e.texte, h('div', { class: 'doux petit' }, quand(e.t)))) : h('div', { class: 'doux' }, 'Rien à signaler.'))),
         h('button', { class: 'b mobile', onclick: () => aller('sauvegarde') }, 'Sauvegarde'), h('button', { class: 'b mobile', onclick: () => aller('adresses') }, 'Adresses'), h('button', { class: 'b mobile', onclick: () => aller('reglages') }, 'Réglages'))),
@@ -297,8 +300,11 @@ function dessinerMenu() {
   if (!$('menu').children.length) {
     $('menu').append(...MENU.map(([k, t, b]) => h('button', { 'data-v': k, class: b ? 'bureau' : '', onclick: () => aller(k) }, icone(ICONES[k]), h('span', {}, t), h('span', { class: 'pastille' }))));
   }
+  if (conf?.raccourcis?.length && !$('menu').querySelector('a')) {
+    $('menu').querySelector('[data-v=navidrome]').after(...conf.raccourcis.map((r) => h('a', { class: 'bureau', href: r.url, target: '_blank', rel: 'noopener', title: "S'ouvre dans un nouvel onglet" }, icone(ICONES.raccourci), h('span', {}, r.nom), h('span', { class: 'pastille', 'aria-hidden': 'true' }, '↗'))));
+  }
   if (!etat) return;
-  for (const b of $('menu').children) {
+  for (const b of $('menu').querySelectorAll('button')) {
     const cles = b.dataset.v === 'medias' ? MEDIAS.map((m) => m[0]) : [b.dataset.v], mal = etat.applis.some((a) => cles.includes(a.cle) && a.statut !== 'ok'), p = b.lastChild;
     const n = new Set(etat.bans.map((x) => x.ip)).size;
     p.textContent = mal || (b.dataset.v === 'sauvegarde' && etat.sauvegarde.dernier.etat === 'erreur') ? '!' : b.dataset.v === 'fail2ban' && n ? n : '';
@@ -341,6 +347,6 @@ document.addEventListener('visibilitychange', actualiser);
   document.body.classList.toggle('menu-cache', garde.lire('menu') === '0');
   dessinerMenu(); dessinerVerrou();
   try { conf = await api('config'); } catch (e) { $('alerte').textContent = e.message; $('alerte').hidden = false; return; }
-  afficher(); await actualiser(); suivreFilm();
+  dessinerMenu(); afficher(); await actualiser(); suivreFilm();
   setInterval(actualiser, 10000); setInterval(suivreFilm, 3000); setInterval(dessinerVerrou, 5000);
 })();

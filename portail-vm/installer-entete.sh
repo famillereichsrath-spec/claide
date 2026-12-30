@@ -67,6 +67,7 @@ else
   python3 -I /opt/portail/configurer.py $PORT || echec "la configuration n'a pas pu etre creee."
 fi
 python3 -I /opt/portail/configurer.py --prowlarr || attention "Prowlarr n'a pas pu etre ajoute"
+python3 -I /opt/portail/configurer.py --raccourcis || attention "les raccourcis n'ont pas pu etre ajoutes"
 chown -R root:portail /etc/portail; chmod 750 /etc/portail; chmod 640 /etc/portail/config.json
 
 titre "Mot de passe admin"

@@ -106,6 +106,18 @@ http://:{a['cadre']} {{
 }}""")
 
 
+def ajouter_raccourcis():
+    """Applis hebergees ailleurs : un lien dans le menu, sans etat ni redemarrage. La liste se modifie dans config.json."""
+    with open(FICHIER, encoding="utf-8") as f:
+        conf = json.load(f)
+    if "raccourcis" in conf:
+        return
+    conf["raccourcis"] = [{"nom": "DJ mixer", "url": "https://all-intelligent.github.io/dj-mixer/"}]
+    conf["liens"] += [{"nom": r["nom"], "local": r["url"], "externe": r["url"]} for r in conf["raccourcis"]]
+    ecrire(conf)
+    dire("ok", "DJ mixer ajoute au menu")
+
+
 def creer(port):
     ip = adresse_ip()
     applis = [
@@ -167,5 +179,7 @@ if __name__ == "__main__":
         caddy()
     elif sys.argv[1] == "--prowlarr":
         ajouter_prowlarr()
+    elif sys.argv[1] == "--raccourcis":
+        ajouter_raccourcis()
     else:
         creer(int(sys.argv[1]))

@@ -27,8 +27,8 @@ input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--cyan)}
 #loup{width:120px;height:120px}
 #texte{width:200px;height:45px}
 #menu{display:flex;flex-direction:column;gap:4px}
-#menu button{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border:0;border-radius:10px;background:none;color:#c6cecc;font-weight:600;text-align:left;cursor:pointer}
-#menu button:hover{background:#151c2a}
+#menu button,#menu a{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border:0;border-radius:10px;background:none;color:#c6cecc;font-weight:600;text-align:left;cursor:pointer;text-decoration:none}
+#menu button:hover,#menu a:hover{background:#151c2a}
 #menu [aria-current]{background:#2f4c52!important;color:#fff}
 #menu span:nth-of-type(1){flex:1}
 #menu .pastille{font-size:14px;font-weight:500}

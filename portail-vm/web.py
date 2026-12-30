@@ -118,7 +118,8 @@ class Page(BaseHTTPRequestHandler):
             return
         chemin = self.path.split("?")[0]
         if chemin == "/api/config":
-            return self.json(200, {"ok": True, "data": {"applis": [{k: a[k] for k in ("cle", "nom", "port", "cadre") if k in a} for a in CONF["applis"]]}})
+            return self.json(200, {"ok": True, "data": {"applis": [{k: a[k] for k in ("cle", "nom", "port", "cadre") if k in a} for a in CONF["applis"]],
+                                                     "raccourcis": [{"nom": r["nom"], "url": r["url"]} for r in CONF.get("raccourcis", []) if r["url"].startswith("https://")]}})
         if chemin == "/api/etat":
             try:
                 r = admin({"verbe": "etat", "ip_client": self.client_address[0]})
