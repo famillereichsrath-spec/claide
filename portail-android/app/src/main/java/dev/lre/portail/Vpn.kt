@@ -23,7 +23,9 @@ object Vpn {
 
     fun commander(c: Context, tunnel: String, monter: Boolean) {
         c.sendBroadcast(Intent("$WIREGUARD.action." + if (monter) "SET_TUNNEL_UP" else "SET_TUNNEL_DOWN")
-            .setPackage(WIREGUARD).putExtra("tunnel", tunnel).addFlags(Intent.FLAG_RECEIVER_FOREGROUND))
+            .setPackage(WIREGUARD).putExtra("tunnel", tunnel)
+            // Sans ce second indicateur, Android ignore WireGuard si le téléphone l'a fermée de force (fréquent sur Xiaomi).
+            .addFlags(Intent.FLAG_RECEIVER_FOREGROUND or Intent.FLAG_INCLUDE_STOPPED_PACKAGES))
     }
 
     fun ouvrir(c: Context): Boolean {

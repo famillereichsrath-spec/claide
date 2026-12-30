@@ -5,7 +5,7 @@ Aucune adresse n'est dans le code : elle se saisit au premier lancement et reste
 
 ## VPN
 L'appli pilote l'appli **WireGuard officielle**, elle ne voit ni tes clés ni ta configuration.
-1. WireGuard › menu ⋮ › Paramètres : active « Autoriser le contrôle par des applis externes ».
+1. WireGuard › menu ⋮ › Paramètres : active « Autoriser les applications de contrôle à distance ».
 2. Portail › **Connecter le VPN** : accepte l'autorisation demandée la première fois.
 3. Le nom du tunnel doit être identique à celui de WireGuard, majuscules comprises.
 

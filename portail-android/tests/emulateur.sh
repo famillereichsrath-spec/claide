@@ -42,17 +42,42 @@ toucher "Connecter le VPN"
 attendre "Allow"; photo 7-autorisation
 toucher "Allow"
 attendre "Connexion du VPN"
-sleep 3
-adb shell dumpsys activity broadcasts history | grep -m1 "SET_TUNNEL_UP" || { echo "KO  ordre non envoyé"; exit 1; }
-echo "OK  ordre envoyé à WireGuard"
-attendre "Autoriser le contrôle"; photo 8-explication
+attendre "Autoriser les applications de contrôle"; photo 8-explication
+echo "OK  explication quand WireGuard refuse le contrôle"
+
+# Tunnel réel : WireGuard configurée comme sur un vrai téléphone, puis fermée de force.
+W=com.wireguard.android; D=/data/data/$W/files
+python3 - <<'PY'
+import base64, os
+k = lambda: base64.b64encode(os.urandom(32)).decode()
+open('/tmp/Freebox.conf', 'w').write(f"[Interface]\nPrivateKey = {k()}\nAddress = 10.99.0.2/32\n\n[Peer]\nPublicKey = {k()}\nAllowedIPs = 10.99.0.0/24\nEndpoint = 10.0.2.2:51820\n")
+cle = b"allow_remote_control_intents"
+e = b"\x0a" + bytes([len(cle)]) + cle + b"\x12\x02\x08\x01"
+open('/tmp/settings.preferences_pb', 'wb').write(b"\x0a" + bytes([len(e)]) + e)
+PY
+adb root; sleep 3; adb wait-for-device
+adb shell am force-stop $W
+adb push /tmp/Freebox.conf /tmp/settings.preferences_pb /data/local/tmp/
+adb shell "mkdir -p $D/datastore && cp /data/local/tmp/Freebox.conf $D/ && cp /data/local/tmp/settings.preferences_pb $D/datastore/ && chown -R \$(stat -c %U:%G /data/data/$W) $D && restorecon -R /data/data/$W && appops set $W ACTIVATE_VPN allow"
+adb shell am force-stop $W
+tunnel() { adb shell ip -o addr show 2>/dev/null | grep -c '10\.99\.0\.2' || true; }
+[ "$(tunnel)" = 0 ] || { echo "KO  tunnel déjà actif"; exit 1; }
+toucher "Connecter le VPN"
+for _ in $(seq 20); do [ "$(tunnel)" != 0 ] && break; sleep 1; done
+[ "$(tunnel)" != 0 ] || { photo echec; adb logcat -d | grep -iE 'wireguard|BroadcastQueue' | tail -40; echo "KO  le tunnel ne monte pas"; exit 1; }
+echo "OK  tunnel WireGuard activé par l'appli"
+attendre "Le VPN est actif"; photo 9-vpn-actif
+toucher "Réglages"; attendre "Déconnecter le VPN"; photo 10-deconnecter; toucher "Déconnecter le VPN"
+for _ in $(seq 15); do [ "$(tunnel)" = 0 ] && break; sleep 1; done
+[ "$(tunnel)" = 0 ] || { echo "KO  le tunnel ne se coupe pas"; exit 1; }
+echo "OK  tunnel coupé par l'appli"
 
 # Le portail revient (VPN activé à la main dans WireGuard) : un simple retour dans l'appli suffit.
 python3 tests/faux_portail.py > /tmp/portail2.log 2>&1 & S=$!; sleep 2
 adb shell input keyevent HOME; sleep 1; adb shell am start -W -n $P/.MainActivity
 for _ in $(seq 30); do grep -q "/api/etat .*PortailAndroid" /tmp/portail2.log && break; sleep 1; done
 grep -q "/api/etat .*PortailAndroid" /tmp/portail2.log || { photo echec; echo "KO  pas de reprise au retour"; exit 1; }
-echo "OK  reprise au retour dans l'appli"; sleep 2; photo 9-reprise
+echo "OK  reprise au retour dans l'appli"; sleep 2; photo 11-reprise
 # Le portail disparaît pendant que l'appli est ouverte (départ de la maison).
 kill $S; sleep 1; adb shell input keyevent HOME; sleep 1; adb shell am start -W -n $P/.MainActivity
 attendre "Connecter le VPN"

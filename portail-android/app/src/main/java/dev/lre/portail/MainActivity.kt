@@ -234,7 +234,7 @@ class MainActivity : Activity() {
                 if (n != essai || isDestroyed) return@post
                 if (ok) afficherPortail()
                 else injoignable(if (Vpn.actif(this)) "Le VPN est actif, mais le portail ne répond pas. Vérifie que la VM est allumée."
-                                 else "Le VPN ne s'est pas activé. Dans WireGuard, ouvre les paramètres et active « Autoriser le contrôle par des applis externes ». Vérifie aussi que le tunnel s'appelle bien « $tunnel ».")
+                                 else "Le VPN ne s'est pas activé. Dans WireGuard, ouvre ⋮ puis Paramètres, et active « Autoriser les applications de contrôle à distance ». Vérifie aussi que le tunnel s'appelle bien « $tunnel ».")
             }
         }
     }
