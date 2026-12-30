@@ -81,6 +81,26 @@ async function deverrouiller(mdp) {
   return r.jeton;
 }
 
+// ---------- thème ----------
+// Gardé dans un cookie, propre à l'appareil : le serveur l'applique dès la première image, et les pages de connexion directes le suivent.
+const THEMES = { sombre: ['Sombre', '#070b14'], bresil: ['Brésil', '#011232'] };
+const theme = () => document.documentElement.dataset.theme || 'sombre';
+function changerTheme(t) {
+  if (t === 'sombre') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+  document.querySelector('meta[name=theme-color]').content = THEMES[t][1];
+  document.cookie = `portail_theme=${t}; path=/; max-age=31536000; samesite=strict`;
+  dessinerTheme();
+}
+function dessinerTheme() {
+  const t = 'Thème : ' + THEMES[theme()][0];
+  $('theme').title = t; $('theme').setAttribute('aria-label', t + '. Changer');
+  for (const b of document.querySelectorAll('.choix-theme')) b.textContent = t;
+  if ($('choix-theme')) $('choix-theme').value = theme();
+}
+const autreTheme = () => changerTheme(theme() === 'sombre' ? 'bresil' : 'sombre');
+const boutonTheme = () => h('button', { class: 'b mobile choix-theme', 'data-k': 'theme', onclick: autreTheme }, 'Thème : ' + THEMES[theme()][0]);
+$('theme').addEventListener('click', autreTheme);
+
 // ---------- boite de dialogue ----------
 function champ(id, libelle, props) { return [h('label', { for: id }, libelle), h('input', { id, type: 'password', ...props })]; }
 const champMdp = () => [...champ('mdp', 'Mot de passe admin', { autocomplete: 'current-password', required: true }),
@@ -187,7 +207,7 @@ function accueilGroupe() {
     l.length > 0 && h('div', { class: 'carte services etroit' }, l),
     conf.droits.some((d) => d === 'jellyfin' || d === 'navidrome') && h('p', { class: 'doux' }, 'Jellyfin et Navidrome demandent ensuite ton propre compte.'),
     /PortailAndroid/.test(navigator.userAgent) && h('a', { class: 'b', href: 'portail://connexion' }, "Adresse et VPN de l'appli"),
-    h('button', { class: 'b mobile', onclick: sortir }, 'Se déconnecter')].filter(Boolean);
+    boutonTheme(), h('button', { class: 'b mobile', onclick: sortir }, 'Se déconnecter')].filter(Boolean);
 }
 function accueil() {
   const mal = etat.applis.filter((a) => a.statut !== 'ok'), n = etat.applis.length, ips = new Set(etat.bans.map((b) => b.ip)).size;
@@ -211,7 +231,7 @@ function accueil() {
           h('div', { class: 'boutons' }, h('a', { class: 'b cyan', href: r.url, target: '_blank', rel: 'noopener' }, 'Ouvrir'))))),
       h('div', { class: 'lateral' }, h('div', { class: 'carte', id: 'machine' }), carteDisques(),
         h('div', { class: 'carte' }, h('h2', {}, 'Derniers événements'), h('div', { class: 'evs' }, etat.evenements.length ? etat.evenements.map((e) => h('div', {}, e.texte, h('div', { class: 'doux petit' }, quand(e.t)))) : h('div', { class: 'doux' }, 'Rien à signaler.'))),
-        h('button', { class: 'b mobile', onclick: () => aller('sauvegarde') }, 'Sauvegarde'), h('button', { class: 'b mobile', onclick: () => aller('adresses') }, 'Adresses'), h('button', { class: 'b mobile', onclick: () => aller('comptes') }, 'Comptes'), h('button', { class: 'b mobile', onclick: () => aller('reglages') }, 'Réglages'), h('button', { class: 'b mobile', onclick: sortir }, 'Se déconnecter'))),
+        h('button', { class: 'b mobile', onclick: () => aller('sauvegarde') }, 'Sauvegarde'), h('button', { class: 'b mobile', onclick: () => aller('adresses') }, 'Adresses'), h('button', { class: 'b mobile', onclick: () => aller('comptes') }, 'Comptes'), h('button', { class: 'b mobile', onclick: () => aller('reglages') }, 'Réglages'), boutonTheme(), h('button', { class: 'b mobile', onclick: sortir }, 'Se déconnecter'))),
   ];
 }
 function carteDisques() {
@@ -349,9 +369,12 @@ function pageReglages() {
   duree.addEventListener('change', () => { const v = Number(duree.value); regler({ verbe: 'duree', titre: 'Changer la durée ?', texte: v ? `Le mot de passe sera redemandé après ${DUREES.find((d) => d[0] === v)[1]}.` : 'Le mot de passe sera demandé à chaque action.', corps: () => ({ duree: v }), annuler: () => { duree.value = etat.duree; } }); });
   const auto = h('input', { type: 'checkbox', id: 'auto' });
   auto.checked = garde.lire('auto') !== '0';
+  const couleurs = h('select', { id: 'choix-theme', 'data-k': 'choix-theme' }, Object.entries(THEMES).map(([k, [t]]) => h('option', { value: k }, t)));
+  couleurs.value = theme(); couleurs.addEventListener('change', () => changerTheme(couleurs.value));
   auto.addEventListener('change', () => garde.ecrire('auto', auto.checked ? '1' : '0'));
   return [
     h('div', {}, h('h1', {}, 'Réglages'), h('p', { class: 'doux' }, 'Les réglages de sécurité demandent toujours le mot de passe admin.')),
+    h('div', { class: 'carte reglage' }, h('div', {}, h('h2', {}, h('label', { for: 'choix-theme' }, 'Thème')), h('p', {}, 'Propre à cet appareil. Brésil reprend les couleurs du DJ mixer.')), couleurs),
     h('div', { class: 'carte reglage' }, h('div', {}, h('h2', {}, h('label', { for: 'duree' }, 'Rester déverrouillé')), h('p', {}, "Durée pendant laquelle le mot de passe admin n'est plus redemandé.")), duree),
     h('div', { class: 'carte reglage' }, h('div', {}, h('h2', {}, 'Mot de passe admin'), h('p', {}, etat.recuperation ? 'Récupération par courriel active.' : ['Récupération par courriel à activer : lance ', h('code', {}, 'portail-courriel'), ' sur la VM.'])),
       h('button', { class: 'b', 'data-k': 'mdp', onclick: () => regler({ verbe: 'mdp', titre: 'Changer le mot de passe', texte: '12 caractères minimum. Tous les appareils seront reverrouillés.', extra: [...champ('n1', 'Nouveau mot de passe', { autocomplete: 'new-password', minlength: 12, required: true }), ...champ('n2', 'Encore une fois', { autocomplete: 'new-password', required: true })],
@@ -495,6 +518,6 @@ async function demarrer() {
 }
 (async () => {
   document.body.classList.toggle('menu-cache', garde.lire('menu') === '0');
-  dessinerVerrou(); await demarrer();
+  dessinerTheme(); dessinerVerrou(); await demarrer();
   setInterval(actualiser, 10000); setInterval(suivreFilm, 3000); setInterval(dessinerVerrou, 5000);
 })();

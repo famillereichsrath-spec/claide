@@ -12,3 +12,5 @@ Mot de passe oublié : bouton dans le portail, qui envoie un code à la seule ad
 L'accueil surveille aussi Caddy, les disques (fstab et partages réseau montés) et l'âge de la dernière sauvegarde.
 
 Chaque groupe (Famille, Amis, Invités…) a son compte, ses applications, et une durée si besoin. Seul l'admin les gère, dans la page Comptes. Media2Hub, Media hub, Prowlarr et Uptime vérifient ce compte à chaque accès (Caddy, `forward_auth`), y compris à leur adresse directe (service `portail-ports`). Jellyfin et Navidrome gardent leurs propres comptes. Pour revenir en arrière : `"protege": false` sur l'application dans `/etc/portail/config.json`, puis relancer l'installateur.
+
+Deux thèmes, Sombre et Brésil (la palette du DJ mixer), au choix sur chaque appareil. Les couleurs sont des variables en tête de `web/style.css`.

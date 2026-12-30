@@ -25,13 +25,15 @@ with open(CONFIG, encoding="utf-8") as f:
     CONF = json.load(f)
 MACHINE = {"cpu": 0}
 ENTREE = """<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Accès protégé</title>
-<style nonce="%(nonce)s">*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#15181a;color:#eef1f0;font:16px/1.45 system-ui,sans-serif}
-main{width:100%%;max-width:380px}h1{margin:0 0 8px;font-size:28px}p{margin:0;color:#aab3b1}label{display:block;margin:24px 0 6px;font-weight:600}
-input,select,button{width:100%%;min-height:48px;padding:0 14px;border-radius:10px;font:inherit}input,select{border:1px solid #7b888b;background:#15181a;color:inherit}
-button{margin:14px 0 20px;border:0;background:#7ccbd8;color:#0f2024;font-weight:700;cursor:pointer}a{display:inline-block;padding:10px 0;color:#9adbe6}.erreur{margin-top:10px;color:#ffb49c}</style>
+<style nonce="%(nonce)s">*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:%(fond)s;color:%(encre)s;font:16px/1.45 system-ui,sans-serif}
+main{width:100%%;max-width:380px}h1{margin:0 0 8px;font-size:28px}p{margin:0;color:%(doux)s}label{display:block;margin:24px 0 6px;font-weight:600}
+input,select,button{width:100%%;min-height:48px;padding:0 14px;border-radius:10px;font:inherit}input,select{border:1px solid %(bord)s;background:%(fond)s;color:inherit}
+button{margin:14px 0 20px;border:0;background:%(bouton)s;color:%(sur)s;font-weight:700;cursor:pointer}a{display:inline-block;padding:10px 0;color:%(lien)s}.erreur{margin-top:10px;color:#ffb49c}</style>
 <main><h1>%(titre)s</h1><p>%(texte)s</p>
 <form method="post" action="/portail-entrer"><label for="compte">Compte</label><select id="compte" name="compte">%(comptes)s</select><label for="mdp">Mot de passe</label><input id="mdp" name="mdp" type="password" autocomplete="current-password" maxlength="200" required autofocus>%(erreur)s<button>Entrer</button></form>
 <p><a href="http://%(portail)s/" target="_top">Ouvrir le portail</a></p></main></html>"""
+COULEURS = {"sombre": {"fond": "#15181a", "encre": "#eef1f0", "doux": "#aab3b1", "bord": "#7b888b", "bouton": "#7ccbd8", "sur": "#0f2024", "lien": "#9adbe6"},
+            "bresil": {"fond": "#021b47", "encre": "#f4f8ff", "doux": "#a8c0e2", "bord": "#7f9cc8", "bouton": "#ffdf00", "sur": "#002776", "lien": "#ffe566"}}
 COOKIE = "portail_passe=%s; Path=/; HttpOnly; SameSite=Strict; Max-Age=%d"
 MOIS = 30 * 86400
 
@@ -118,13 +120,20 @@ class Page(BaseHTTPRequestHandler):
     def json(self, code, valeur, entetes=None):
         self.repondre(code, json.dumps(valeur, ensure_ascii=False).encode(), entetes=entetes)
 
-    def passe(self):
-        """Connexion de ce navigateur, gardee dans un cookie illisible par les pages."""
+    def cookie(self, nom):
         for c in self.headers.get("Cookie", "").split(";"):
             k, _, v = c.strip().partition("=")
-            if k == "portail_passe":
+            if k == nom:
                 return v[:100]
         return None
+
+    def passe(self):
+        """Connexion de ce navigateur, gardee dans un cookie illisible par les pages."""
+        return self.cookie("portail_passe")
+
+    def theme(self):
+        t = self.cookie("portail_theme")
+        return t if t in COULEURS else "sombre"
 
     def demande_admin(self, d):
         """Transmet une demande avec le cookie de connexion. Le navigateur ne peut pas fournir lui-meme ces champs."""
@@ -148,7 +157,7 @@ class Page(BaseHTTPRequestHandler):
         r = self.demande_admin({"verbe": "moi", "sans": True})
         comptes = (r["data"].get("comptes") if r["ok"] else None) or [{"id": "admin", "nom": "Admin"}]
         nonce = secrets.token_urlsafe(16)
-        page = ENTREE % {"nonce": nonce, "portail": f"{self.hote()}:{CONF['port']}", "titre": escape(titre), "texte": escape(texte), "erreur": f'<p class="erreur" role="alert">{escape(erreur)}</p>' if erreur else "",
+        page = ENTREE % {**COULEURS[self.theme()], "nonce": nonce, "portail": f"{self.hote()}:{CONF['port']}", "titre": escape(titre), "texte": escape(texte), "erreur": f'<p class="erreur" role="alert">{escape(erreur)}</p>' if erreur else "",
                          "comptes": "".join(f'<option value="{escape(c["id"])}">{escape(c["nom"])}</option>' for c in comptes)}
         self.repondre(code, page.encode(), "text/html; charset=utf-8", cadre=True, nonce=nonce)
 
@@ -205,7 +214,10 @@ class Page(BaseHTTPRequestHandler):
             return self.json(404, {"ok": False, "erreur": "Page introuvable."})
         with open(os.path.join(WEB, nom), "rb") as f:
             ext = os.path.splitext(nom)[1]
-            self.repondre(200, f.read(), TYPES[ext], "max-age=86400" if ext in (".jpg", ".png", ".woff2") else "no-cache")
+            corps = f.read()
+            if nom == "index.html" and self.theme() == "bresil":   # des la premiere image, sans passer par le theme sombre
+                corps = corps.replace(b'<html lang="fr">', b'<html lang="fr" data-theme="bresil">', 1).replace(b'content="#070b14"', b'content="#011232"', 1)
+            self.repondre(200, corps, TYPES[ext], "max-age=86400" if ext in (".jpg", ".png", ".woff2") else "no-cache")
 
     do_HEAD = do_GET
 
