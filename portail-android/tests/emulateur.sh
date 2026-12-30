@@ -47,5 +47,15 @@ adb shell dumpsys activity broadcasts history | grep -m1 "SET_TUNNEL_UP" || { ec
 echo "OK  ordre envoyé à WireGuard"
 attendre "Autoriser le contrôle"; photo 8-explication
 
+# Le portail revient (VPN activé à la main dans WireGuard) : un simple retour dans l'appli suffit.
+python3 tests/faux_portail.py > /tmp/portail2.log 2>&1 & S=$!; sleep 2
+adb shell input keyevent HOME; sleep 1; adb shell am start -W -n $P/.MainActivity
+for _ in $(seq 30); do grep -q "/api/etat .*PortailAndroid" /tmp/portail2.log && break; sleep 1; done
+grep -q "/api/etat .*PortailAndroid" /tmp/portail2.log || { photo echec; echo "KO  pas de reprise au retour"; exit 1; }
+echo "OK  reprise au retour dans l'appli"; sleep 2; photo 9-reprise
+# Le portail disparaît pendant que l'appli est ouverte (départ de la maison).
+kill $S; sleep 1; adb shell input keyevent HOME; sleep 1; adb shell am start -W -n $P/.MainActivity
+attendre "Connecter le VPN"
+
 if adb logcat -d | grep -A15 "FATAL EXCEPTION"; then echo "KO  plantage"; exit 1; fi
 echo "OK  aucun plantage"

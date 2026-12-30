@@ -53,7 +53,7 @@ class MainActivity : Activity() {
     private var charge = false          // le portail est affiché
     private var essai = 0               // annule les vérifications dépassées
     private var enConfig = false        // l'écran de réglage est ouvert
-    private var attendWireGuard = false // l'utilisateur est parti dans WireGuard
+    private var vpnEnCours = false      // un ordre vient de partir vers WireGuard, ou l'autorisation est demandée
 
     private var adresse: String
         get() = prefs.getString("adresse", "") ?: ""
@@ -88,8 +88,8 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        // Retour de WireGuard, ou portail resté injoignable : on réessaie tout seul.
-        if (adresse.isNotEmpty() && !enConfig && (attendWireGuard || !charge)) { attendWireGuard = false; verifier(false) }
+        // Retour dans l'appli : le téléphone a pu quitter la maison, ou le VPN être activé entre-temps.
+        if (adresse.isNotEmpty() && !enConfig && !vpnEnCours) verifier(auto)
     }
 
     override fun onDestroy() {
@@ -210,7 +210,7 @@ class MainActivity : Activity() {
                 when {
                     ok -> afficherPortail()
                     connecter && !Vpn.actif(this) && Vpn.installe(this) && Vpn.autorise(this) && tunnel.isNotEmpty() -> connecterVpn()
-                    else -> { charge = false; injoignable(null) }
+                    else -> injoignable(null)
                 }
             }
         }
@@ -219,6 +219,7 @@ class MainActivity : Activity() {
     private fun connecterVpn() {
         if (!Vpn.installe(this)) return injoignable("L'appli WireGuard n'est pas installée.")
         if (tunnel.isEmpty()) return configurer()
+        vpnEnCours = true
         if (!Vpn.autorise(this)) return requestPermissions(arrayOf(Vpn.PERMISSION), DEMANDE_VPN)
         val n = ++essai
         val cible = adresse
@@ -229,6 +230,7 @@ class MainActivity : Activity() {
             var ok = false
             while (!ok && n == essai && System.currentTimeMillis() < fin) { Thread.sleep(700); ok = Adresse.repond(cible, 2000) }
             fil.post {
+                vpnEnCours = false
                 if (n != essai || isDestroyed) return@post
                 if (ok) afficherPortail()
                 else injoignable(if (Vpn.actif(this)) "Le VPN est actif, mais le portail ne répond pas. Vérifie que la VM est allumée."
@@ -238,9 +240,10 @@ class MainActivity : Activity() {
     }
 
     override fun onRequestPermissionsResult(code: Int, noms: Array<out String>, r: IntArray) {
-        if (code != DEMANDE_VPN) return
-        if (r.firstOrNull() == PackageManager.PERMISSION_GRANTED) connecterVpn()
-        else injoignable("Sans cette autorisation, l'appli ne peut pas activer le VPN. Tu peux l'accorder dans les paramètres Android, ou activer le tunnel toi-même dans WireGuard.")
+        vpnEnCours = false
+        if (enConfig) return
+        if (r.firstOrNull() == PackageManager.PERMISSION_GRANTED) { if (!charge) connecterVpn() }
+        else if (!charge) { vpnEnCours = true; fil.postDelayed({ vpnEnCours = false }, 1000); injoignable("Sans cette autorisation, l'appli ne peut pas activer le VPN. Tu peux l'accorder dans les paramètres Android, ou activer le tunnel toi-même dans WireGuard.") }
     }
 
     // ---------- écrans ----------
@@ -264,7 +267,7 @@ class MainActivity : Activity() {
         val l = ecran("Portail injoignable", detail ?: if (actif) "Un VPN est actif, mais le portail ne répond pas." else "Tu n'es sans doute pas sur le Wi-Fi de la maison.")
         if (!actif && Vpn.installe(this)) l.bouton("Connecter le VPN", true) { connecterVpn() }
         l.bouton("Réessayer", actif || !Vpn.installe(this)) { verifier(false) }
-        if (Vpn.installe(this)) l.bouton("Ouvrir WireGuard") { attendWireGuard = Vpn.ouvrir(this) }
+        if (Vpn.installe(this)) l.bouton("Ouvrir WireGuard") { enConfig = false; Vpn.ouvrir(this) }
         l.bouton("Réglages") { configurer() }
     }
 
@@ -285,14 +288,14 @@ class MainActivity : Activity() {
             else {
                 if (propre != adresse) { charge = false; adresse = propre }
                 tunnel = t.text.toString().trim(); auto = c.isChecked
-                if (c.isChecked && Vpn.installe(this) && !Vpn.autorise(this)) requestPermissions(arrayOf(Vpn.PERMISSION), DEMANDE_AUTO)
+                if (c.isChecked && Vpn.installe(this) && !Vpn.autorise(this)) { enConfig = false; vpnEnCours = true; requestPermissions(arrayOf(Vpn.PERMISSION), DEMANDE_AUTO) }
                 if (charge) afficherPortail() else verifier(auto)
             }
         }
         if (Vpn.installe(this)) {
             if (Vpn.autorise(this) && Vpn.actif(this) && tunnel.isNotEmpty())
-                l.bouton("Déconnecter le VPN") { Vpn.commander(this, tunnel, false); dire("Demande envoyée à WireGuard."); charge = false; fil.postDelayed({ if (!isDestroyed) verifier(false) }, 1500) }
-            l.bouton("Ouvrir WireGuard") { attendWireGuard = Vpn.ouvrir(this) }
+                l.bouton("Déconnecter le VPN") { Vpn.commander(this, tunnel, false); enConfig = false; dire("Demande envoyée à WireGuard."); fil.postDelayed({ if (!isDestroyed) verifier(false) }, 1500) }
+            l.bouton("Ouvrir WireGuard") { enConfig = false; Vpn.ouvrir(this) }
         }
         l.bouton("Chercher une mise à jour") { chercherMiseAJour(true) }
         l.addView(texte("Version $version", 14f, DOUX).apply { setPadding(0, dp(16), 0, 0) })
