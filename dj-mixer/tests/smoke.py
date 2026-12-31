@@ -5,7 +5,7 @@
 Each check prints PASS or FAIL; the script exits with 1 if any check fails, which stops the publish.
 The test tracks are generated here (no files to download, no network needed).
 """
-import asyncio, json, math, os, struct, sys, tempfile, wave
+import asyncio, json, math, os, struct, sys, tempfile, urllib.parse, wave
 from playwright.async_api import async_playwright
 
 URL = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8765/dj-mixer/'
@@ -210,6 +210,37 @@ async def main():
             gaps.append(await p4.evaluate("Math.round(document.querySelector('.deck').getBoundingClientRect().top-document.querySelector('.wov').getBoundingClientRect().bottom)"))
         check('no empty band above the decks in All on a very large screen', gaps[2] == gaps[0] and gaps[1] > gaps[0] and not errs4, gaps)
         await c4.close()
+
+        # a pasted list of tracks saved as Navidrome playlists (fake server)
+        c5, p5, errs5 = await page(br, 1280, 900)
+        lib = [('1', 'September', 'Earth, Wind & Fire'), ('2', "J't'emmène au vent", 'Louise Attaque'), ('3', 'Faith', 'Limp Bizkit'),
+               ('4', 'Thriller (Live)', 'Michael Jackson'), ('5', 'Thriller', 'Michael Jackson'), ('6', 'Toxic', 'Britney Spears')]
+        saved = []
+        async def fake(route):
+            u = urllib.parse.urlparse(route.request.url)
+            body = {'status': 'ok', 'version': '1.16.1'}
+            if 'search3' in u.path:
+                q = urllib.parse.parse_qs(u.query)
+                body['searchResult3'] = {'song': [dict(id=i, title=t, artist=a, duration=200) for i, t, a in lib] if q.get('songOffset') == ['0'] else []}
+            elif 'getPlaylists' in u.path:
+                body['playlists'] = {'playlist': [{'id': 'old', 'name': 'NIGHT', 'owner': 'me', 'songCount': 9}, {'id': 'x', 'name': 'PARTY', 'owner': 'other'}]}
+            elif 'createPlaylist' in u.path:
+                saved.append({k: v for k, v in urllib.parse.parse_qs(route.request.post_data).items() if k in ('name', 'playlistId', 'songId')})
+            await route.fulfill(json={'subsonic-response': body}, headers={'Access-Control-Allow-Origin': '*'})
+        await p5.route('http://navi.test/**', fake)
+        p5.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
+        await p5.evaluate("""()=>{for(const [i,v] of Object.entries({stype:'sub',surl:'http://navi.test',suser:'me',spass:'x'}))document.getElementById(i).value=v;document.getElementById('sform').requestSubmit()}""")
+        await p5.wait_for_function("document.getElementById('sstat').textContent.startsWith('Connected')", timeout=15000)
+        await p5.evaluate("""()=>{document.getElementById('spdlg').hidden=false;
+          document.getElementById('sptxt').value='*PARTY — 3 h*\\n1. September — Earth, Wind & Fire\\n2. J’t’emmène au vent — Louise Attaque\\n3. Faith — George Michael\\n\\n*NIGHT*\\n1. Thriller — Michael Jackson\\n2. Toxic — Britney Spears';
+          document.getElementById('spgo').click()}""")
+        await p5.wait_for_function("document.getElementById('spst').textContent.startsWith('Found')", timeout=15000)
+        found = await p5.evaluate("document.getElementById('spst').textContent")
+        await p5.evaluate("document.getElementById('spsave').click()")
+        await p5.wait_for_function("/^(Saved|Could)/.test(document.getElementById('spst').textContent)", timeout=15000)
+        check('track list saved as Navidrome playlists (right artist, studio version, order kept)', found.startswith('Found 4 of 5') and not errs5
+              and saved == [{'name': ['PARTY'], 'songId': ['1', '2']}, {'playlistId': ['old'], 'songId': ['5', '6']}], [found, saved, errs5])
+        await c5.close()
 
         check('no JavaScript errors', not errs and not errs2, errs + errs2)
         await br.close()

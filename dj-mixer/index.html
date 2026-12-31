@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DJ mixer v3.24.2</title>
+<title>DJ mixer v3.25</title>
 <meta name="djv" content="__DJV__">
 <script>
 /* ===== 3.13 log: errors and unusual behaviour, collected from the very first line (Setup › Advanced › Monitor & log) ===== */
@@ -121,7 +121,7 @@ body.edit>[data-pid]{margin-top:14px}
 @media(max-width:900px){.rig{grid-template-columns:minmax(0,1fr)}.mixer{order:3}}
 </style>
 <header class="top">
-  <div><h1>DJ mixer <small style="font-size:.4em;vertical-align:middle;-webkit-text-fill-color:#ffdf00">v3.24.2</small></h1>
+  <div><h1>DJ mixer <small style="font-size:.4em;vertical-align:middle;-webkit-text-fill-color:#ffdf00">v3.25</small></h1>
   <p>Drop an audio file on each deck (MP3, AAC, OGG, and lossless WAV, FLAC, AIFF, Apple Lossless), or stream from your own music server. Two demo loops made by the page are already loaded so you can try it. Play the <b>Keys</b> synth with its arpeggiator and sequencer, or let <b>Automix</b> (in More on a phone) play a whole playlist, beat-matched, or mix yourself with Sync A / Sync B, the beatbox, the sampler and the effects. Lost? Press the yellow <b>?</b> button, then click any control to see what it does. Microphone, headphones output, streaming and MIDI are at the bottom: they work in the HTML file version only.</p></div>
   <div style="display:flex;align-items:center;gap:16px"><svg class="flag" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true" style="flex:none;border-radius:8px;box-shadow:0 8px 20px -8px #000"><rect width="96" height="68" fill="#00a650"/><path d="M48 7 89 34 48 61 7 34Z" fill="#ffdf00"/><circle cx="48" cy="34" r="16" fill="#002776"/><path d="M33 30c10-4 21-3 31 4" stroke="#fff" stroke-width="3" fill="none"/><g fill="#fff"><circle cx="42" cy="39" r="1.2"/><circle cx="50" cy="42" r="1.2"/><circle cx="55" cy="38" r="1"/><circle cx="45" cy="44" r="1"/></g></svg><svg class="emb emb-wolf" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><defs><linearGradient id="wsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2a52"/><stop offset="1" stop-color="#3a5288"/></linearGradient></defs><rect width="96" height="68" fill="url(#wsky)"/><circle cx="64" cy="24" r="16" fill="#eef3fb"/><circle cx="58" cy="19" r="2.5" fill="#cfd9ea"/><circle cx="70" cy="30" r="1.8" fill="#cfd9ea"/><g fill="#eef3fb"><circle cx="12" cy="10" r="1"/><circle cx="28" cy="18" r="1"/><circle cx="88" cy="8" r="1"/><circle cx="20" cy="30" r=".8"/></g><path d="M0 68V58c8-3 18-4 26-3l6-6 2-9 3-5 1-6 3 3 3-1 5-6 9-6-3 6 3 1-6 5-1 6 2 8 3 7 7 3 1 3c10 2 18 6 26 11Z" fill="#05080f"/></svg><svg class="emb emb-hero" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#1a2350"/><path d="M48 6 76 14v18c0 15-12 25-28 30C32 57 20 47 20 32V14Z" fill="#ff4040" stroke="#ffc531" stroke-width="3"/><path d="m48 20 4.6 9.4 10.4 1.5-7.5 7.3 1.8 10.3L48 43.6l-9.3 4.9 1.8-10.3-7.5-7.3 10.4-1.5Z" fill="#ffc531"/></svg><svg class="emb emb-lightning" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#2a0d0d"/><g stroke="#ff7a2e" stroke-width="3" stroke-linecap="round" opacity=".8"><path d="M8 22h22M4 34h24M10 46h18"/></g><path d="M58 4 34 38h14l-8 26 28-38H54l10-22Z" fill="#ffd21f" stroke="#d81e1e" stroke-width="2" stroke-linejoin="round"/></svg><svg class="emb emb-neon" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#120630"/><defs><linearGradient id="nsun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe14d"/><stop offset="1" stop-color="#ff3fd2"/></linearGradient></defs><circle cx="48" cy="34" r="20" fill="url(#nsun)"/><g fill="#120630"><rect x="26" y="34" width="44" height="2"/><rect x="26" y="40" width="44" height="3"/><rect x="26" y="47" width="44" height="4"/></g><path d="M0 54h96M0 60h96M48 54 20 68M48 54 76 68M48 54v14" stroke="#22e3ff" stroke-width="1.5"/></svg><svg class="emb emb-ocean" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#063845"/><circle cx="70" cy="18" r="9" fill="#ffd38a"/><path d="M0 40c12-8 24-8 36 0s24 8 36 0 18-6 24-4v32H0Z" fill="#2ee6c5"/><path d="M0 50c12-7 24-7 36 0s24 7 36 0 18-5 24-3v21H0Z" fill="#0f8f9c"/></svg><svg class="emb emb-sunset" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><defs><linearGradient id="ssky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b1f6b"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs><rect width="96" height="68" fill="url(#ssky)"/><circle cx="48" cy="44" r="16" fill="#ffc857"/><rect y="44" width="96" height="24" fill="#33143e"/><path d="M14 52h20M58 56h24M30 62h36" stroke="#ff8a3d" stroke-width="2" stroke-linecap="round"/></svg><svg class="emb emb-forest" width="96" height="68" viewBox="0 0 96 68" aria-hidden="true"><rect width="96" height="68" fill="#14301d"/><circle cx="76" cy="16" r="7" fill="#ffd27a"/><g fill="#8ee05a"><path d="M20 62 32 18l12 44Z"/><path d="M44 62 54 28l10 34Z" opacity=".8"/></g><g fill="#2f6a3d"><path d="M60 62 72 24l12 38Z"/><path d="M2 62 12 32l10 30Z"/></g><rect y="60" width="96" height="8" fill="#0b1a10"/></svg>
   <label class="thm"><span class="lbl">Theme</span><select id="skin" aria-label="Color theme"><option value="brazil">Brazil</option><option value="dark">Dark</option><option value="wolf">Wolf (moonlit night)</option><option value="hero">Hero (red &amp; gold)</option><option value="lightning">Lightning (speed)</option><option value="neon">Neon</option><option value="ocean">Ocean</option><option value="sunset">Sunset</option><option value="forest">Forest</option></select></label>
@@ -3114,6 +3114,19 @@ function sErr(t){$('#smsg').textContent=t;$('#smsg').classList.add('show')}
 function netErr(e){const https=location.protocol==='https:'&&/^http:/i.test(SS.url);
   return e&&e.name==='TypeError'?(https?"Blocked: this page is served over HTTPS and your server address is HTTP. Use the HTML file version of the mixer, opened directly in Chrome.":"Couldn't reach the server. Check the address and that the server is running. Inside Claude, pages can't reach other servers: use the HTML file version opened in Chrome. The server also has to allow requests from other web pages (CORS)."):String(e&&e.message||e)}
 async function sJSON(path,opt={}){const r=await fetch(sBase()+path,opt);if(!r.ok)throw new Error('Server answered '+r.status+(r.status===401?' (wrong username or password?)':''));return r.json()}
+/* every track of a Navidrome / Subsonic server (short fields only), kept 5 minutes; used to match a list of tracks */
+let subAllC=null;
+async function subAll(tick){const key=SS.url+'|'+SS.user;if(subAllC&&subAllC.key===key&&Date.now()-subAllC.at<3e5)return subAllC.list;
+  const list=[],seen=new Set();for(let off=0;;){const r=await subCall('search3.view',{query:'',songCount:500,songOffset:off,artistCount:0,albumCount:0}),xs=(r.searchResult3||{}).song||[];let n=0;
+    xs.forEach(x=>{if(seen.has(x.id))return;seen.add(x.id);n++;list.push({id:x.id,t:x.title||'',ar:x.displayArtist||x.artist||'',al:x.album||'',d:x.duration||0,g:x.genre||'',bpm:+x.bpm||0,who:[x.artist,x.displayArtist,x.displayAlbumArtist,x.title,x.path].join(' / '),br:x.bitRate||0})});
+    off+=xs.length;if(tick)tick(list.length);if(!n)break}
+  list.forEach(x=>{const k=bpmMem()['sub:'+x.id];if(k)x.bpm=k;x.bm=!!k;x.cam=keyMem()['sub:'+x.id]||''});
+  if(list.length)subAllC={key,at:Date.now(),list};return list}
+/* my own playlists on the server; save = create, or replace the content of the one with this id. POST: a long list does not fit in an address */
+async function subMine(){const r=await subCall('getPlaylists.view');return((r.playlists||{}).playlist||[]).filter(p=>String(p.owner||'').toLowerCase()===SS.user.toLowerCase())}
+async function subSave(name,ids,id){const b=new URLSearchParams(subQ());b.set(id?'playlistId':'name',id||name);ids.forEach(i=>b.append('songId',i));
+  const sr=(await sJSON('/rest/createPlaylist.view',{method:'POST',body:b}))['subsonic-response'];if(!sr||sr.status!=='ok')throw new Error((sr&&sr.error&&sr.error.message)||'Unexpected answer from the server')}
+window.djSub={on:()=>SS.type==='sub'&&!!SS.t,all:subAll,mine:subMine,save:subSave,err:e=>netErr(e)};
 async function subCall(m,extra){const j=await sJSON('/rest/'+m+'?'+subQ(extra));const sr=j['subsonic-response'];if(!sr||sr.status!=='ok')throw new Error((sr&&sr.error&&sr.error.message)||'Unexpected answer from the server');return sr}
 function sSet(on,label){document.querySelectorAll('.deck .ldb').forEach(b=>{b.title=on?'Browse your music server (or a file on this computer)':'Open an audio file from this computer';b.classList.toggle('srv',on)});$('#sled').className='led '+(on?'on':'');$('#sstat').textContent=on?label:'Not connected';$('#sbrowse').hidden=!on;$('#sout').hidden=!on}
 {const fb=document.getElementById('sfast');if(fb){try{fb.checked=localStorage.getItem('djmix.fast')==='1'}catch(e){}fb.onchange=()=>{try{localStorage.setItem('djmix.fast',fb.checked?'1':'0')}catch(e){}}}}
@@ -5773,10 +5786,30 @@ body.v-big.v-cmp .fxrow .kb.fxx,body.v-big.v-cmp .dfx .kb.fxx{width:40px!importa
  if(window.djHELP)djHELP.push(...[['#aftr','Transition style','How ⇄ Auto, ◀ / ▶ and Automix mix from one track to the next, over the chosen number of beats. Fade: the crossfader glides. Echo out: the outgoing track dissolves into a beat-synced echo. Bass swap: the basslines swap halfway. Stem hand-off: the new track comes in drums first, then bass, music and vocals, using the stems (both decks must be split). Filter sweep: the outgoing track is filtered away while the new one opens up. Brake drop: the outgoing track brakes to a stop, the new one drops on the beat. Reverb wash: the outgoing track dissolves into reverb. Loop roll: the outgoing track loops shorter and shorter, then cuts on the beat. Filter + echo: high-pass sweep with an echo tail. Automix has its own choice (Load › Automix › Transition), including 🎲 Random.']]);
 
  /* ---------- 4. Spotify list import (Exportify CSV or pasted lines), matched to your library and music server ---------- */
- const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s*[\(\[][^\)\]]*[\)\]]/g,' ').replace(/\s+-\s+(\d{4}\s+)?(remaster|remastered|radio edit|single version|original mix|edit|mono|stereo|live|version).*$/,'').replace(/feat\.?.*$|ft\..*$/,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim();
- const toks=s=>new Set(norm(s).split(' ').filter(w=>w.length>1));
- const score=(want,got)=>{const ta=norm(want.t),tb=norm(got.t);let sc=ta===tb?2:(tb.includes(ta)||ta.includes(tb))&&Math.min(ta.length,tb.length)>3?1.2:0;if(!sc)return 0;
-   const A=toks(want.a),B=toks(got.ar||'');if(!A.size)return sc;let hit=0;A.forEach(w=>{if(B.has(w))hit++});return sc+(hit?1+hit/A.size:-0.5)};
+ const flat=s=>String(s||'').replace(/œ/gi,'oe').replace(/æ/gi,'ae').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const core=s=>flat(String(s||'').replace(/[\(\[][^\)\]]*[\)\]]/g,' ').replace(/\s(feat|ft|featuring)\b.*$/i,'').replace(/\s[-–—]\s.*(remaster|version|edit|mix|live|mono|stereo).*$/i,''))||flat(s);
+ const has=(w,t)=>!!w&&(' '+t+' ').includes(' '+w+' '),tight=s=>s.replace(/ /g,'');
+ const AKA={'maitre gims':['gims'],'gims':['maitre gims'],'the jackson 5':['jackson 5','jackson five','jacksons'],'pharrell williams':['pharrell'],'the black eyed peas':['black eyed peas']},AKT={'sexy bitch':['sexy chick']};
+ const like=(a,b)=>{const m=a.length,n=b.length,L=Math.max(m,n);if(Math.min(m,n)<6||Math.abs(m-n)>L*.15)return false;let p=Array.from({length:n+1},(_,i)=>i);
+   for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]<=L*.13};
+ const digits=s=>(s.match(/\d+/g)||[]).join();
+ const prep=x=>{if(x._f!==undefined)return x;const f=flat(x.t),c=core(x.t);return Object.assign(x,{_f:f,_c:c,_a:flat(x.ar),_w:flat(x.who||(x.ar||'')+' '+(x.t||'')),_g:[tight(c),tight(f)],_n:digits(f)})};
+ const rest=()=>new Promise(r=>setTimeout(r));
+ /* the best version of one wanted track among songs: the title must match and so must the artist; studio version first, then the best bitrate.
+    near = same title but another artist (or karaoke, instrumental…): shown, never taken */
+ async function pick(w,songs,exact){const c=core(w.t),f=flat(w.t),ws=[...new Set([c,f,...(AKT[c]||[])])],wt=ws.map(tight),who=flat(w.a);if(!f)return{};
+   const names=String(w.a||'').split(/\s+(?:ft|feat)\.?\s+|,\s+|\s+&\s+|\s+x\s+/i).map(flat).filter(Boolean).map(n=>[n,...(AKA[n]||[])]);
+   const rx=(/\(([^)]*remix)\)/i.exec(w.t)||/[,(]\s*([^,()]*remix)\b/i.exec(w.a||'')||[])[1];
+   const dg=ws.map(digits),run=async fuzzy=>{let best=null,near=null,n=0,t0=performance.now();for(const s of songs){if(!(++n&63)&&performance.now()-t0>12){await rest();t0=performance.now()}prep(s);const g=s._g;
+       let t=wt.some(x=>g.includes(x))?1:ws.some(x=>has(x,s._f))?.9:fuzzy&&wt.some((x,i)=>dg[i]===s._n&&g.some(y=>like(x,y)))?.88:0;if(!t)continue;
+       const a=!who||has(who,s._w)?1:names.filter(ns=>ns.some(n=>has(n,s._w)||like(tight(n),tight(s._a)))).length/names.length;
+       const al=s._f+' '+flat(s.al);if(!a||/\b(karaoke|tribute|instrumental|made famous|in the style of|cover version|8d|sped up|nightcore|a ?capp?ella)\b/.test(al)||(s.d&&s.d<60)){if(t===1&&!near)near=s;continue}
+       const alt=/\b(live|remix|rmx|acoustic|acoustique|demo|extended|megamix|medley|mashup|bootleg|concert|unplugged|slowed|mix|edit)\b/.exec(s._f)||/\b(live|concert|unplugged)\b/.exec(al);
+       const ok=rx?has(flat(rx),s._f):!alt,k=[rx&&ok?1:0,t===1?1:0,ok?1:0,a,t,s.br||0];
+       let d=best?0:1;if(best)for(let i=0;i<k.length&&!d;i++)d=k[i]-best.k[i];if(d>0)best={k,s,note:ok?'':rx?'not the '+rx:alt[1]}}
+     return{best,near}};
+   let r=await run(false);if(!r.best&&!exact){const z=await run(true);r={best:z.best,near:r.near||z.near}}
+   return{s:r.best&&r.best.s,note:r.best?r.best.note:'',near:r.near}}
  function csvRows(txt){const rows=[];let row=[],f='',q=false;for(let i=0;i<txt.length;i++){const ch=txt[i];
      if(q){if(ch==='"'){if(txt[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
      else if(ch==='"')q=true;else if(ch===','){row.push(f);f=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&txt[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x.trim()))rows.push(row);row=[]}else f+=ch}
@@ -5786,20 +5819,22 @@ body.v-big.v-cmp .fxrow .kb.fxx,body.v-big.v-cmp .dfx .kb.fxx{width:40px!importa
    if(/track name|title/.test(head)&&/artist/.test(head)&&head.includes(',')){const rows=csvRows(txt),h=rows[0].map(x=>x.toLowerCase().trim());
      const ti=h.findIndex(x=>x==='track name'||x==='title'||x==='name'||x==='track'),ai=h.findIndex(x=>x.startsWith('artist'));
      return rows.slice(1).map(r=>({t:(r[ti]||'').trim(),a:(r[ai]||'').split(/[;,]/)[0].trim()})).filter(x=>x.t)}
-   return lines.map(l=>{l=l.replace(/^\s*\d+[\.\)]\s*/,'').trim();if(/open\.spotify\.com|spotify:/.test(l))return{t:'',a:'',link:true};
-     let m=l.split(/\s+[–—-]\s+/);if(m.length>=2)return{a:m[0].trim(),t:m.slice(1).join(' - ').trim()};m=/^(.*)\s+by\s+(.*)$/i.exec(l);if(m)return{t:m[1].trim(),a:m[2].trim()};return{t:l,a:''}}).filter(x=>x.t||x.link)}
- const dlg=document.createElement('div');dlg.id='spdlg';dlg.hidden=true;dlg.innerHTML=`<div class="spbox" role="dialog" aria-label="Import a Spotify playlist">
-   <div class="sph"><h2>Import a Spotify playlist</h2><button type="button" id="spx" aria-label="Close">✕</button></div>
-   <p class="lbl">The track list comes from Spotify; the music comes from your library and your music server (Spotify does not let other apps play its audio).<br>
-   1. On <a href="https://exportify.net" target="_blank" rel="noopener">exportify.net</a> (free), sign in with Spotify and export the playlist (CSV).<br>2. Choose that file, or paste lines like <i>Artist – Title</i>.</p>
+   let sec='';return lines.map(l=>{const hd=/^\s*(?:\*+(\S.*\S)\*+|#+\s+(\S.*))\s*$/.exec(l);if(hd){sec=(hd[1]||hd[2]).replace(/\*/g,'').replace(/\s+[–—-]\s+\d+\s*(h|min).*$/i,'').trim();return{t:''}}l=l.replace(/^\s*\d+[\.\)]\s*/,'').trim();if(/open\.spotify\.com|spotify:/.test(l))return{t:'',a:'',link:true};const sc=sec;return Object.assign((()=>{
+     let m=l.split(/\s+[–—-]\s+/);if(m.length>=2)return{a:m[0].trim(),t:m.slice(1).join(' - ').trim(),sw:{t:m.slice(0,-1).join(' - ').trim(),a:m[m.length-1].trim()}};m=/^(.*)\s+by\s+(.*)$/i.exec(l);if(m)return{t:m[1].trim(),a:m[2].trim()};return{t:l,a:''}})(),{sec:sc})}).filter(x=>x.t||x.link)}
+ const dlg=document.createElement('div');dlg.id='spdlg';dlg.hidden=true;dlg.innerHTML=`<div class="spbox" role="dialog" aria-label="Import a list of tracks">
+   <div class="sph"><h2>Import a list of tracks</h2><button type="button" id="spx" aria-label="Close">✕</button></div>
+   <p class="lbl">Paste a list, one track per line: <i>Artist – Title</i> or <i>Title – Artist</i>, numbered or not. A line like <i>*Party*</i> or <i># Party</i> starts a new playlist. The music comes from your library and your music server.<br>
+   From Spotify: on <a href="https://exportify.net" target="_blank" rel="noopener">exportify.net</a> (free), sign in with Spotify and export the playlist (CSV), then choose that file.</p>
    <div class="sprow"><button type="button" id="spfile">Choose CSV file…</button><input type="file" id="spf" accept=".csv,.txt,text/csv,text/plain" hidden><button type="button" id="spgo" class="topbtn">Find the tracks</button></div>
    <textarea id="sptxt" rows="5" placeholder="Daft Punk – One More Time&#10;Fred again.. – Delilah (pull me out of this)"></textarea>
    <div id="spst" class="lbl" role="status"></div><div id="spres" class="spres"></div>
-   <div class="sprow"><button type="button" id="spadd" class="topbtn" disabled>Add found tracks to the playlist</button><button type="button" id="spcopy" disabled>Copy the missing list</button></div></div>`;
+   <div class="sprow"><button type="button" id="spadd" class="topbtn" disabled>Add found tracks to the playlist</button><button type="button" id="spcopy" disabled>Copy the missing list</button></div>
+   <div class="sprow" id="spnav" hidden><input id="spname" type="text" maxlength="80" placeholder="Playlist name" aria-label="Playlist name"><button type="button" id="spsave" class="topbtn">Save to Navidrome</button></div></div>`;
  document.body.append(dlg);
  const css=document.createElement('style');css.textContent=`#spdlg{position:fixed;inset:0;z-index:85;background:rgba(1,10,30,.72);display:grid;place-items:center;padding:12px}#spdlg[hidden]{display:none}
  .spbox{width:min(640px,100%);max-height:90vh;overflow:auto;background:var(--body);border-radius:16px;padding:16px;border-top:5px solid #1db954;display:grid;gap:10px;box-shadow:0 30px 60px -20px #000}
  .sph{display:flex;align-items:center;gap:10px}.sph h2{margin:0;flex:1;font-size:20px}.spbox a{color:#1db954}.sprow{display:flex;flex-wrap:wrap;gap:8px}
+ #spname{flex:1;min-width:160px;min-height:40px;background:var(--well);color:var(--print);border:1px solid var(--line);border-radius:8px;padding:0 10px;font:14px Sora,sans-serif}#spnav[hidden],#spname[hidden]{display:none}.spsec{font-weight:700;padding:8px 8px 2px}
  #sptxt{width:100%;background:var(--well);color:var(--print);border:1px solid var(--line);border-radius:8px;padding:8px;font:14px/1.4 Sora,sans-serif}
  .spres{display:grid;gap:3px;max-height:40vh;overflow:auto}.spr{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px 8px;border-radius:8px;background:var(--well);font-size:13px}
  .spr b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spr small{color:var(--dim)}.spr .ok{color:#00d26a}.spr .no{color:#ff6b6b}
@@ -5831,22 +5866,38 @@ body.v-big.v-cmp .fxrow .kb.fxx,body.v-big.v-cmp .dfx .kb.fxx{width:40px!importa
    const st=G('spst'),res=G('spres');found=[];res.innerHTML='';G('spadd').disabled=true;G('spcopy').disabled=true;
    if(!want.length){st.textContent=links?'Spotify links cannot be read here: export the playlist as CSV on exportify.net instead.':'Nothing to look for: choose a CSV file or paste lines like “Artist – Title”.';return}
    let lib=[];try{lib=window.djLibAll?await djLibAll():[]}catch(e){}
-   const srv=sOn();
-   st.textContent='Looking for '+want.length+' track'+(want.length>1?'s':'')+' in your library'+(srv?' and on your music server':'')+'…';
+   const srv=sOn(),sub=!!(window.djSub&&djSub.on());let all=[],bad='';G('spnav').hidden=true;G('spgo').disabled=true;
+   try{
+   if(sub){st.textContent='Reading your music server…';try{all=await djSub.all(n=>{st.textContent='Reading your music server… '+n+' tracks'})}catch(e){bad=djSub.err(e)}}
+   const L=lib.map(r=>prep({t:r.t,ar:r.ar,rec:r}));
+   /* which way round is the list? the order that finds more of its first tracks wins */
+   const two=want.filter(w=>w.sw).slice(0,15);let na=0,nb=0;const pool=L.concat(all);for(const w of two){if((await pick(w,pool,1)).s)na++;if((await pick(w.sw,pool,1)).s)nb++}
+   if(srv&&!sub&&na===nb)for(const w of two.slice(0,5)){try{if((await pick(w,await sFind(w.t))).s)na++;if((await pick(w.sw,await sFind(w.sw.t))).s)nb++}catch(e){}}
+   if(nb>na)want.forEach(w=>{if(w.sw){w.t=w.sw.t;w.a=w.sw.a}});
    const rows=[];
-   for(let n=0;n<want.length;n++){const w=want[n];let best=null,bs=0;
-     lib.forEach(r=>{const s=score(w,{t:r.t,ar:r.ar});if(s>bs){bs=s;best={lib:r}}});
-     if(bs<2.5&&srv){try{const q=(w.t+' '+(w.a||'')).trim();const xs=await sFind(norm(w.t)+(w.a?' '+norm(w.a).split(' ')[0]:''));xs.forEach(x=>{const s=score(w,x);if(s>bs){bs=s;best={srv:x}}});if(!best||bs<1.5){const ys=await sFind(norm(w.t));ys.forEach(x=>{const s=score(w,x);if(s>bs){bs=s;best={srv:x}}})}}catch(e){}}
-     const ok=best&&bs>=1.5;rows.push({w,best:ok?best:null});if(ok)found.push(best);
-     st.textContent='Looking… '+(n+1)+' / '+want.length+' · found '+found.length}
-   res.innerHTML=rows.map(r=>`<div class="spr"><span class="${r.best?'ok':'no'}">${r.best?'✓':'✗'}</span><div><b>${esc((r.w.a?r.w.a+' – ':'')+r.w.t)}</b>${r.best?`<small> → ${esc(r.best.lib?'library: '+(r.best.lib.ar?r.best.lib.ar+' – ':'')+r.best.lib.t:'server: '+(r.best.srv.ar?r.best.srv.ar+' – ':'')+r.best.srv.t)}</small>`:''}</div><span class="lbl">${r.best?(r.best.lib?'Library':'Server'):'Missing'}</span></div>`).join('');
+   for(let n=0;n<want.length;n++){const w=want[n],l=await pick(w,L);let v={};
+     if(sub)v=await pick(w,all);else if(srv&&!l.s)try{v=await pick(w,await sFind(w.t))}catch(e){bad=String(e&&e.message||e)}
+     const best=l.s?{lib:l.s.rec}:v.s?{srv:v.s}:null;rows.push({w,best,nd:v.s||null,note:l.s?l.note:v.note,near:l.near||v.near});if(best)found.push(best);
+     if(n%4===3||n===want.length-1){st.textContent='Looking… '+(n+1)+' / '+want.length+' · found '+found.length;await new Promise(r=>setTimeout(r))}}
+   const wn=w=>esc((w.a?w.a+' – ':'')+w.t),gn=x=>esc((x.ar?x.ar+' – ':'')+x.t);let cur='';
+   res.innerHTML=rows.map(r=>{const h=r.w.sec&&r.w.sec!==cur?`<div class="spsec">${esc(cur=r.w.sec)}</div>`:'';return h+`<div class="spr"><span class="${r.best?'ok':'no'}">${r.best?'✓':'✗'}</span><div><b>${wn(r.w)}</b>${r.best?`<small> → ${r.best.lib?'library: '+gn(r.best.lib):'server: '+gn(r.best.srv)}${r.note?' ('+esc(r.note)+')':''}</small>`:r.near?`<small> not taken: ${gn(r.near)}</small>`:''}</div><span class="lbl">${r.best?(r.best.lib?'Library':'Server'):'Missing'}</span></div>`}).join('');
+   /* save as Navidrome playlists: one per section, or one with the name typed */
+   const secs=[...new Set(rows.map(r=>r.w.sec||''))],groups=secs.map(n=>({n,ids:rows.filter(r=>(r.w.sec||'')===n&&r.nd).map(r=>r.nd.id)})).filter(g=>g.ids.length),ask=groups.some(g=>!g.n);
+   G('spnav').hidden=!sub||!groups.length;G('spname').hidden=!ask;G('spsave').textContent='Save to Navidrome'+(groups.length>1?' ('+groups.length+' playlists)':'');G('spsave').disabled=false;
+   G('spsave').onclick=async()=>{const nm=G('spname').value.trim();if(ask&&!nm){st.textContent='Type a name for the playlist first.';G('spname').focus();return}
+     G('spsave').disabled=true;const done=[];
+     try{const mine=await djSub.mine(),jobs=groups.map(g=>{const n=g.n||nm;return{n,ids:g.ids,old:mine.find(p=>p.name===n)}}),olds=jobs.filter(j=>j.old);
+       if(olds.length&&!confirm('Already on your server: '+olds.map(j=>'“'+j.n+'” ('+(j.old.songCount||0)+' tracks)').join(', ')+'.\nReplace the content?')){st.textContent='Nothing saved.';return}
+       for(const j of jobs){st.textContent='Saving “'+j.n+'”…';await djSub.save(j.n,j.ids,j.old&&j.old.id);done.push('“'+j.n+'” ('+j.ids.length+' tracks)')}
+       st.textContent='Saved to Navidrome: '+done.join(', ')+'.'}
+     catch(e){st.textContent=(done.length?'Saved: '+done.join(', ')+'. ':'')+'Could not save: '+djSub.err(e)}finally{G('spsave').disabled=false}};
    const miss=rows.filter(r=>!r.best);G('spcopy').disabled=!miss.length;G('spcopy').onclick=async()=>{try{await navigator.clipboard.writeText(miss.map(r=>(r.w.a?r.w.a+' – ':'')+r.w.t).join('\n'));st.textContent='Missing list copied.'}catch(e){st.textContent='Could not copy: select the list and copy it by hand.'}};
    G('spadd').disabled=!found.length;
-   st.textContent='Found '+found.length+' of '+want.length+(miss.length?' · '+miss.length+' missing'+(srv?'':' (connect your music server to search it too)'):'')+(links?' · '+links+' Spotify link'+(links>1?'s':'')+' skipped':'')};
+   st.textContent='Found '+found.length+' of '+want.length+(miss.length?' · '+miss.length+' missing'+(srv?'':' (connect your music server to search it too)'):'')+(links?' · '+links+' Spotify link'+(links>1?'s':'')+' skipped':'')+(bad?' · Server: '+bad:'')}finally{G('spgo').disabled=false}};
  G('spadd').onclick=()=>{if(!window.djAmAdd||!found.length)return;const items=found.map(b=>b.lib?{file:new File([b.lib.blob],b.lib.name||b.lib.t||'track'),name:(b.lib.ar?b.lib.ar+' — ':'')+b.lib.t,libId:b.lib.id,ar:b.lib.ar,ti:b.lib.t}:{srv:b.srv});
    const n=djAmAdd(items);G('spst').textContent=n?'Added '+n+' track'+(n>1?'s':'')+' to the playlist.':'These tracks are already in the playlist.';G('spadd').disabled=true};
- {const lb=G('amlib');if(lb){const b=document.createElement('button');b.type='button';b.id='amspot';b.textContent='+ From Spotify list';b.title='Import a Spotify playlist (exported as CSV, or pasted) and find its tracks in your library and on your music server';b.onclick=()=>{dlg.hidden=false};lb.after(b)}}
- if(typeof T!=='undefined')T.push({id:'amspot',g:'Playlist',l:'Import a Spotify list',kind:'btn',fn:()=>{dlg.hidden=false}});
+ {const lb=G('amlib');if(lb){const b=document.createElement('button');b.type='button';b.id='amspot';b.textContent='+ From a track list';b.title='Paste a list of tracks (or a Spotify CSV), find them in your library and on your music server, and save them as Navidrome playlists';b.onclick=()=>{dlg.hidden=false};lb.after(b)}}
+ if(typeof T!=='undefined')T.push({id:'amspot',g:'Playlist',l:'Import a track list',kind:'btn',fn:()=>{dlg.hidden=false}});
 
  /* ---------- 5. beat-aligned waveforms of both decks ---------- */
  const wov=document.createElement('section');wov.className='wov';wov.setAttribute('aria-label','Both decks on the same beat scale: when the beat lines match, the decks are in phase');
