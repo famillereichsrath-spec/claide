@@ -5,7 +5,7 @@ const fs=require('fs'),path=require('path'),s=fs.readFileSync(path.join(__dirnam
 const cut=(a,b)=>{const i=s.indexOf(a);return s.slice(i,s.indexOf(b,i))};
 const SR=48000;global.sampleRate=SR;global.currentTime=0;let Proc;
 global.AudioWorkletProcessor=class{constructor(){this.port={postMessage(){}}}};global.registerProcessor=(n,c)=>{if(n==='deck-proc')Proc=c};
-(0,eval)(cut('class Shifter{','/* ---------- 3.23')+cut('class KeyLock{','/* ---------- deck: sample')+'\nglobalThis.Shifter=Shifter;globalThis.KeyLock=KeyLock;');
+(0,eval)(cut('class Shifter{','/* ---------- 3.23')+cut('class RushGuard{','class KeyLock')+cut('class KeyLock{','/* ---------- deck: sample')+'\nglobalThis.Shifter=Shifter;globalThis.KeyLock=KeyLock;globalThis.RushGuard=RushGuard;');
 (0,eval)(cut('/* runs on the audio thread','</script>'));
 const beat=SR/2,N=SR*30,kick=new Float32Array(N),tone=new Float32Array(N);
 for(let i=0;i<N;i++)tone[i]=0.12*Math.sin(2*Math.PI*440*i/SR);

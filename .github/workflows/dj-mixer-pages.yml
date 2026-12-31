@@ -63,6 +63,9 @@ jobs:
           (cd _site && python -m http.server 8765 >/dev/null 2>&1 &)
           sleep 2
           python dj-mixer/tests/smoke.py http://localhost:8765/dj-mixer/
+      - name: Test du retour d'arrière-plan (pas d'avance rapide après une autre appli)
+        timeout-minutes: 3
+        run: python dj-mixer/tests/background.py http://localhost:8765/dj-mixer/
       - name: Test de l'horloge MIDI envoyée par le DJ mixer
         timeout-minutes: 3
         run: python dj-mixer/tests/clock.py http://localhost:8765/dj-mixer/
