@@ -1,5 +1,7 @@
 # Publie dj-mixer/, fm1-controller/ et piano/ sur GitHub Pages à chaque modification sur main (ou via Actions › Run workflow).
-# Adresses : https://famillereichsrath-spec.github.io/claide/dj-mixer/ et .../claide/fm1-controller/ et .../claide/piano/
+# Adresses : https://famillereichsrath-spec.github.io/claide/dj-mixer/, .../claide/fm1-controller/ et .../claide/piano/
+# Chaque appli est indépendante (voir .github/pages.py) : elle n'est testée que si elle a changé, et si ses tests
+# échouent, sa version en ligne est gardée pendant que les autres sont publiées. Le passage est alors marqué en échec à la fin.
 # La version (date et heure de Paris) est écrite dans index.html et sw.js au moment de la publication :
 # le bouton ⟳ Update de l'appli installée, et le fichier téléchargé, s'en servent pour proposer la mise à jour.
 name: dj-mixer pages
@@ -7,8 +9,13 @@ name: dj-mixer pages
 on:
   push:
     branches: [main]
-    paths: ["dj-mixer/**", "fm1-controller/**", "piano/**", ".github/workflows/dj-mixer-pages.yml"]
+    paths: ["dj-mixer/**", "fm1-controller/**", "piano/**", ".github/pages.py", ".github/workflows/dj-mixer-pages.yml"]
   workflow_dispatch:
+    inputs:
+      tout:
+        description: "Tester toutes les applis, même celles qui n'ont pas changé"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -24,38 +31,12 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.pages.outputs.page_url }}dj-mixer/
+      url: ${{ steps.pages.outputs.base_url }}/dj-mixer/
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # l'historique sert à savoir quelles applis ont changé
 
-      - name: Préparer le site
-        run: |
-          V=$(TZ=Europe/Paris date +%Y-%m-%d-%H%M)
-          mkdir -p _site/dj-mixer
-          cp dj-mixer/index.html dj-mixer/sw.js dj-mixer/manifest.webmanifest dj-mixer/*.png \
-             dj-mixer/lame.min.js dj-mixer/LICENSE-lamejs.txt _site/dj-mixer/
-          mkdir -p _site/dj-mixer/v3 && cp dj-mixer/v3/index.html _site/dj-mixer/v3/
-          sed -i "s/__DJV__/$V/g" _site/dj-mixer/index.html _site/dj-mixer/sw.js
-          grep -q "content=\"$V\"" _site/dj-mixer/index.html
-          grep -q "'$V'" _site/dj-mixer/sw.js
-          # le contrôleur FM-1, avec la même version
-          mkdir -p _site/fm1-controller
-          cp fm1-controller/index.html fm1-controller/sw.js fm1-controller/manifest.webmanifest fm1-controller/*.png _site/fm1-controller/
-          sed -i "s/__FMV__/$V/g" _site/fm1-controller/index.html _site/fm1-controller/sw.js
-          grep -q "content=\"$V\"" _site/fm1-controller/index.html
-          grep -q "'$V'" _site/fm1-controller/sw.js
-          # l'appli pour apprendre le piano, avec la même version
-          mkdir -p _site/piano
-          cp piano/index.html piano/sw.js piano/manifest.webmanifest piano/mutopia.json piano/*.png _site/piano/
-          sed -i "s/__PIV__/$V/g" _site/piano/index.html _site/piano/sw.js
-          grep -q "content=\"$V\"" _site/piano/index.html
-          grep -q "'$V'" _site/piano/sw.js
-          # la racine du site renvoie vers l'appli
-          printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=dj-mixer/"><title>claide</title><a href="dj-mixer/">DJ mixer</a>\n' > _site/index.html
-          touch _site/.nojekyll
-          echo "Version publiée : $V"
-
-      # tests automatiques : si un seul échoue, la nouvelle version n'est pas publiée (l'ancienne reste en ligne)
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -63,29 +44,11 @@ jobs:
         run: |
           pip install playwright==1.49.1
           python -m playwright install --with-deps chromium
-      - name: Tests de l'appli (lecture, fondu, boucles, grille, split cue, visualisation, bibliothèque, sauvegarde)
-        timeout-minutes: 10
-        run: |
-          (cd _site && python -m http.server 8765 >/dev/null 2>&1 &)
-          sleep 2
-          python dj-mixer/tests/smoke.py http://localhost:8765/dj-mixer/
-      - name: Test du retour d'arrière-plan (pas d'avance rapide après une autre appli)
-        timeout-minutes: 3
-        run: python dj-mixer/tests/background.py http://localhost:8765/dj-mixer/
-      - name: Test de l'horloge MIDI envoyée par le DJ mixer
-        timeout-minutes: 3
-        run: python dj-mixer/tests/clock.py http://localhost:8765/dj-mixer/
-      - name: Tests du contrôleur FM-1 (USB, Bluetooth, synchro, horloge MIDI, séquenceur, enregistreur, éditeur de son, générateur, clavier en gamme)
-        timeout-minutes: 5
-        run: python fm1-controller/tests/smoke.py http://localhost:8765/fm1-controller/
-      - name: Test de l'appli piano (clavier MIDI simulé, score, fausses notes)
-        timeout-minutes: 4
-        run: python piano/tests/smoke.py http://localhost:8765/piano/
-      - name: Test du verrou de tonalité (temps réguliers, bonne hauteur)
-        run: node dj-mixer/tests/keylock.js
-      - name: Test de performance (changements de morceau, effets, 3 effets, filtres, arp, séquenceur, beatbox, transitions, Panic)
-        timeout-minutes: 15
-        run: python dj-mixer/tests/perf.py http://localhost:8765/dj-mixer/
+
+      - name: Tester les applis modifiées et préparer le site
+        id: site
+        timeout-minutes: 50
+        run: python .github/pages.py ${{ inputs.tout && '--tout' || '' }}
 
       - id: pages
         uses: actions/configure-pages@v5
@@ -95,7 +58,12 @@ jobs:
           path: _site
 
       - name: Attendre que GitHub enregistre le paquet du site (évite « No artifacts named github-pages »)
-
         run: sleep 20
 
       - uses: actions/deploy-pages@v4
+
+      - name: Signaler les applis dont les tests ont échoué
+        if: steps.site.outputs.rates != ''
+        run: |
+          echo "::error::Site publié, mais ces applis gardent leur ancienne version : ${{ steps.site.outputs.rates }}"
+          exit 1
