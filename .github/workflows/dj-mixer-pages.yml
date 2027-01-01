@@ -46,7 +46,7 @@ jobs:
           grep -q "'$V'" _site/fm1-controller/sw.js
           # l'appli pour apprendre le piano, avec la même version
           mkdir -p _site/piano
-          cp piano/index.html piano/sw.js piano/manifest.webmanifest piano/*.png _site/piano/
+          cp piano/index.html piano/sw.js piano/manifest.webmanifest piano/mutopia.json piano/*.png _site/piano/
           sed -i "s/__PIV__/$V/g" _site/piano/index.html _site/piano/sw.js
           grep -q "content=\"$V\"" _site/piano/index.html
           grep -q "'$V'" _site/piano/sw.js

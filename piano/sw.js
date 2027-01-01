@@ -2,7 +2,7 @@
    VERSION est remplacée automatiquement par la date de publication (workflow GitHub Pages). */
 const VERSION = '__PIV__';
 const CACHE = 'piano-' + VERSION;
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'mutopia.json', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Apprendre le piano</title>
-<meta name="claude:search" content="Application pour apprendre le piano avec des notes qui tombent sur un clavier. On choisit un morceau du domaine public ou on importe un fichier MIDI, puis on joue sur l'écran, un clavier MIDI ou un piano écouté au micro. Modes écoute, pas à pas et en rythme, mains séparées, ralenti, boucle, score et mesures à retravailler. Fond bordeaux, notes abricot et bleues.">
+<meta name="claude:search" content="Application pour apprendre le piano avec des notes qui tombent sur un clavier. On choisit un morceau du domaine public (airs connus et projet Mutopia) ou on importe un fichier MIDI, puis on joue sur l'écran, un clavier MIDI ou un piano écouté au micro. Modes écoute, pas à pas, en rythme et entraînement guidé par passages, mains séparées, ralenti, boucle, score et mesures à retravailler. Fond bordeaux, notes abricot et bleues.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="version" content="__PIV__">
 <meta name="theme-color" content="#3b0a17">
@@ -33,6 +33,7 @@ button:disabled{opacity:.45}
 #lib h1{font-size:clamp(32px,7vw,50px)}
 #src{margin:20px 0 6px;max-width:560px}#src button{line-height:1.15}
 #srcMsg{margin:0 0 24px;color:var(--soft);min-height:1.45em;max-width:62ch}
+#flt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}#lvl{flex:0 1 370px}#q{flex:1 1 200px;min-height:44px;border:0;border-radius:10px;padding:0 14px;font:16px Figtree,system-ui,sans-serif;background:var(--ink);color:var(--deep)}#q::placeholder{color:#7a5a60}#q:focus-visible{outline:3px solid var(--l);outline-offset:2px}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:12px}
 .song{display:block;text-align:left;background:var(--deep);padding:0;overflow:hidden;min-height:0}
 .song svg{display:block;width:100%;height:84px;background:var(--felt)}
@@ -48,16 +49,18 @@ button:disabled{opacity:.45}
 <div class="seg" id="src" role="group" aria-label="Je joue avec">
 <button id="sTouch" aria-pressed="true">Écran</button><button id="sMidi" aria-pressed="false">Clavier USB</button><button id="sBle" aria-pressed="false">Bluetooth</button><button id="sMic" aria-pressed="false">Micro</button></div>
 <p id="srcMsg" role="status">Touche les touches à l'écran, ou les lettres d'un clavier d'ordinateur.</p>
-<div id="list"></div>
-<div id="imp"><label>Importer un fichier MIDI<input type="file" id="file" accept=".mid,.midi,audio/midi"></label><p id="impMsg" role="status">Le fichier reste sur cet appareil. Les morceaux fournis sont des airs du domaine public, arrangés pour cette appli.</p></div>
+<div id="flt"><div class="seg" id="lvl" role="group" aria-label="Niveau"><button data-l="0" aria-pressed="true">Tous</button><button data-l="1" aria-pressed="false">Facile</button><button data-l="2" aria-pressed="false">Moyen</button><button data-l="3" aria-pressed="false">Difficile</button></div><input id="q" type="search" placeholder="Titre ou compositeur" aria-label="Chercher un morceau"></div>
+<div id="list"></div><p id="none" hidden>Aucun morceau ne correspond.</p>
+<div id="imp"><label>Importer un fichier MIDI<input type="file" id="file" accept=".mid,.midi,audio/midi"></label><p id="impMsg" role="status">Le fichier reste sur cet appareil. Les morceaux fournis sont du domaine public : airs arrangés pour cette appli, et partitions du projet Mutopia.</p></div>
 </main>
 
 <style>
 #play{height:100%;display:flex;flex-direction:column;background:var(--bg);user-select:none;-webkit-user-select:none}
 #top{display:flex;flex-wrap:wrap;gap:8px;padding:8px 10px;align-items:center}
 #top h2{font-size:19px;flex:1 1 110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#top .seg button{padding:0 11px}#modes{flex:1 1 250px;max-width:360px}#hands{flex:0 1 auto}
+#top .seg button{padding:0 9px}#modes{flex:1 1 320px;max-width:420px}#hands{flex:0 1 auto}
 #quick button{padding:0 14px}#modes button{white-space:nowrap}@media(max-height:480px){#quick{display:none}}
+#coach{display:flex;align-items:center;gap:8px;padding:0 10px 8px}#coach p{flex:1;margin:0;font-size:15px;line-height:1.3}#coach b{display:block}
 #stage{flex:1;position:relative;min-height:150px}#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #bars{display:flex;gap:2px;padding:0 10px 6px}#bars button{flex:1 1 0;min-height:24px;height:24px;padding:0;border-radius:3px;background:var(--felt);position:relative}
 #bars .in{box-shadow:inset 0 -4px var(--ink)}#bars .ok{background:#c9a37a}#bars .ko{background:var(--bad)}#bars .now{background:var(--ink)}
@@ -67,16 +70,17 @@ dialog::backdrop{background:#1a0409c0}
 dialog h2{font-size:26px;margin-bottom:12px}dialog p{margin:0 0 12px}
 dialog button,dialog select{background:#efdfca;color:var(--deep)}dialog button.go,dialog button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
 .line{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}.line>span:first-child{flex:1}
-.step{display:flex;align-items:center;gap:4px}.step output{min-width:58px;text-align:center;font-weight:700}
+.step{display:flex;align-items:center;gap:4px}.step output{min-width:76px;text-align:center;font-weight:700}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.acts button{flex:1 1 auto}
 #rS{font:400 68px/1 "Young Serif",Georgia,serif}
 </style>
 <section id="play" hidden>
 <div id="top"><button id="back" aria-label="Retour aux morceaux">←</button><h2 id="ttl"></h2><button id="opt">Réglages</button><button id="go" class="go">Jouer</button>
-<div class="seg" id="modes" role="group" aria-label="Mode"><button data-m="listen">Écouter</button><button data-m="wait">Pas à pas</button><button data-m="tempo">En rythme</button></div>
+<div class="seg" id="modes" role="group" aria-label="Mode"><button data-m="listen">Écoute</button><button data-m="wait">Pas à pas</button><button data-m="tempo">Rythme</button><button data-m="train">Entraîner</button></div>
 <div class="seg" id="hands" role="group" aria-label="Main"><button data-h="L" aria-label="Main gauche">G</button><button data-h="R" aria-label="Main droite">D</button><button data-h="B" aria-label="Deux mains">G+D</button></div>
 <div class="seg" id="quick" role="group" aria-label="Vitesse"><button id="qD" aria-label="Ralentir">−</button><button id="qO" aria-label="Revenir à 100 %">80 %</button><button id="qU" aria-label="Accélérer">+</button></div></div>
 <div id="bars" aria-label="Mesures"></div>
+<div id="coach" hidden><p id="cT" role="status"></p><button id="cB" aria-label="Étape précédente">←</button><button id="cN" aria-label="Étape suivante">→</button></div>
 <div id="stage"><canvas id="cv" aria-label="Notes qui tombent et clavier"></canvas><div id="tip" role="status"></div></div>
 </section>
 
@@ -86,6 +90,7 @@ dialog button,dialog select{background:#efdfca;color:var(--deep)}dialog button.g
 <div class="line"><span>à la mesure</span><span class="step"><button id="bD" aria-label="Fin plus tôt">−</button><output id="bO"></output><button id="bU" aria-label="Fin plus tard">+</button></span></div>
 <div class="line"><span>Répéter le passage en boucle</span><button id="oLoop"></button></div>
 <div class="line"><span>Accélérer de 5 % quand la boucle est réussie à 90 %</span><button id="oAcc"></button></div>
+<div class="line"><span>Largeur du clavier (au moins celle du passage)</span><span class="step"><button id="kD" aria-label="Moins large">−</button><output id="kO"></output><button id="kU" aria-label="Plus large">+</button></span></div>
 <div class="line"><span>Nom des notes</span><button id="oNames"></button></div>
 <div class="line"><span>Métronome</span><button id="oMetro"></button></div>
 <div class="line"><span>L'appli sonne quand je joue</span><button id="oEcho"></button></div>
@@ -155,7 +160,7 @@ function build(s){const spb=60/s.bpm,r=voice(s.R,'R',spb,s.b,s.id),l=voice(s.L,'
   return{id:s.id,n:s.n,c:s.c,lv:s.lv,notes:r.out.concat(l.out),bars,end:r.end,beat:s.b==1.5?spb/2:spb}}
 
 /* ---------- Lecture d'un fichier MIDI ---------- */
-function parseMidi(buf){const v=new DataView(buf),u=new Uint8Array(buf);let p=0;
+function parseMidi(buf,pick=0){const v=new DataView(buf),u=new Uint8Array(buf);let p=0;
   const s4=()=>String.fromCharCode(...u.subarray(p,p+=4)),u32=()=>{p+=4;return v.getUint32(p-4)},u16=()=>{p+=2;return v.getUint16(p-2)};
   if(u.length<14||s4()!='MThd')throw Error("Ce fichier n'est pas un fichier MIDI.");
   const hl=u32(),h0=p;u16();const nt=u16(),div=u16();p=h0+hl;if(div&0x8000)throw Error("Ce format MIDI (SMPTE) n'est pas pris en charge.");
@@ -176,16 +181,19 @@ function parseMidi(buf){const v=new DataView(buf),u=new Uint8Array(buf);let p=0;
   tem.sort((a,b)=>a.k-b.k);sig.sort((a,b)=>a.k-b.k);
   let acc=0;tem.forEach((x,i)=>{if(i)acc+=(x.k-tem[i-1].k)*tem[i-1].us/div/1e6;x.s=acc});
   const sec=k=>{let i=tem.length-1;while(i&&tem[i].k>k)i--;return tem[i].s+(k-tem[i].k)*tem[i].us/div/1e6};
-  const bars=[];for(let k=0,i=0;k<last&&bars.length<2000;){while(i<sig.length-1&&sig[i+1].k<=k)i++;bars.push(sec(k));k+=Math.max(1,sig[i].q*div)}
+  const bars=[];if(pick)bars.push(0);for(let k=Math.round(pick*div),i=0;k<last&&bars.length<2000;){while(i<sig.length-1&&sig[i+1].k<=k)i++;bars.push(sec(k));k+=Math.max(1,sig[i].q*div)}
   const keys=[...new Set(raw.map(n=>n.tr*16+n.ch))];
   const notes=raw.map(n=>({t:sec(n.k),d:Math.max(.05,sec(n.e)-sec(n.k)),m:n.m,g:keys.indexOf(n.tr*16+n.ch)})).sort((a,b)=>a.t-b.t||a.m-b.m);
   return{notes,bars,end:sec(last),beat:sec(div)-sec(0),parts:keys.length}}
+let MUT=[];
+async function loadMutopia(){try{const a=await(await fetch('mutopia.json')).json();MUT=a.map(o=>{const r=parseMidi(Uint8Array.from(atob(o.d),c=>c.charCodeAt(0)).buffer,o.p),x=o.x||1;
+    const s={...r,id:o.id,n:o.n,c:o.c,lv:o.lv,mut:true};if(x!=1){s.notes.forEach(n=>{n.t/=x;n.d/=x});s.bars=s.bars.map(t=>t/x);s.end/=x;s.beat/=x}splitHands(s);return s});paintLib()}catch(e){$('impMsg').textContent="Les partitions Mutopia n'ont pas pu être chargées. Recharge la page avec une connexion."}}
 function splitHands(s){const sp=s.split??'auto';if(sp!='auto'||s.parts<2){const c=sp=='auto'?60:+sp;s.notes.forEach(n=>n.h=n.m>=c?'R':'L');return}
   const a=Array.from({length:s.parts},(_,g)=>{const x=s.notes.filter(n=>n.g==g);return x.reduce((q,n)=>q+n.m,0)/x.length}),top=a.indexOf(Math.max(...a));
   s.notes.forEach(n=>n.h=n.g==top?'R':'L')}
 
 /* ---------- Sauvegarde locale ---------- */
-const KEY='piano-v1';let st={best:{},imports:[],names:true,metro:true,lat:0};
+const KEY='piano-v1';let st={best:{},imports:[],names:true,metro:true,lat:0,oct:0,train:{}};
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));return true}catch(e){return false}};
 
@@ -214,13 +222,33 @@ function reset(from=start()){const a=from-.01,b=stop()-.01;extra=0;dev=[];barS=S
   for(const n of S.notes){n.s=n.t<a||n.t>=b?-1:0;n.au=n.t<a||n.t>=b;if(!n.s&&req(n))barS[n.b].n++}
   G=[];for(const n of S.notes)if(!n.s&&req(n)){const g=G.at(-1);if(g&&n.t-g.t<.045)g.x.push(n);else G.push({t:n.t,x:[n],err:false})}
   gi=0;T=from-(mode=='tempo'?Math.max(1.6*speed,S.beat*Math.min(4,Math.ceil((S.bars[1]-S.bars[0])/S.beat||4))):.9*speed);lastBeat=-1e9}
-function range(){const x=S.notes.filter(n=>hand=='B'||n.h==hand),ms=x.length?x.map(n=>n.m):[60,72];lo=Math.min(...ms);hi=Math.max(...ms);
-  const w=m=>![1,3,6,8,10].includes(m%12);while(!w(lo))lo--;while(!w(hi))hi++;
-  const cnt=()=>{let c=0;for(let m=lo;m<=hi;m++)c+=w(m);return c};
-  while(cnt()<8){hi++;while(!w(hi))hi++;if(cnt()<8){lo--;while(!w(lo))lo--}}
-  if(w(hi)&&!w(hi+1)&&false)hi++}
+const wht=m=>![1,3,6,8,10].includes(m%12);
+function range(){const pa=tr?start():0,pb=tr?stop():1e9,x=S.notes.filter(n=>(hand=='B'||n.h==hand)&&n.t>=pa-.01&&n.t<pb-.01),ms=x.length?x.map(n=>n.m):[60,72];lo=Math.min(...ms);hi=Math.max(...ms);
+  while(!wht(lo))lo--;while(!wht(hi))hi++;
+  if(st.oct==8){lo=Math.min(lo,21);hi=Math.max(hi,108);return}
+  const w=cv.clientWidth||innerWidth,want=st.oct?st.oct*7+1:w<600?(src=='touch'?15:22):w<1000?22:36;let c=0;for(let m=lo;m<=hi;m++)c+=wht(m);
+  for(let up=false;c<want&&(lo>21||hi<108);up=!up){if(up&&hi<108){do hi++;while(!wht(hi));c++}else if(!up&&lo>21){do lo--;while(!wht(lo));c++}}
+  while(lo%12&&lo>21&&c<want+2){do lo--;while(!wht(lo));c++}}
 function setPlay(x){on=x;$('go').textContent=x?'Pause':'Jouer';if(x){audio();tip('')}for(const v of live.values())v.off();live.clear()}
 function begin(from){reset(from);setPlay(true)}
+/* Entraînement : le morceau est découpé en passages ; chaque passage se travaille main par main, puis ensemble, puis en rythme */
+let tr=null,trHand='B',spd0=.8;
+const HN={R:'Main droite',L:'Main gauche',B:'Deux mains'};
+function plan(){const P=[],N=S.bars.length,cnt=(a,b)=>S.notes.filter(n=>n.b>=a&&n.b<=b&&(trHand=='B'||n.h==trHand)).length;
+  for(let a=0;a<N;){let b=a;while(b<N-1&&b-a<3&&cnt(a,b+1)<=34)b++;if(N-1-b==1&&cnt(a,N-1)<=44)b=N-1;P.push([a,b]);a=b+1}
+  const L=[];P.forEach(([a,b],p)=>{const has=(h,x=a)=>S.notes.some(n=>n.b>=x&&n.b<=b&&n.h==h),two=trHand=='B'&&has('R')&&has('L'),hs=two?['R','L','B']:[trHand=='B'?(has('L')&&!has('R')?'L':'R'):trHand],h=hs.at(-1);
+    if(!has('R')&&!has('L')||trHand!='B'&&!has(trHand))return;const o={p,P:P.length};
+    hs.forEach(h=>L.push({...o,a,b,h,m:'wait',sp:.7}));L.push({...o,a,b,h,m:'tempo',sp:.6},{...o,a,b,h,m:'tempo',sp:.8});
+    if(p)L.push({...o,a:P[p-1][0],b,h:trHand,m:'tempo',sp:.8,link:true})});
+  if(P.length>1)L.push({p:P.length-1,P:P.length,a:0,b:N-1,h:trHand,m:'tempo',sp:.9,all:true});return L}
+const goal=s=>s.m=='wait'?90:80;
+function trSet(i,keep){const L=tr.L;tr.i=Math.max(0,Math.min(L.length-1,i));const s=L[tr.i];if(!keep)tr.ko=0;A=s.a;B=s.b;hand=s.h;mode=s.m;speed=Math.max(.3,s.sp-Math.min(3,Math.floor(tr.ko/2))*.1);loop=false;st.train[S.id+trHand]=tr.i;save();range();
+  $('cT').innerHTML=`<b>${s.all?'Morceau entier':s.link?'Enchaîner deux passages':`Passage ${s.p+1} sur ${s.P}`}, mesure${s.b>s.a?`s ${s.a+1} à ${s.b+1}`:' '+(s.a+1)}</b>${HN[s.h]}, ${s.m=='wait'?'pas à pas':`en rythme à ${Math.round(speed*100)} %`}. Objectif : ${goal(s)} %`;$('cB').disabled=!tr.i;$('cN').disabled=tr.i==L.length-1}
+function trOn(h=trHand){if(!tr)spd0=speed;trHand=h;tr={L:[],i:0,ko:0};tr.L=plan();trSet(st.train[S.id+h]||0);sync()}
+function trOff(){if(!tr)return;tr=null;hand=trHand;speed=spd0;A=0;B=S.bars.length-1}
+function trEnd(sc){const s=tr.L[tr.i],ok=sc>=goal(s);
+  if(ok&&tr.i==tr.L.length-1){const k=S.id+trHand+'tempo';if(s.a==0&&s.b==S.bars.length-1)st.best[k]=Math.max(st.best[k]||0,sc);st.train[S.id+trHand]=0;save();idle();tip(`${sc} % : entraînement terminé, bravo !`);return}
+  if(!ok)tr.ko++;trSet(tr.i+(ok?1:0),!ok);reset();paintBars();tip(ok?`${sc} % : réussi, étape suivante`:`${sc} % : encore une fois${tr.ko&&tr.ko%2==0&&speed>.3&&s.m=='tempo'?', plus lentement':''}`,2200)}
 function idle(){setPlay(false);reset();T=start()-.35;paintBars();tip(mode=='listen'?'Jouer pour entendre le morceau':mode=='wait'?"Jouer : les notes t'attendent":'Jouer : garde le tempo')}
 
 function noteOn(m,from){if(held.has(m))noteOff(m);held.set(m,performance.now());
@@ -239,8 +267,8 @@ const NM=['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La�
 
 function score(){const n=barS.reduce((a,b)=>a+b.n,0),ok=barS.reduce((a,b)=>a+b.ok,0);return n?Math.round(100*ok/(mode=='tempo'?n+extra:n)):0}
 function finish(){if(mode=='listen'){if(loop){reset();return}idle();return}
-  const sc=score(),full=A==0&&B==S.bars.length-1;paintBars(true);
-  if(full&&hand=='B'||full&&!st.best[S.id+hand+mode]||full){const k=S.id+hand+mode;if(sc>=(st.best[k]||0)){st.best[k]=sc;save()}}
+  const sc=score(),full=A==0&&B==S.bars.length-1;paintBars(true);if(tr){trEnd(sc);return}
+  if(full){const k=S.id+hand+mode;if(sc>=(st.best[k]||0)){st.best[k]=sc;save()}}
   if(loop){let s=`Passage réussi à ${sc} %`;if(acc&&sc>=90&&speed<1.2){speed=Math.round(speed*100+5)/100;s+=`, on passe à ${Math.round(speed*100)} %`}reset();tip(s,1800);return}
   setPlay(false);$('rS').textContent=sc+' %';
   const n=barS.reduce((a,b)=>a+b.n,0),ok=barS.reduce((a,b)=>a+b.ok,0);let txt=`${ok} note${ok>1?'s':''} sur ${n} ${mode=='wait'?'du premier coup':'au bon moment'}, ${extra} fausse${extra>1?'s':''} note${extra>1?'s':''}, à ${Math.round(speed*100)} % de la vitesse.`;
@@ -357,23 +385,26 @@ function micStep(){const M=mic,now=performance.now(),sr=ac.sampleRate;M.an.getFl
   else if(M.cn>=6&&m!=M.lastM&&!ex&&!(g&&g.x.length>1)){M.lastM=m;if(!M.done.size||![...M.done].some(k=>(k-m)%12==0))say(m)}}
 
 /* ---------- Écrans et réglages ---------- */
-const all=()=>[...SONGS.map(build),...st.imports.map(s=>({...s,notes:s.notes.map(([t,d,m,g])=>({t,d,m,g})),imp:true}))];
+const all=()=>[...[...SONGS.map(build),...MUT].sort((a,b)=>a.lv-b.lv),...st.imports.map(s=>({...s,notes:s.notes.map(([t,d,m,g])=>({t,d,m,g})),imp:true}))];
 const roll=s=>{const a=s.notes.filter(n=>n.t<14),l=Math.min(...a.map(n=>n.m))-1,h=Math.max(...a.map(n=>n.m))+1,e=Math.min(14,s.end);return`<svg viewBox="0 0 300 84" preserveAspectRatio="none" aria-hidden="true">${a.map(n=>`<rect x="${(n.t/e*300).toFixed(1)}" y="${(6+(h-n.m)/(h-l)*68).toFixed(1)}" width="${Math.max(2,n.d/e*300-1.5).toFixed(1)}" height="5" rx="2" fill="${n.h=='R'?'#ffb454':'#8ed2ff'}"/>`).join('')}</svg>`};
-const LV=['','Facile','Moyen','Plus difficile'];let lib=[];
-function paintLib(){lib=all();lib.forEach(s=>s.imp&&splitHands(s));
-  $('list').innerHTML=lib.map((s,i)=>{const b=Math.max(-1,...['L','R','B'].flatMap(h=>['wait','tempo'].map(m=>st.best[s.id+h+m]??-1)));return`<button class="song" data-i="${i}">${roll(s)}<div><b>${esc(s.n)}</b><i>${b<0?'':b+' %'}</i><span>${esc(s.c)}</span><span>${s.imp?'Importé':LV[s.lv]}</span></div></button>`}).join('')}
+const norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();let flt=0;
+const LV=['','Facile','Moyen','Difficile'];let lib=[];
+function paintLib(){lib=all();lib.forEach(s=>s.imp&&splitHands(s));const q=norm($('q').value);let c=0;
+  $('list').innerHTML=lib.map((s,i)=>{if(flt&&!(s.lv==flt)||q&&!norm(s.n+' '+s.c).includes(q))return'';c++;const b=Math.max(-1,...['L','R','B'].flatMap(h=>['wait','tempo'].map(m=>st.best[s.id+h+m]??-1)));return`<button class="song" data-i="${i}">${roll(s)}<div><b>${esc(s.n)}</b><i>${b<0?'':b+' %'}</i><span>${esc(s.c)}</span><span>${s.imp?'Importé':LV[s.lv]}</span></div></button>`}).join('');$('none').hidden=c>0}
+$('q').oninput=paintLib;$('lvl').onclick=e=>{const l=e.target.dataset.l;if(l){flt=+l;document.querySelectorAll('#lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==l));paintLib()}};
 $('list').onclick=e=>{const b=e.target.closest('.song');if(b)openSong(lib[+b.dataset.i])};
 function prep(){S.notes.sort((a,b)=>a.t-b.t||a.m-b.m);S.notes.forEach(n=>n.b=barOf(n.t))}
-function openSong(s){S=s;if(s.imp)splitHands(s);prep();A=0;B=S.bars.length-1;loop=false;mode='wait';hand=S.notes.some(n=>n.h=='R')?'R':'L';
+function openSong(s){tr=null;S=s;if(s.imp)splitHands(s);prep();A=0;B=S.bars.length-1;loop=false;mode='wait';hand=S.notes.some(n=>n.h=='R')?'R':'L';
   $('ttl').textContent=S.n;$('lib').hidden=true;$('play').hidden=false;const N=S.bars.length,k=Math.ceil(N/32);
   $('bars').innerHTML=Array.from({length:Math.ceil(N/k)},(_,i)=>`<button data-i="${i*k}" data-e="${Math.min(N-1,i*k+k-1)}" aria-label="Aller à la mesure ${i*k+1}"></button>`).join('');sync()}
-$('bars').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(i<A||i>B){A=0;B=S.bars.length-1;loop=false}begin(S.bars[i])};
-function sync(){document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==mode));document.querySelectorAll('#hands button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h==hand));range();idle()}
-$('modes').onclick=e=>{const m=e.target.dataset.m;if(m){mode=m;sync()}};$('hands').onclick=e=>{const h=e.target.dataset.h;if(h){hand=h;sync()}};
+$('bars').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(i<A||i>B){if(tr){trOff();sync()}A=0;B=S.bars.length-1;loop=false}begin(S.bars[i])};
+function sync(){document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==(tr?'train':mode)));document.querySelectorAll('#hands button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h==(tr?trHand:hand)));$('coach').hidden=!tr;range();idle()}
+$('modes').onclick=e=>{const m=e.target.dataset.m;if(m=='train'){if(!tr){trOn(hand)}}else if(m){trOff();mode=m;sync()}};$('hands').onclick=e=>{const h=e.target.dataset.h;if(h){if(tr)trOn(h);else{hand=h;sync()}}};
+$('cB').onclick=()=>{trSet(tr.i-1);idle()};$('cN').onclick=()=>{trSet(tr.i+1);idle()};
 $('go').onclick=()=>{if(on){setPlay(false);tip('En pause')}else if(T>start()+.1&&T<stop())setPlay(true);else begin()};
-const home=()=>{setPlay(false);$('dRes').close();$('play').hidden=true;$('lib').hidden=false;S=null;paintLib()};$('back').onclick=home;$('rBack').onclick=home;
+const home=()=>{setPlay(false);$('dRes').close();trOff();$('play').hidden=true;$('lib').hidden=false;S=null;paintLib()};$('back').onclick=home;$('rBack').onclick=home;
 $('rAgain').onclick=()=>{$('dRes').close();begin()};$('dRes').addEventListener('cancel',()=>idle());
-function paintOpt(){$('spO').textContent=Math.round(speed*100)+' %';$('aO').textContent=A+1;$('bO').textContent=B+1;$('lO').textContent=st.lat+' ms';
+function paintOpt(){$('spO').textContent=Math.round(speed*100)+' %';$('aO').textContent=A+1;$('bO').textContent=B+1;$('lO').textContent=st.lat+' ms';$('kO').textContent=!st.oct?'Auto':st.oct==8?'88 touches':st.oct+' octaves';
   [['oLoop',loop],['oAcc',acc],['oNames',st.names],['oMetro',st.metro],['oEcho',echo]].forEach(([i,v])=>{$(i).textContent=v?'Oui':'Non';$(i).setAttribute('aria-pressed',v)});$('splitL').hidden=$('del').hidden=!S.imp}
 let dirty=false;
 $('opt').onclick=()=>{if(on)setPlay(false);dirty=false;if(S.imp){$('split').innerHTML=(S.parts>1?'<option value="auto">Selon les pistes</option>':'')+[48,52,55,57,60,62,64,67,72].map(m=>`<option value="${m}">À partir du ${name(m)} ${Math.floor(m/12)-2}</option>`).join('');$('split').value=S.split&&S.split!='auto'?S.split:S.parts>1?'auto':'60'}paintOpt();$('dOpt').showModal()};
@@ -382,16 +413,17 @@ act('spD',()=>speed=Math.max(.3,Math.round(speed*100-5)/100));act('spU',()=>spee
 $('qD').onclick=$('spD').onclick;$('qU').onclick=$('spU').onclick;$('qO').onclick=()=>speed=1;
 act('aD',()=>{A=Math.max(0,A-1);dirty=true});act('aU',()=>{A=Math.min(N1(),A+1);B=Math.max(A,B);dirty=true});act('bD',()=>{B=Math.max(0,B-1);A=Math.min(A,B);dirty=true});act('bU',()=>{B=Math.min(N1(),B+1);dirty=true});
 act('oLoop',()=>loop=!loop);act('oAcc',()=>acc=!acc);act('oNames',()=>{st.names=!st.names;save()});act('oMetro',()=>{st.metro=!st.metro;save()});act('oEcho',()=>echo=!echo);
+const oct=d=>{st.oct=Math.max(0,Math.min(8,st.oct+d));if(st.oct==1)st.oct=d>0?2:0;save();range()};act('kD',()=>oct(-1));act('kU',()=>oct(1));
 act('lD',()=>{st.lat=Math.max(0,st.lat-10);save()});act('lU',()=>{st.lat=Math.min(400,st.lat+10);save()});
 $('split').onchange=e=>{S.split=e.target.value;const r=st.imports.find(x=>x.id==S.id);if(r)r.split=S.split;save();splitHands(S);dirty=true};
-$('oOk').onclick=()=>$('dOpt').close();$('dOpt').addEventListener('close',()=>{if(S&&dirty)sync()});
+$('oOk').onclick=()=>$('dOpt').close();$('dOpt').addEventListener('close',()=>{if(S&&dirty){if(tr){const a=A,b=B;trOff();A=a;B=b}sync()}});
 $('del').onclick=()=>{const b=$('del');if(b.dataset.c){st.imports=st.imports.filter(x=>x.id!=S.id);save();delete b.dataset.c;b.textContent='Supprimer ce morceau';$('dOpt').close();home()}else{b.dataset.c=1;b.textContent='Confirmer la suppression';setTimeout(()=>{delete b.dataset.c;b.textContent='Supprimer ce morceau'},4000)}};
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const r=parseMidi(await f.arrayBuffer()),q=x=>Math.round(x*1000)/1000;
   const s={id:'i'+Date.now(),n:f.name.replace(/\.midi?$/i,'').replace(/[_]+/g,' '),c:r.notes.length+' notes',bars:r.bars.map(q),end:q(r.end),beat:r.beat,parts:r.parts,notes:r.notes.map(n=>[q(n.t),q(n.d),n.m,n.g])};
   st.imports.push(s);const ok=save();$('impMsg').textContent=`« ${s.n} » est ajouté`+(ok?'.':', mais il est trop lourd pour être gardé après la fermeture.');paintLib()}catch(x){$('impMsg').textContent=x.message&&/MIDI|note/.test(x.message)?x.message:"Ce fichier MIDI est illisible."}};
-paintLib();requestAnimationFrame(frame);
+paintLib();loadMutopia();requestAnimationFrame(frame);
 if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__t={parseMidi,build,SONGS,micFrom,tone,audio,pickSrc,bleData,held,get s(){return{T,on,mode,gi,G,extra,score:score(),speed,A,B,loop,lo,hi,S}}};
+window.__t={parseMidi,build,SONGS,micFrom,tone,audio,pickSrc,bleData,held,get tr(){return tr},get s(){return{T,on,mode,gi,G,extra,score:score(),speed,A,B,loop,lo,hi,S}}};
 }
 </script>
 </body>
