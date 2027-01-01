@@ -1,5 +1,5 @@
-# Publie dj-mixer/ et fm1-controller/ sur GitHub Pages à chaque modification sur main (ou via Actions › Run workflow).
-# Adresses : https://famillereichsrath-spec.github.io/claide/dj-mixer/ et .../claide/fm1-controller/
+# Publie dj-mixer/, fm1-controller/ et piano/ sur GitHub Pages à chaque modification sur main (ou via Actions › Run workflow).
+# Adresses : https://famillereichsrath-spec.github.io/claide/dj-mixer/ et .../claide/fm1-controller/ et .../claide/piano/
 # La version (date et heure de Paris) est écrite dans index.html et sw.js au moment de la publication :
 # le bouton ⟳ Update de l'appli installée, et le fichier téléchargé, s'en servent pour proposer la mise à jour.
 name: dj-mixer pages
@@ -7,7 +7,7 @@ name: dj-mixer pages
 on:
   push:
     branches: [main]
-    paths: ["dj-mixer/**", "fm1-controller/**", ".github/workflows/dj-mixer-pages.yml"]
+    paths: ["dj-mixer/**", "fm1-controller/**", "piano/**", ".github/workflows/dj-mixer-pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -44,6 +44,12 @@ jobs:
           sed -i "s/__FMV__/$V/g" _site/fm1-controller/index.html _site/fm1-controller/sw.js
           grep -q "content=\"$V\"" _site/fm1-controller/index.html
           grep -q "'$V'" _site/fm1-controller/sw.js
+          # l'appli pour apprendre le piano, avec la même version
+          mkdir -p _site/piano
+          cp piano/index.html piano/sw.js piano/manifest.webmanifest piano/*.png _site/piano/
+          sed -i "s/__PIV__/$V/g" _site/piano/index.html _site/piano/sw.js
+          grep -q "content=\"$V\"" _site/piano/index.html
+          grep -q "'$V'" _site/piano/sw.js
           # la racine du site renvoie vers l'appli
           printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=dj-mixer/"><title>claide</title><a href="dj-mixer/">DJ mixer</a>\n' > _site/index.html
           touch _site/.nojekyll
@@ -72,6 +78,9 @@ jobs:
       - name: Tests du contrôleur FM-1 (USB, Bluetooth, synchro, horloge MIDI, séquenceur, enregistreur, éditeur de son, générateur, clavier en gamme)
         timeout-minutes: 5
         run: python fm1-controller/tests/smoke.py http://localhost:8765/fm1-controller/
+      - name: Test de l'appli piano (clavier MIDI simulé, score, fausses notes)
+        timeout-minutes: 4
+        run: python piano/tests/smoke.py http://localhost:8765/piano/
       - name: Test du verrou de tonalité (temps réguliers, bonne hauteur)
         run: node dj-mixer/tests/keylock.js
       - name: Test de performance (changements de morceau, effets, 3 effets, filtres, arp, séquenceur, beatbox, transitions, Panic)
