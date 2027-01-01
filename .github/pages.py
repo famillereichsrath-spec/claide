@@ -33,7 +33,7 @@ APPLIS = {
         tests=[('python fm1-controller/tests/smoke.py {url}', 5)]),
     'piano': dict(
         marque='__PIV__',
-        fichiers=['index.html', 'sw.js', 'manifest.webmanifest', 'mutopia.json', '*.png'],
+        fichiers=['index.html', 'sw.js', 'manifest.webmanifest', 'mutopia.json', 'osmd.min.js', 'LICENSE-osmd.txt', '*.png'],
         tests=[('python piano/tests/smoke.py {url}', 4), ('python piano/tests/import_micro.py {url}', 5)]),
 }
 

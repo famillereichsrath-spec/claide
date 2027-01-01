@@ -42,6 +42,17 @@ else for(const g of s.G)for(const n of g.x)if(!n.s&&g.t<=s.T&&g.t>s.T-.1){__send
 await nap()}return seen}""")
     print("entraînement :", hands)
     assert hands == ["Rwait", "Lwait", "Bwait", "Btempo"]
+    # partition : chaque ligne dessinée, toutes les mesures complètes
+    page.click("#back")
+    page.fill("#q", "marche turque")
+    page.click(".song")
+    page.click("#sBtn")
+    page.wait_for_function("__t.sc && __t.sc.R.filter(Boolean).length >= 4", timeout=30000)
+    bad = page.evaluate("""()=>{const q=__t.sc,S=q.S;let n=0;q.L.forEach(([a,b])=>{const x=new DOMParser().parseFromString(__t.lineXml(S,q.D,a,b),'text/xml');
+[...x.querySelectorAll('measure')].forEach((m,j)=>{for(const k of['1','2']){let s=0;m.querySelectorAll('note').forEach(e=>{if(e.querySelector('staff').textContent==k&&!e.querySelector('chord'))s+=+e.querySelector('duration').textContent});if(s!=Math.round(S.bq[a+j]*24))n++}})});
+return n+q.R.filter(l=>l&&l.bad).length}""")
+    print("partition, mesures ou lignes fausses :", bad)
+    assert bad == 0 and page.locator("#sLines svg").count() > 0
     assert not errors, errors
     b.close()
 print("OK")
