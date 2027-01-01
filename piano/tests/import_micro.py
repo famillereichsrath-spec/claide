@@ -80,6 +80,7 @@ with sync_playwright() as p:
     # corriger une note : supprimer la première, puis annuler, puis monter d'un demi-ton
     page.click('.song:has-text("une piste")')
     page.click("#opt"); page.click("#oEd")
+    page.wait_for_timeout(800)  # le temps que le clavier soit redessiné à sa nouvelle taille
     pos = page.evaluate("(()=>{const n=__t.s.S.notes.find(n=>n.h=='R'),q=document.getElementById('cv').getBoundingClientRect(),a=__t.noteAt(),[x,w]=a.kx(n.m);return{x:q.x+x+w/2,y:q.y+a.Hh-a.kh-10,n:__t.s.S.notes.length}})()")
     page.mouse.click(pos["x"], pos["y"])
     assert page.inner_text("#eT").startswith("Do 3"), page.inner_text("#eT")

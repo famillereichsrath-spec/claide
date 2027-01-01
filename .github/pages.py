@@ -57,8 +57,9 @@ def en_ligne():
     sys.exit("Impossible de lire les versions en ligne : rien n'est publié.")
 
 
-def construire(appli, commit, version):
-    """Copie dans _site l'appli telle qu'elle est dans ce commit."""
+def construire(appli, commit, version, strict=False):
+    """Copie dans _site l'appli telle qu'elle est dans ce commit.
+    strict : tous les fichiers attendus doivent y être (un ancien commit peut ne pas avoir les plus récents)."""
     c, src, dst = APPLIS[appli], pathlib.Path('_src') / appli, SITE / appli
     shutil.rmtree(src, ignore_errors=True)
     shutil.rmtree(dst, ignore_errors=True)
@@ -66,7 +67,7 @@ def construire(appli, commit, version):
         t.extractall('_src', filter='data')
     for motif in c['fichiers']:
         trouves = glob.glob(motif, root_dir=src)
-        if not trouves:
+        if not trouves and strict:
             raise SystemExit(f'{appli} : {motif} est absent du commit {commit[:7]}')
         for f in trouves:
             (dst / f).parent.mkdir(parents=True, exist_ok=True)
@@ -110,7 +111,7 @@ def main():
                 print(f'{appli} : inchangée, pas de test')
                 apres[appli] = {**v, 'version': v['version'] or nouvelle}
             else:
-                construire(appli, tete, nouvelle)
+                construire(appli, tete, nouvelle, strict=True)
                 time.sleep(1)
                 if tester(appli):
                     apres[appli] = {'commit': tete, 'version': nouvelle if change or not v['version'] else v['version']}

@@ -13,3 +13,6 @@ captures/
 *.keystore
 *.jks
 captures-essai/
+__pycache__/
+_site/
+_src/
