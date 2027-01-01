@@ -34,7 +34,7 @@ APPLIS = {
     'piano': dict(
         marque='__PIV__',
         fichiers=['index.html', 'sw.js', 'manifest.webmanifest', 'mutopia.json', '*.png'],
-        tests=[('python piano/tests/smoke.py {url}', 4)]),
+        tests=[('python piano/tests/smoke.py {url}', 4), ('python piano/tests/import_micro.py {url}', 5)]),
 }
 
 
