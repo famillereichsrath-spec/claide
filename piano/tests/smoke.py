@@ -64,7 +64,9 @@ return n+q.R.filter(l=>l&&l.bad).length}""")
     page.fill("#q", "")
     page.select_option("#fG", "Jazz et ragtime"); page.select_option("#fE", "1900 à 1950")
     assert 5 <= page.locator("#list .song").count() <= 36
-    page.select_option("#fG", ""); page.select_option("#fE", "")
+    page.select_option("#fE", ""); page.select_option("#fG", "Entendu au cinéma")
+    assert page.locator("#list .song").count() == 8
+    page.select_option("#fG", "")
     bad = page.evaluate("""async()=>{const bad=[];for(const o of __t.cat.filter((_,i)=>i%9==0)){try{const s=await __t.loadSong(o);if(!s.notes.length||!s.bars.length||s.notes.some(n=>!(n.t>=0)))bad.push(o.id)}catch(e){bad.push(o.id+e)}}return bad}""")
     assert not bad, bad
 
