@@ -50,7 +50,8 @@ with sync_playwright() as p:
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto(URL, wait_until="domcontentloaded")
-    page.wait_for_function("document.querySelectorAll('.song').length === 57")
+    page.wait_for_function("__t.cat.length > 500")
+    page.click('[data-t="tMine"]')
 
     def roles(): return page.eval_on_selector_all("#iP select", "s=>s.map(x=>x.value)")
     page.set_input_files("#file", d / "orchestre.mid")
@@ -59,8 +60,8 @@ with sync_playwright() as p:
     assert "batterie" in page.inner_text("#iWarn").lower()
     page.screenshot(path=str(d / "import.png"))
     page.fill("#iN", "Mon <b>air</b>"); page.select_option("#iE", "1950 à 1980"); page.click("#iPlay"); page.click("#iOk")
-    page.wait_for_function("document.querySelectorAll('.song').length === 58")
-    assert page.inner_text(".song >> nth=0").startswith("Mon <b>air</b>")
+    page.wait_for_function("document.querySelectorAll('#mine .song').length === 1")
+    assert page.inner_text("#mine .song >> nth=0").startswith("Mon <b>air</b>")
 
     page.set_input_files("#file", d / "en direct.mid")
     page.wait_for_selector("#dImp[open]")
@@ -71,14 +72,15 @@ with sync_playwright() as p:
     assert r["R"] == 32 and r["L"] == 16 and r["ok"] >= 30
 
     page.set_input_files("#file", [d / "une_piste.mid", d / "coupe.mid", d / "texte.mid"])
-    page.wait_for_function("document.querySelectorAll('.song').length === 61")
+    page.wait_for_function("document.querySelectorAll('#mine .song').length === 4")
     print(page.inner_text("#impMsg"))
     assert "texte.mid" in page.inner_text("#impMsg")
     page.reload(wait_until="domcontentloaded")
-    page.wait_for_function("document.querySelectorAll('.song').length === 61")
+    page.wait_for_function("document.querySelectorAll('#mine .song').length === 4")
 
     # corriger une note : supprimer la première, puis annuler, puis monter d'un demi-ton
-    page.click('.song:has-text("une piste")')
+    page.click('[data-t="tMine"]')
+    page.click('#mine .song:has-text("une piste")')
     page.click("#opt"); page.click("#oEd")
     page.wait_for_timeout(800)  # le temps que le clavier soit redessiné à sa nouvelle taille
     pos = page.evaluate("(()=>{const n=__t.s.S.notes.find(n=>n.h=='R'),q=document.getElementById('cv').getBoundingClientRect(),a=__t.noteAt(),[x,w]=a.kx(n.m);return{x:q.x+x+w/2,y:q.y+a.Hh-a.kh-10,n:__t.s.S.notes.length}})()")

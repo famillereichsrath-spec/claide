@@ -20,9 +20,11 @@ with sync_playwright() as p:
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.add_init_script(FAKE)
     page.goto(URL, wait_until="domcontentloaded")
-    page.wait_for_function("document.querySelectorAll('.song').length === 57")
+    page.wait_for_function("__t.cat.length > 500")
+    page.click('[data-t="tInst"]')
     page.click("#sMidi")
     page.wait_for_function("document.getElementById('srcMsg').textContent.includes('Piano test')")
+    page.click('[data-t="tSongs"]')
     for wrong in (0, 2):
         page.click('.song:has-text("Frère Jacques")')
         page.click("#go")
@@ -45,7 +47,9 @@ await nap()}return seen}""")
     # partition : chaque ligne dessinée, toutes les mesures complètes
     page.click("#back")
     page.fill("#q", "marche turque")
-    page.click(".song")
+    page.wait_for_function("document.querySelectorAll('#list .song').length === 1")
+    page.click("#list .song")
+    page.wait_for_selector("#play:not([hidden])")
     page.click("#sBtn")
     page.wait_for_function("__t.sc && __t.sc.R.filter(Boolean).length >= 4", timeout=30000)
     bad = page.evaluate("""()=>{const q=__t.sc,S=q.S;let n=0;q.L.forEach(([a,b])=>{const x=new DOMParser().parseFromString(__t.lineXml(S,q.D,a,b),'text/xml');
@@ -53,6 +57,29 @@ await nap()}return seen}""")
 return n+q.R.filter(l=>l&&l.bad).length}""")
     print("partition, mesures ou lignes fausses :", bad)
     assert bad == 0 and page.locator("#sLines svg").count() > 0
+    page.click("#back")
+    # recherche : compositeur + mot, genre, époque ; puis quelques morceaux pris dans tout le catalogue
+    page.fill("#q", "chopin prelude")
+    assert page.locator("#list .song").count() >= 20
+    page.fill("#q", "")
+    page.select_option("#fG", "Jazz et ragtime"); page.select_option("#fE", "1900 à 1950")
+    assert 5 <= page.locator("#list .song").count() <= 36
+    page.select_option("#fG", ""); page.select_option("#fE", "")
+    bad = page.evaluate("""async()=>{const bad=[];for(const o of __t.cat.filter((_,i)=>i%9==0)){try{const s=await __t.loadSong(o);if(!s.notes.length||!s.bars.length||s.notes.some(n=>!(n.t>=0)))bad.push(o.id)}catch(e){bad.push(o.id+e)}}return bad}""")
+    assert not bad, bad
+
+    # leçons : toutes, du début à la fin, sans erreur
+    page.click('[data-t="tLes"]')
+    done = page.evaluate("""async()=>{const nap=m=>new Promise(r=>setTimeout(r,m)),$=i=>document.getElementById(i),out={};
+for(const l of __t.LES){document.querySelector(`[data-l="${l.id}"]`).click();const t0=performance.now();
+ while(__t.les&&__t.les.i<l.s.length&&performance.now()-t0<60000){const L=__t.les,s=L.s;
+  if(s.r){if(!$('lGo').hidden&&!L.hit&&!L.fast){if($('lGo').textContent=='Continuer'){$('lGo').click();continue}L.fast=1;$('lGo').click();L.hit=L.exp.slice();L.ids.forEach(clearTimeout);__t.rhyEnd();L.fast=0}}
+  else if(!$('lGo').hidden)$('lGo').click();
+  else if(!L.lock){if(s.q||s.e)[...$('lCh').children].find(b=>b.dataset.c==L.want)?.click();else if(s.j)L.set.forEach(m=>{__send(0x90,m,90);__send(0x80,m,0)});else{const m=L.exact??(60+L.pc);__send(0x90,m,90);__send(0x80,m,0)}}
+  await nap(5)}
+ out[l.id]=__t.conf.les[l.id];$('lBack').click()}return out}""")
+    print("leçons :", done)
+    assert len(done) == 19 and all(v == 100 for v in done.values())
     assert not errors, errors
     b.close()
 print("OK")

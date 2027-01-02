@@ -2,7 +2,7 @@
    VERSION est remplacée automatiquement par la date de publication (workflow GitHub Pages). */
 const VERSION = '__PIV__';
 const CACHE = 'piano-' + VERSION;
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'mutopia.json', 'osmd.min.js', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'catalogue.json', 'osmd.min.js', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -22,5 +22,9 @@ self.addEventListener('fetch', e => {
     }).catch(() => caches.match('index.html')));
     return;
   }
-  e.respondWith(caches.match(r).then(hit => hit || fetch(r)));
+  /* un morceau ouvert une fois reste disponible hors ligne */
+  e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => {
+    if (res.ok && u.pathname.includes('/partitions/')) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(r, copy)); }
+    return res;
+  })));
 });
