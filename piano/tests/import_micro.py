@@ -51,7 +51,7 @@ with sync_playwright() as p:
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto(URL, wait_until="domcontentloaded")
     page.wait_for_function("__t.cat.length > 500")
-    page.click('[data-t="tMine"]')
+    page.evaluate("__t.conf.visJ=1"); page.click('[data-t="tSongs"]'); page.click('[data-v="vMine"]')
 
     def roles(): return page.eval_on_selector_all("#iP select", "s=>s.map(x=>x.value)")
     page.set_input_files("#file", d / "orchestre.mid")
@@ -79,7 +79,7 @@ with sync_playwright() as p:
     page.wait_for_function("document.querySelectorAll('#mine .song').length === 4")
 
     # corriger une note : supprimer la première, puis annuler, puis monter d'un demi-ton
-    page.click('[data-t="tMine"]')
+    page.evaluate("__t.conf.visJ=1"); page.click('[data-t="tSongs"]'); page.click('[data-v="vMine"]')
     page.click('#mine .song:has-text("une piste")')
     page.click("#opt"); page.click("#oEd")
     page.wait_for_timeout(800)  # le temps que le clavier soit redessiné à sa nouvelle taille

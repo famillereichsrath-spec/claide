@@ -10,7 +10,12 @@ Adresse : https://famillereichsrath-spec.github.io/claide/piano/ (Chrome, sur An
 - **Mains séparées** : gauche, droite ou les deux, dans tous les modes ; l'appli joue l'autre main (sauf au micro).
 - **Clavier** : largeur automatique ou réglable, de 2 octaves à 88 touches.
 - **Correction** : fausses notes, notes manquées, score, puis reprise en boucle des mesures les moins réussies.
-- **Onglets** : Morceaux, Mes morceaux, Leçons, Instrument.
+- **Onglets** : Accueil, Morceaux, Apprendre (parcours, leçons, technique), Jeux, Moi.
+- **Comptes** : plusieurs comptes sur un même appareil, sans serveur ; export en JSON et restauration, avec fusion des meilleurs scores.
+- **Technique** : 21 exercices avec doigtés (gammes, arpèges, accords, doigts), jouables dans tous les modes.
+- **Jeux** : note éclair, lecture éclair, chasse aux accords, écho, pluie de notes.
+- **Voix** : lecture des leçons et annonce de la prochaine note (voix du navigateur, coupée au micro pendant le jeu).
+- **Plein écran**, voyant du métronome, visites guidées et aide.
 - **Morceaux** : 10 airs arrangés pour l'appli et 571 partitions pour clavier du projet Mutopia, chacune sous sa licence libre (voir [MUTOPIA.md](MUTOPIA.md)). Recherche par titre, compositeur, niveau, genre et époque, et liens vers d'autres sites. Un morceau ouvert une fois reste disponible hors ligne.
 - **Leçons** : un parcours en trois paliers (leçons et morceaux alternés), 10 leçons de bases du piano et 13 de solfège, avec exercices (touches, lecture de notes, rythme, oreille), jouables à l'écran, au clavier MIDI ou au micro.
 - **Version** : complète, mélodie et basse, ou mélodie seule pour tous les morceaux.
@@ -21,4 +26,4 @@ Adresse : https://famillereichsrath-spec.github.io/claide/piano/ (Chrome, sur An
 - **Micro** : calibrage en une minute (bruit de la pièce, sensibilité, accord du piano, accords, retard).
 - **Limites** : pas de doigtés dans les morceaux ; la durée de tenue des notes n'est pas évaluée.
 
-`tests/smoke.py` joue un morceau avec un clavier MIDI simulé ; `tests/import_micro.py` vérifie l'import de fichiers amateurs, la correction de notes et le calibrage avec un piano simulé. Ils tournent avant chaque publication de l'appli et la bloquent si un seul échoue.
+`tests/smoke.py` joue un morceau avec un clavier MIDI simulé ; `tests/comptes_jeux.py` vérifie les comptes, l'export, la technique, les jeux, la voix et le plein écran. `tests/import_micro.py` vérifie l'import de fichiers amateurs, la correction de notes et le calibrage avec un piano simulé. Ils tournent avant chaque publication de l'appli et la bloquent si un seul échoue.

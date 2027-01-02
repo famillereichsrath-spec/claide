@@ -21,6 +21,7 @@ with sync_playwright() as p:
     page.add_init_script(FAKE)
     page.goto(URL, wait_until="domcontentloaded")
     page.wait_for_function("__t.cat.length > 500")
+    page.evaluate("__t.conf.visJ=1")
     page.click('[data-t="tInst"]')
     page.click("#sMidi")
     page.wait_for_function("document.getElementById('srcMsg').textContent.includes('Piano test')")
@@ -62,7 +63,7 @@ await nap()}return seen}""")
     page.wait_for_function("document.querySelectorAll('#list .song').length === 1")
     page.click("#list .song")
     page.wait_for_selector("#play:not([hidden])")
-    page.click("#sBtn")
+    assert page.is_visible("#score"), "la partition doit être affichée d'office"
     page.wait_for_function("__t.sc && __t.sc.R.filter(Boolean).length >= 4", timeout=30000)
     bad = page.evaluate("""()=>{const q=__t.sc,S=q.S;let n=0;q.L.forEach(([a,b])=>{const x=new DOMParser().parseFromString(__t.lineXml(S,q.D,a,b),'text/xml');
 [...x.querySelectorAll('measure')].forEach((m,j)=>{for(const k of['1','2']){let s=0;m.querySelectorAll('note').forEach(e=>{if(e.querySelector('staff').textContent==k&&!e.querySelector('chord'))s+=+e.querySelector('duration').textContent});if(s!=Math.round(S.bq[a+j]*24))n++}})});
@@ -73,7 +74,7 @@ return n+q.R.filter(l=>l&&l.bad).length}""")
     # recherche : compositeur + mot, genre, époque ; puis quelques morceaux pris dans tout le catalogue
     page.fill("#q", "chopin prelude")
     assert page.locator("#list .song").count() >= 20
-    page.fill("#q", "")
+    page.fill("#q", ""); page.click("#flt summary")
     page.select_option("#fG", "Jazz et ragtime"); page.select_option("#fE", "1900 à 1950")
     assert 5 <= page.locator("#list .song").count() <= 36
     page.select_option("#fE", ""); page.select_option("#fG", "Entendu au cinéma")
@@ -84,6 +85,7 @@ return n+q.R.filter(l=>l&&l.bad).length}""")
 
     # leçons : toutes, du début à la fin, sans erreur
     page.click('[data-t="tLes"]')
+    page.click('[data-v="vLec"]')
     done = page.evaluate("""async()=>{const nap=m=>new Promise(r=>setTimeout(r,m)),$=i=>document.getElementById(i),out={};
 for(const l of __t.LES){document.querySelector(`.les[data-l="${l.id}"]`).click();const t0=performance.now();
  while(__t.les&&__t.les.i<l.s.length&&performance.now()-t0<60000){const L=__t.les,s=L.s;
@@ -96,12 +98,12 @@ for(const l of __t.LES){document.querySelector(`.les[data-l="${l.id}"]`).click()
     assert len(done) == 23 and all(v == 100 for v in done.values())
     # parcours : chaque étape existe, et les leçons acquises sont cochées
     steps = page.evaluate("__t.PAR.flatMap(l=>l[2]).map(__t.stepName)")
-    print('parcours :', len(steps), 'étapes, suivante :', page.inner_text('#pNx'))
-    assert len(steps) == 30 and all(steps) and page.locator('#par b:text("✓")').count() >= 15
+    print('parcours :', len(steps), 'étapes, suivante :', page.text_content('#pNx'))
+    assert len(steps) == 30 and all(steps) and page.evaluate("[...document.querySelectorAll('#par b')].filter(b=>b.textContent=='✓').length") >= 15
     # notation européenne, américaine ou les deux
     got = []
     for n in ("us", "2", "fr"):
-        page.click(f'#tLes [data-n="{n}"]')
+        page.click('[data-t="tInst"]'); page.click(f'#tInst [data-n="{n}"]'); page.click('[data-t="tLes"]')
         page.click('[data-l="p1"]'); page.click("#lGo")
         got.append([page.inner_text("#lH"), page.inner_text("#lP")[-60:]])
         assert "{" not in page.inner_text("#les")
