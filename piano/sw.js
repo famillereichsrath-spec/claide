@@ -4,7 +4,7 @@ const VERSION = '__PIV__';
 const CACHE = 'piano-' + VERSION;
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'catalogue.json', 'osmd.min.js', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 /* images et vidéos : un échec ne doit pas empêcher le hors ligne */
-const MEDIAS = ['mascotte/bravo.mp4', 'mascotte/ennui.mp4', 'mascotte/patte.mp4', 'mascotte/ennui.jpg', 'mascotte/patte.jpg', 'mascotte/reussi.mp4', 'mascotte/joue.mp4', 'mascotte/encore.mp4', 'mascotte/bravo.jpg', 'mascotte/reussi.jpg', 'mascotte/joue.jpg', 'mascotte/encore.jpg', 'mascotte/accueil.jpg'];
+const MEDIAS = ['mascotte/salut.webp', 'mascotte/rire.webp', 'mascotte/pense.webp', 'mascotte/bravo.mp4', 'mascotte/ennui.mp4', 'mascotte/patte.mp4', 'mascotte/ennui.jpg', 'mascotte/patte.jpg', 'mascotte/reussi.mp4', 'mascotte/joue.mp4', 'mascotte/encore.mp4', 'mascotte/bravo.jpg', 'mascotte/reussi.jpg', 'mascotte/joue.jpg', 'mascotte/encore.jpg', 'mascotte/accueil.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES).then(() => Promise.allSettled(MEDIAS.map(f => c.add(f))))).then(() => self.skipWaiting()));

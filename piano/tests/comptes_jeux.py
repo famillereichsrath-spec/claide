@@ -35,7 +35,7 @@ with sync_playwright() as p:
     n = 0
     while page.is_visible("#tu"):
         page.click("#tuN"); n += 1; assert n < 12
-    assert n == 7 and page.is_hidden("#hT")
+    assert n == 8 and page.is_hidden("#hT")
     page.click('[data-t="tInst"]'); page.click("#sMidi")
     page.click('[data-t="tSongs"]'); page.click('.song:has-text("Hymne")')
     page.wait_for_selector("#tu:not([hidden])")

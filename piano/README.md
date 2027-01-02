@@ -16,6 +16,10 @@ Adresse : https://famillereichsrath-spec.github.io/claide/piano/ (Chrome, sur An
 - **Jeux** : note éclair, lecture éclair, chasse aux accords, écho, pluie de notes.
 - **Doigtés** sur les dix airs de départ et la technique, à l'écran et sur la partition (`RF` et `LF` dans `SONGS`).
 - **Clavier MIDI** : force de frappe et pédale (CC 64), quand l'appli joue le son.
+- **Échauffement** : une gamme, un jeu de 40 secondes et un passage à reprendre, enchaînés (`seance`, `echauffement`).
+- **Mesures difficiles** : les erreurs sont gardées mesure par mesure (`st.dur`) ; les trois pires se rejouent depuis « Moi ».
+- **Partition colorée** : vert pour une note juste, rouge pour une note manquée ou corrigée.
+- **Jeu libre** : nomme la note, l'intervalle ou l'accord joué. **Moniteur micro** : note entendue et écart en cents.
 - **Voix** : lecture des leçons et annonce de la prochaine note (voix du navigateur, coupée au micro pendant le jeu).
 - **Plein écran**, voyant du métronome, visites guidées et aide.
 - **Morceaux** : 10 airs arrangés pour l'appli et 571 partitions pour clavier du projet Mutopia, chacune sous sa licence libre (voir [MUTOPIA.md](MUTOPIA.md)). Recherche par titre, compositeur, niveau, genre et époque, et liens vers d'autres sites. Un morceau ouvert une fois reste disponible hors ligne.
@@ -28,4 +32,4 @@ Adresse : https://famillereichsrath-spec.github.io/claide/piano/ (Chrome, sur An
 - **Micro** : calibrage en une minute (bruit de la pièce, sensibilité, accord du piano, accords, retard).
 - **Limites** : pas de doigtés dans les morceaux ; la durée de tenue des notes n'est pas évaluée.
 
-`tests/smoke.py` joue un morceau avec un clavier MIDI simulé ; `tests/comptes_jeux.py` vérifie les comptes, l'export, la technique, les jeux, la voix et le plein écran. `tests/import_micro.py` vérifie l'import de fichiers amateurs, la correction de notes et le calibrage avec un piano simulé. Ils tournent avant chaque publication de l'appli et la bloquent si un seul échoue.
+`tests/smoke.py` joue un morceau avec un clavier MIDI simulé ; `tests/seance.py` vérifie l'échauffement, les mesures difficiles, le jeu libre et le moniteur micro. `tests/comptes_jeux.py` vérifie les comptes, l'export, la technique, les jeux, la voix et le plein écran. `tests/import_micro.py` vérifie l'import de fichiers amateurs, la correction de notes et le calibrage avec un piano simulé. Ils tournent avant chaque publication de l'appli et la bloquent si un seul échoue.
