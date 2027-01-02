@@ -7,7 +7,7 @@ const FILES = ['./', 'index.html', 'manifest.webmanifest', 'catalogue.json', 'os
 const MEDIAS = ['mascotte/chat.webp', 'mascotte/bravo.mp4', 'mascotte/ennui.mp4', 'mascotte/patte.mp4', 'mascotte/ennui.jpg', 'mascotte/patte.jpg', 'mascotte/reussi.mp4', 'mascotte/joue.mp4', 'mascotte/encore.mp4', 'mascotte/bravo.jpg', 'mascotte/reussi.jpg', 'mascotte/joue.jpg', 'mascotte/encore.jpg', 'mascotte/accueil.jpg'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES).then(() => Promise.allSettled(MEDIAS.map(f => c.add(f))))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))).then(() => Promise.allSettled(MEDIAS.map(f => c.add(f))))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
@@ -19,7 +19,7 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET' || u.origin !== location.origin || u.searchParams.has('check')) return;
   if (r.mode === 'navigate') {
     /* la page : d'abord le réseau (toujours la dernière version), le cache si hors ligne */
-    e.respondWith(fetch(r).then(res => {
+    e.respondWith(fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => {
       const copy = res.clone(); caches.open(CACHE).then(c => c.put('index.html', copy)); return res;
     }).catch(() => caches.match('index.html')));
     return;

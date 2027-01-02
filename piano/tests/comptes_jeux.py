@@ -130,6 +130,18 @@ return e||s.notes.some(n=>!(n.f>0&&n.f<6))||!x.querySelector('fingering')?[s.id]
     page.evaluate("()=>{const s=Storage.prototype.setItem;window.__ok=()=>Storage.prototype.setItem=s;Storage.prototype.setItem=()=>{throw new DOMException('x','QuotaExceededError')}}")
     page.click('[data-t="tInst"]'); page.click("#accL button >> nth=0"); assert page.is_visible("#noS")
     page.evaluate("void __ok()"); page.click("#accL button >> nth=1"); assert page.is_hidden("#noS")
+    # installer et mettre à jour
+    page.click('[data-t="tInst"]'); page.click("#apI"); assert "menu" in page.inner_text("#apM")
+    page.evaluate("()=>{const e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=()=>window.__inst=1;e.userChoice=Promise.resolve({outcome:'accepted'});dispatchEvent(e)}")
+    page.click("#apI"); page.wait_for_function("window.__inst&&document.getElementById('apM').textContent.includes('en cours')")
+    sw = ["2027-01-02-1200"]; page.route("**/sw.js?check=*", lambda r: r.fulfill(body=f"const VERSION = '{sw[0]}';", content_type="text/javascript"))
+    page.evaluate("document.querySelector('meta[name=version]').content='2027-01-02-1200'"); page.click("#apU")
+    page.wait_for_function("document.getElementById('apM').textContent=='Tu as la dernière version.'"); assert page.is_hidden("#maj")
+    sw[0] = "2027-01-03-0905"; page.click("#apU"); page.wait_for_selector("#maj:not([hidden])"); assert "3 janvier 2027 à 09 h 05" in page.inner_text("#maj p")
+    nb = page.evaluate("__t.acc.l.length")
+    with page.expect_navigation(): page.click("#majB")
+    page.wait_for_function("window.__t"); assert page.evaluate("__t.acc.l.length") == nb
+    page.unroute("**/sw.js?check=*")
     # hors ligne même si une vidéo manque : elle n'est pas dans la liste indispensable
     sw = page.evaluate("fetch('sw.js').then(r=>r.text())"); assert "mascotte" not in sw.split("const MEDIAS")[0] and "allSettled" in sw
     assert not errors, errors

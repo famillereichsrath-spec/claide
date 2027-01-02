@@ -20,6 +20,7 @@ Adresse : https://famillereichsrath-spec.github.io/claide/piano/ (Chrome, sur An
 - **Mesures difficiles** : les erreurs sont gardées mesure par mesure (`st.dur`) ; les trois pires se rejouent depuis « Moi ».
 - **Partition colorée** : vert pour une note juste, rouge pour une note manquée ou corrigée.
 - **Jeu libre** : nomme la note, l'intervalle ou l'accord joué. **Moniteur micro** : note entendue et écart en cents.
+- **Installer, mettre à jour** : boutons dans « Moi » ; un bandeau prévient quand une nouvelle version est publiée.
 - **Voix** : lecture des leçons et annonce de la prochaine note (voix du navigateur, coupée au micro pendant le jeu).
 - **Plein écran**, voyant du métronome, visites guidées et aide.
 - **Morceaux** : 10 airs arrangés pour l'appli et 571 partitions pour clavier du projet Mutopia, chacune sous sa licence libre (voir [MUTOPIA.md](MUTOPIA.md)). Recherche par titre, compositeur, niveau, genre et époque, et liens vers d'autres sites. Un morceau ouvert une fois reste disponible hors ligne.
