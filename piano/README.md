@@ -14,6 +14,8 @@ Adresse : https://famillereichsrath-spec.github.io/claide/piano/ (Chrome, sur An
 - **Comptes** : plusieurs comptes sur un même appareil, sans serveur ; export en JSON et restauration, avec fusion des meilleurs scores.
 - **Technique** : 21 exercices avec doigtés (gammes, arpèges, accords, doigts), jouables dans tous les modes.
 - **Jeux** : note éclair, lecture éclair, chasse aux accords, écho, pluie de notes.
+- **Doigtés** sur les dix airs de départ et la technique, à l'écran et sur la partition (`RF` et `LF` dans `SONGS`).
+- **Clavier MIDI** : force de frappe et pédale (CC 64), quand l'appli joue le son.
 - **Voix** : lecture des leçons et annonce de la prochaine note (voix du navigateur, coupée au micro pendant le jeu).
 - **Plein écran**, voyant du métronome, visites guidées et aide.
 - **Morceaux** : 10 airs arrangés pour l'appli et 571 partitions pour clavier du projet Mutopia, chacune sous sa licence libre (voir [MUTOPIA.md](MUTOPIA.md)). Recherche par titre, compositeur, niveau, genre et époque, et liens vers d'autres sites. Un morceau ouvert une fois reste disponible hors ligne.

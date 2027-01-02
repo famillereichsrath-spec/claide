@@ -6,6 +6,7 @@ URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8765/piano/"
 FAUX = """
 const port={name:'Piano test',onmidimessage:null};window.__send=(...d)=>port.onmidimessage?.({data:d});
 Object.defineProperty(navigator,'requestMIDIAccess',{value:async()=>({inputs:new Map([['1',port]])})});
+window.__clics=[];window.__osc=0;const st0=OscillatorNode.prototype.start;OscillatorNode.prototype.start=function(t){const f=this.frequency.value;if(f==1600||f==1100)__clics.push(f==1600);return st0.call(this,t)};
 window.__dit=[];window.SpeechSynthesisUtterance=function(t){this.text=t};
 Object.defineProperty(window,'speechSynthesis',{value:{speaking:false,getVoices:()=>[],cancel(){},speak(u){__dit.push(u.text)},addEventListener(){}}});
 """
@@ -90,6 +91,47 @@ return e||s.notes.some(n=>!(n.f>0&&n.f<6))||!x.querySelector('fingering')?[s.id]
     assert page.evaluate("[__t.conf.best.luneRwait,'x' in __t.conf.best]") == [88, False] and page.locator("#accL b").count() == 0
     page.set_input_files("#exI", files=[{"name": "e.json", "mimeType": "application/json", "buffer": b"{}"}])
     page.wait_for_function("document.getElementById('accM').textContent.includes('pas un export')")
+    # deux comptes avec le même identifiant dans un export : ils restent séparés
+    dbl = {"appli": "apprendre-le-piano", "version": 1, "comptes": [{"id": "cdouble", "n": "Ana", "st": {"best": {"joieRwait": 50}}}, {"id": "cdouble", "n": "Bob", "st": {"best": {"joieRwait": 60}}}]}
+    page.set_input_files("#exI", files=[{"name": "e.json", "mimeType": "application/json", "buffer": json.dumps(dbl).encode()}])
+    page.wait_for_function("__t.acc.l.length==4")
+    assert page.evaluate("new Set(__t.acc.l.map(c=>c.id)).size") == 4
+    # série de jours sur l'accueil
+    page.evaluate("()=>{const d=i=>{const x=new Date();x.setDate(x.getDate()-i);return new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,10)};__t.conf.j={[d(0)]:130,[d(1)]:90,[d(2)]:61,[d(4)]:500}}")
+    page.click("#accL button >> nth=0"); page.click("#accL button >> nth=1"); page.click('[data-t="tHome"]')
+    assert page.inner_text("#hJ") == "3 jours de suite, 2 min aujourd’hui", page.inner_text("#hJ")
+    # doigtés sur les dix airs, de la partition jusqu'à l'écran
+    bad = page.evaluate("()=>__t.SONGS.filter(s=>{const q=__t.build(s);return q.notes.some(n=>!(n.f>0&&n.f<6))||!__t.lineXml(q,__t.staves(q),0,3).includes('<fingering>')}).map(s=>s.id)")
+    assert not bad, bad
+    # décompte : autant de clics que de temps, le premier accentué ; note attendue écrite pour les lecteurs d'écran
+    page.evaluate("__t.conf.visJ=1")
+    for titre, n in (("Hymne", 4), ("Greensleeves", 3)):
+        page.click('[data-t="tSongs"]'); page.click(f'.song:has-text("{titre}") >> nth=0'); page.click('[data-m="tempo"]'); page.evaluate("__clics.length=0"); page.click("#go")
+        page.wait_for_function("__t.s.T>__t.s.S.beat*1.2", timeout=15000)
+        c = page.evaluate("__clics"); print("clics", titre, c)
+        k = len(c) - 2
+        assert k >= n and k % n == 0 and c == [i % n == 0 for i in range(len(c))]
+        page.click("#back")
+    page.click('[data-t="tSongs"]'); page.click('.song:has-text("Hymne") >> nth=0'); page.click('[data-m="wait"]'); page.click("#go")
+    page.wait_for_function("document.getElementById('srN').textContent=='À jouer : Mi'")
+    page.click("#back")
+    # pédale : la note relâchée continue tant que la pédale est tenue
+    page.click('[data-t="tInst"]'); page.click("#sMidi")
+    page.evaluate("()=>{const g=AudioParam.prototype,f=g.setTargetAtTime;window.__off=0;g.setTargetAtTime=function(...a){if(a[0]===0)__off++;return f.apply(this,a)}}")
+    page.click('[data-t="tSongs"]'); page.click('.song:has-text("Hymne") >> nth=0')
+    page.evaluate("document.getElementById('oEcho').click()")
+    r = page.evaluate("()=>{const o=[];__send(0xb0,64,127);__send(0x90,60,30);__send(0x80,60,0);o.push(__off);__send(0xb0,64,0);o.push(__off);__send(0x90,62,90);__send(0x80,62,0);o.push(__off);return o}")
+    assert r == [0, 1, 2], r
+    page.click("#back")
+    # notes extrêmes au micro : reconnues quand elles sont attendues
+    r = page.evaluate("""()=>{const r=[];for(const m of[21,24,28,33,36,60,84,96,100,108]){const sr=48000,f=440*2**((m-69)/12),x=new Float32Array(8192);for(let h=1;h<=8&&h*f<sr/2;h++)for(let i=0;i<8192;i++)x[i]+=Math.sin(2*Math.PI*h*f*i/sr+h)/h;const p=__t.pitch(x,sr,m<36,m>95);if(p==null||Math.abs(p-m)>.25)r.push([m,p])}return r}""")
+    assert not r, r
+    # enregistrement refusé : un message, qui disparaît quand ça remarche
+    page.evaluate("()=>{const s=Storage.prototype.setItem;window.__ok=()=>Storage.prototype.setItem=s;Storage.prototype.setItem=()=>{throw new DOMException('x','QuotaExceededError')}}")
+    page.click('[data-t="tInst"]'); page.click("#accL button >> nth=0"); assert page.is_visible("#noS")
+    page.evaluate("void __ok()"); page.click("#accL button >> nth=1"); assert page.is_hidden("#noS")
+    # hors ligne même si une vidéo manque : elle n'est pas dans la liste indispensable
+    sw = page.evaluate("fetch('sw.js').then(r=>r.text())"); assert "mascotte" not in sw.split("const MEDIAS")[0] and "allSettled" in sw
     assert not errors, errors
     b.close()
 print("OK")
