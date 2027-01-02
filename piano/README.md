@@ -12,7 +12,10 @@ Adresse : https://famillereichsrath-spec.github.io/claide/piano/ (Chrome, sur An
 - **Correction** : fausses notes, notes manquées, score, puis reprise en boucle des mesures les moins réussies.
 - **Onglets** : Morceaux, Mes morceaux, Leçons, Instrument.
 - **Morceaux** : 10 airs arrangés pour l'appli et 571 partitions pour clavier du projet Mutopia, chacune sous sa licence libre (voir [MUTOPIA.md](MUTOPIA.md)). Recherche par titre, compositeur, niveau, genre et époque, et liens vers d'autres sites. Un morceau ouvert une fois reste disponible hors ligne.
-- **Leçons** : 7 leçons de bases du piano et 12 de solfège, avec exercices (touches, lecture de notes, rythme, oreille), jouables à l'écran, au clavier MIDI ou au micro.
+- **Leçons** : un parcours en trois paliers (leçons et morceaux alternés), 10 leçons de bases du piano et 13 de solfège, avec exercices (touches, lecture de notes, rythme, oreille), jouables à l'écran, au clavier MIDI ou au micro.
+- **Version** : complète, mélodie et basse, ou mélodie seule pour tous les morceaux.
+- **Mascotte** : de petits films (`mascotte/`) à l'accueil, dans les leçons, avec les résultats et pendant le jeu (belle série, erreurs répétées, longue pause) ; on peut les masquer dans Instrument.
+- **Notation** : do ré mi, C D E, ou les deux, partout dans l'appli.
 - **Mes morceaux** : import de n'importe quel fichier MIDI (gardé sur l'appareil).
 - **Import** : choix du rôle de chaque piste, séparation automatique des deux mains, recalage des jeux sans métronome, version simplifiée, transposition, récupération des fichiers abîmés, correction des notes une par une.
 - **Micro** : calibrage en une minute (bruit de la pièce, sensibilité, accord du piano, accords, retard).

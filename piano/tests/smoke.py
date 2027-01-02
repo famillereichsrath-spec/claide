@@ -28,12 +28,16 @@ with sync_playwright() as p:
     for wrong in (0, 2):
         page.click('.song:has-text("Frère Jacques")')
         page.click("#go")
+        if not wrong:
+            page.evaluate("window.__duo=[];new MutationObserver(()=>{const v=document.querySelector('#duo video');if(v)__duo.push(v.getAttribute('src'))}).observe(document.getElementById('duo'),{childList:true})")
         r = page.evaluate(BOT, wrong)
         print(wrong, "fausse(s) note(s) :", r)
+        assert page.get_attribute("#rC video", "src") == "mascotte/bravo.mp4"
         assert not r["on"] and r["extra"] == wrong and (r["score"] == 100) == (wrong == 0)
         page.click("#rBack")
     # entraînement guidé : main droite, main gauche, puis deux mains
     page.click('.song:has-text("Frère Jacques")')
+    assert 'mascotte/reussi.mp4' in page.evaluate('__duo'), 'pas de réaction à une belle série'
     page.click('[data-h="B"]')
     page.click('[data-m="train"]')
     page.click("#go")
@@ -44,6 +48,14 @@ else for(const g of s.G)for(const n of g.x)if(!n.s&&g.t<=s.T&&g.t>s.T-.1){__send
 await nap()}return seen}""")
     print("entraînement :", hands)
     assert hands == ["Rwait", "Lwait", "Bwait", "Btempo"]
+    # version simplifiée : moins de notes à jouer, le reste est joué par l'appli, et retour à la version complète
+    page.click("#opt")
+    full = page.evaluate("__t.s.S.notes.filter(n=>n.h!='A').length")
+    page.select_option("#ver", "mel"); mel = page.evaluate("__t.s.S.notes.filter(n=>n.h!='A').length")
+    page.select_option("#ver", ""); assert page.evaluate("__t.s.S.notes.filter(n=>n.h!='A').length") == full
+    print("version mélodie :", mel, "notes sur", full)
+    assert 0 < mel < full * .8
+    page.click("#oOk")
     # partition : chaque ligne dessinée, toutes les mesures complètes
     page.click("#back")
     page.fill("#q", "marche turque")
@@ -73,7 +85,7 @@ return n+q.R.filter(l=>l&&l.bad).length}""")
     # leçons : toutes, du début à la fin, sans erreur
     page.click('[data-t="tLes"]')
     done = page.evaluate("""async()=>{const nap=m=>new Promise(r=>setTimeout(r,m)),$=i=>document.getElementById(i),out={};
-for(const l of __t.LES){document.querySelector(`[data-l="${l.id}"]`).click();const t0=performance.now();
+for(const l of __t.LES){document.querySelector(`.les[data-l="${l.id}"]`).click();const t0=performance.now();
  while(__t.les&&__t.les.i<l.s.length&&performance.now()-t0<60000){const L=__t.les,s=L.s;
   if(s.r){if(!$('lGo').hidden&&!L.hit&&!L.fast){if($('lGo').textContent=='Continuer'){$('lGo').click();continue}L.fast=1;$('lGo').click();L.hit=L.exp.slice();L.ids.forEach(clearTimeout);__t.rhyEnd();L.fast=0}}
   else if(!$('lGo').hidden)$('lGo').click();
@@ -81,7 +93,21 @@ for(const l of __t.LES){document.querySelector(`[data-l="${l.id}"]`).click();con
   await nap(5)}
  out[l.id]=__t.conf.les[l.id];$('lBack').click()}return out}""")
     print("leçons :", done)
-    assert len(done) == 19 and all(v == 100 for v in done.values())
+    assert len(done) == 23 and all(v == 100 for v in done.values())
+    # parcours : chaque étape existe, et les leçons acquises sont cochées
+    steps = page.evaluate("__t.PAR.flatMap(l=>l[2]).map(__t.stepName)")
+    print('parcours :', len(steps), 'étapes, suivante :', page.inner_text('#pNx'))
+    assert len(steps) == 30 and all(steps) and page.locator('#par b:text("✓")').count() >= 15
+    # notation européenne, américaine ou les deux
+    got = []
+    for n in ("us", "2", "fr"):
+        page.click(f'#tLes [data-n="{n}"]')
+        page.click('[data-l="p1"]'); page.click("#lGo")
+        got.append([page.inner_text("#lH"), page.inner_text("#lP")[-60:]])
+        assert "{" not in page.inner_text("#les")
+        page.click("#lBack")
+    print("notation :", got)
+    assert got[0][0] == "Trouver le C" and "C4" in got[0][1] and got[1][0] == "Trouver le do (C)" and got[2][0] == "Trouver le do"
     assert not errors, errors
     b.close()
 print("OK")
